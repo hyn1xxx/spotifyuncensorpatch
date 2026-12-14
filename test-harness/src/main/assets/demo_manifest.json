@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-14T00:00:00Z",
+  "mirrors": [
+    "https://raw.githubusercontent.com/spotify-uncensor/demo-audio/main/",
+    "https://cdn.jsdelivr.net/gh/spotify-uncensor/demo-audio@main/"
+  ],
+  "tracks": [
+    {
+      "id": "track_l0_valid",
+      "isrc": "USTEST000001",
+      "explicit_id": "track_l0_valid_explicit",
+      "mirror_indices": [0, 1],
+      "file": "tracks/l0_valid",
+      "offset_ms": 0,
+      "duration_ms": 180000,
+      "needs_offset_review": false
+    },
+    {
+      "id": "track_l0_broken",
+      "isrc": "USTEST000002",
+      "explicit_id": "track_l0_broken_explicit",
+      "mirror_indices": [0, 1],
+      "file": "tracks/l0_broken",
+      "offset_ms": 0,
+      "duration_ms": 160000,
+      "needs_offset_review": false
+    },
+    {
+      "id": "track_l1_long",
+      "isrc": "USTEST000003",
+      "explicit_id": null,
+      "mirror_indices": [0, 1],
+      "file": "tracks/l1_long",
+      "offset_ms": 0,
+      "duration_ms": 185000,
+      "needs_offset_review": false
+    },
+    {
+      "id": "track_l1_short",
+      "isrc": "USTEST000004",
+      "explicit_id": null,
+      "mirror_indices": [0, 1],
+      "file": "tracks/l1_short",
+      "offset_ms": 0,
+      "duration_ms": 185000,
+      "needs_offset_review": false
+    },
+    {
+      "id": "track_l1_offset",
+      "isrc": "USTEST000005",
+      "explicit_id": null,
+      "mirror_indices": [0, 1],
+      "file": "tracks/l1_offset",
+      "offset_ms": 1250,
+      "duration_ms": 175000,
+      "needs_offset_review": false
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# Portable toolchain & local environment
+.toolchain/
+local.properties
+*.keystore
+*.idsig
+
+# Gradle & build outputs
+.gradle/
+.kotlin/
+build/
+*/build/
+**/build/
+dist/
+
+# Python virtualenvs & caches
+**/.venv/
+**/__pycache__/
+*.pyc
+**/.pytest_cache/
+manifest-builder/.cache/
+manifest-builder/dist/
+
+# IDE metadata
+.idea/
+*.iml
+
+# OS / local artifacts
+.DS_Store
+Thumbs.db

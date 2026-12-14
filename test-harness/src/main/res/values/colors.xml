@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#1DB954</color>
+    <color name="brand_on_primary">#08200F</color>
+    <color name="brand_secondary">#0B57D0</color>
+    <color name="surface_card">#F5F7FA</color>
+    <color name="surface_log">#12161C</color>
+    <color name="text_log">#DCE3EC</color>
+    <color name="state_passthrough">#5F6368</color>
+    <color name="state_active">#148A3B</color>
+    <color name="state_playing_tail">#B06000</color>
+    <color name="state_error">#B3261E</color>
+</resources>

@@ -1,0 +1,240 @@
+name: Build Manifest
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      max_tracks:
+        description: "Optional limit on source tracks (empty = all)"
+        required: false
+        default: ""
+      market:
+        description: "Comma-separated Spotify market codes for L0 explicit checks"
+        required: false
+        default: "EG"
+      skip_offset:
+        description: "Skip audio preview download and offset cross-correlation"
+        type: boolean
+        required: false
+        default: false
+      publish:
+        description: "Publish outputs to manifest branch and GitHub Release"
+        type: boolean
+        required: false
+        default: true
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "manifest-builder/**"
+      - ".github/workflows/build-manifest.yml"
+  pull_request:
+    paths:
+      - "manifest-builder/**"
+      - ".github/workflows/build-manifest.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-manifest-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Pytest & Schema Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "manifest-builder/requirements.txt"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+
+      - name: Install Python dependencies
+        working-directory: manifest-builder
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest suite
+        working-directory: manifest-builder
+        run: python -m pytest -v
+
+  build-and-publish:
+    name: Build & Publish Manifest
+    needs: test
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "manifest-builder/requirements.txt"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install Python dependencies
+        working-directory: manifest-builder
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Restore incremental mapping cache
+        uses: actions/cache@v4
+        with:
+          path: manifest-builder/.cache/mapping_cache.json
+          key: manifest-mapping-cache-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            manifest-mapping-cache-${{ github.ref_name }}-
+            manifest-mapping-cache-
+
+      - name: Build manifest artifacts
+        working-directory: manifest-builder
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_EXPLICIT_MARKETS: ${{ github.event.inputs.market || vars.SPOTIFY_EXPLICIT_MARKETS || 'EG' }}
+        run: |
+          extra_args=()
+          if [ -n "${{ inputs.max_tracks }}" ]; then
+            extra_args+=(--max-tracks "${{ inputs.max_tracks }}")
+          fi
+          if [ "${{ inputs.skip_offset }}" = "true" ]; then
+            extra_args+=(--skip-offset)
+          fi
+          PYTHONPATH=src python -m manifest_builder.cli \
+            --output-dir dist \
+            --cache-file .cache/mapping_cache.json \
+            --verbose \
+            "${extra_args[@]}"
+
+      - name: Validate manifest JSON schema, gzip, and SHA-256
+        working-directory: manifest-builder
+        run: |
+          python - <<'PY'
+          import gzip
+          import json
+          from pathlib import Path
+
+          dist = Path("dist")
+          raw_json = dist / "manifest.json"
+          gz_path = dist / "manifest.json.gz"
+          sha_path = dist / "manifest.json.sha256"
+
+          assert raw_json.is_file(), "manifest.json missing"
+          assert gz_path.is_file(), "manifest.json.gz missing"
+          assert sha_path.is_file(), "manifest.json.sha256 missing"
+
+          gz_bytes = gz_path.read_bytes()
+          assert gz_bytes[:2] == b"\x1f\x8b", f"Invalid gzip magic bytes: {gz_bytes[:2]!r}"
+          decompressed = gzip.decompress(gz_bytes)
+          assert decompressed == raw_json.read_bytes(), "Gzipped content differs from manifest.json"
+
+          doc = json.loads(raw_json.read_text(encoding="utf-8"))
+          assert doc.get("version") == 1, f"Unexpected version: {doc.get('version')}"
+          assert isinstance(doc.get("generated_at"), str) and doc["generated_at"], "Missing generated_at"
+          assert isinstance(doc.get("mirrors"), list), "mirrors must be a list"
+          assert isinstance(doc.get("tracks"), list), "tracks must be a list"
+
+          required_keys = {
+              "id",
+              "isrc",
+              "explicit_id",
+              "mirror_indices",
+              "file",
+              "offset_ms",
+              "duration_ms",
+              "needs_offset_review",
+          }
+          for idx, tr in enumerate(doc["tracks"]):
+              missing = required_keys - set(tr.keys())
+              assert not missing, f"Track {idx} missing keys: {missing}"
+              assert isinstance(tr["id"], str) and tr["id"], f"Track {idx} invalid id"
+              assert tr["explicit_id"] is None or tr["explicit_id"] != tr["id"], f"Track {idx} self explicit_id"
+              assert isinstance(tr["mirror_indices"], list) and tr["mirror_indices"], f"Track {idx} invalid mirror_indices"
+              assert all(0 <= m < len(doc["mirrors"]) for m in tr["mirror_indices"]), f"Track {idx} mirror index out of bounds"
+              assert isinstance(tr["file"], str) and tr["file"], f"Track {idx} invalid file"
+              assert isinstance(tr["offset_ms"], int), f"Track {idx} offset_ms must be int"
+              assert isinstance(tr["duration_ms"], int), f"Track {idx} duration_ms must be int"
+              assert isinstance(tr["needs_offset_review"], bool), f"Track {idx} needs_offset_review must be bool"
+
+          print(f"Schema OK: version={doc['version']}, mirrors={len(doc['mirrors'])}, tracks={len(doc['tracks'])}")
+          PY
+          (cd dist && sha256sum -c manifest.json.sha256)
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotify-uncensor-manifest
+          path: |
+            manifest-builder/dist/manifest.json
+            manifest-builder/dist/manifest.json.gz
+            manifest-builder/dist/manifest.json.sha256
+
+      - name: Publish to manifest branch
+        if: github.event_name == 'schedule' || inputs.publish == true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          tmp_dir="$(mktemp -d)"
+          cp manifest-builder/dist/manifest.json \
+             manifest-builder/dist/manifest.json.gz \
+             manifest-builder/dist/manifest.json.sha256 "$tmp_dir/"
+
+          if git ls-remote --exit-code --heads origin manifest >/dev/null 2>&1; then
+            git fetch origin manifest
+            git worktree add "$tmp_dir/worktree" origin/manifest
+            cd "$tmp_dir/worktree"
+            git checkout -B manifest
+          else
+            git worktree add --detach "$tmp_dir/worktree"
+            cd "$tmp_dir/worktree"
+            git checkout --orphan manifest
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          cp "$tmp_dir/manifest.json" "$tmp_dir/manifest.json.gz" "$tmp_dir/manifest.json.sha256" .
+          git add manifest.json manifest.json.gz manifest.json.sha256
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(manifest): update manifest.json [skip ci]"
+            git push origin manifest
+          else
+            echo "Manifest unchanged; skipping branch push."
+          fi
+
+      - name: Publish rolling GitHub Release
+        if: github.event_name == 'schedule' || inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="manifest-latest"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" \
+              --title "Latest Overlay Manifest" \
+              --notes "Automated daily build of manifest.json, manifest.json.gz, and manifest.json.sha256 for hyn1xxx/spotifyuncensorpatch (default market: EG)."
+          fi
+          gh release upload "$tag" \
+            manifest-builder/dist/manifest.json \
+            manifest-builder/dist/manifest.json.gz \
+            manifest-builder/dist/manifest.json.sha256 \
+            --clobber

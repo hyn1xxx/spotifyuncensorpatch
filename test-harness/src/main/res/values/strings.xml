@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spotify Uncensor Test Harness</string>
+    <string name="media_session_listener_label">Spotify MediaSession Observer</string>
+    <string name="section_track_playback">Virtual Spotify Player</string>
+    <string name="label_track_selector">Select Demo Track</string>
+    <string name="btn_play">Play</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_next">Next</string>
+    <string name="btn_jump_near_end">Jump Near End (-2s)</string>
+    <string name="section_fault_injection">Environment &amp; Fault Controls</string>
+    <string name="switch_connect">Switch to Connect (Remote Device)</string>
+    <string name="switch_drop_network">Drop Network (Offline)</string>
+    <string name="switch_simulate_l0_fail">Simulate L0 Fail</string>
+    <string name="btn_simulate_stream_error">Simulate Stream Error</string>
+    <string name="section_telemetry">Live Sync Telemetry</string>
+    <string name="section_live_spotify">Live Spotify MediaSession (Optional)</string>
+    <string name="btn_notification_access">Enable Notification Listener</string>
+    <string name="section_fsm_log">FSM &amp; Bridge Transition Log</string>
+    <string name="btn_clear_log">Clear</string>
+</resources>

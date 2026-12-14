@@ -1,0 +1,111 @@
+name: Build RVE & RVP Patch Bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish spotify-uncensor.rve and spotify-uncensor.rvp to GitHub Release"
+        type: boolean
+        required: false
+        default: false
+  push:
+    branches: ["main", "master"]
+    paths:
+      - "overlay-core/**"
+      - "spotify-patch/**"
+      - "gradle/**"
+      - "settings.gradle.kts"
+      - ".github/workflows/build-rvp.yml"
+  pull_request:
+    paths:
+      - "overlay-core/**"
+      - "spotify-patch/**"
+      - "gradle/**"
+      - "settings.gradle.kts"
+      - ".github/workflows/build-rvp.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-rvp-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    name: Build & Verify RVE + RVP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Temurin JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Android SDK (API 35 + Build-Tools 35.0.0)
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 SDK & Build-Tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Gradle tests & package spotify-uncensor.rve
+        run: |
+          ./gradlew \
+            :overlay-core:testDebugUnitTest \
+            :spotify-patch:patches:test \
+            :spotify-patch:integrations:testDebugUnitTest \
+            :spotify-patch:apk-patcher-cli:test \
+            :spotify-patch:integrations:packageRveDex \
+            :spotify-patch:patches:jar \
+            :spotify-patch:apk-patcher-cli:installDist \
+            --console=plain
+
+      - name: Assemble dist/spotify-uncensor.rve and dist/spotify-uncensor.rvp
+        run: |
+          mkdir -p dist
+          cp spotify-patch/integrations/build/libs/spotify-uncensor.rve dist/spotify-uncensor.rve
+
+          work_dir="$(mktemp -d)"
+          mkdir -p "$work_dir/extensions"
+          cp dist/spotify-uncensor.rve "$work_dir/extensions/spotify-uncensor.rve"
+
+          patches_jar="$(find spotify-patch/patches/build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
+          test -n "$patches_jar"
+          (cd "$work_dir" && jar xf "$GITHUB_WORKSPACE/$patches_jar")
+          (cd "$work_dir" && zip -qr "$GITHUB_WORKSPACE/dist/spotify-uncensor.rvp" .)
+
+          ls -lh dist/spotify-uncensor.rve dist/spotify-uncensor.rvp
+          unzip -l dist/spotify-uncensor.rve
+          unzip -l dist/spotify-uncensor.rvp | grep -E "extensions/spotify-uncensor\.rve|UncensorSpotifyPatch"
+
+      - name: Upload RVE & RVP artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotify-uncensor-patch-bundle
+          path: |
+            dist/spotify-uncensor.rve
+            dist/spotify-uncensor.rvp
+
+      - name: Publish rolling RVP release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="patch-latest"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" \
+              --title "Latest Spotify Uncensor Patch Bundle" \
+              --notes "Automated build of spotify-uncensor.rve and spotify-uncensor.rvp for com.spotify.music 9.2.8.2987."
+          fi
+          gh release upload "$tag" \
+            dist/spotify-uncensor.rve \
+            dist/spotify-uncensor.rvp \
+            --clobber

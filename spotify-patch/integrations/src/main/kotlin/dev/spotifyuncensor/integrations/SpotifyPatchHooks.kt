@@ -1,0 +1,1199 @@
+package dev.spotifyuncensor.integrations
+
+import android.content.Context
+import dev.spotifyuncensor.overlay.model.PlayerSnapshot
+import dev.spotifyuncensor.overlay.model.ResolveAction
+import dev.spotifyuncensor.overlay.model.SnapshotEventType
+import dev.spotifyuncensor.overlay.model.TrackContext
+import java.lang.ref.WeakReference
+import java.lang.reflect.InvocationHandler
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Method
+import java.lang.reflect.Proxy
+import kotlin.math.abs
+
+/**
+ * Static smali-invoked entry points bridging Spotify bytecode hooks into [OverlayRuntime] and
+ * Spotify 9.2.8.2987's Esperanto IPC layer (`NativeTransport` & `NativeCoroutineTransport`).
+ *
+ * Every public `@JvmStatic` entry point catches [Throwable] so overlay runtime errors can never
+ * destabilize or crash the host Spotify process.
+ */
+object SpotifyPatchHooks {
+
+    private const val SPOTIFY_TRACK_URI_PREFIX = "spotify:track:"
+    private const val TIMESTAMP_CLOCK_TOLERANCE_MS = 60_000L
+    private const val DUPLICATE_STATE_WINDOW_MS = 250L
+    private const val RX_OBSERVABLE_EMITTER_CLASS = "io.reactivex.rxjava3.core.ObservableEmitter"
+    private const val RX_CONSUMER_CLASS = "io.reactivex.rxjava3.functions.Consumer"
+    private const val ESPERANTO_SINGLE_CALLBACK_CLASS = "com.spotify.esperanto.esperantoimpl.SingleCallback"
+    private const val ESPERANTO_STREAM_CALLBACK_CLASS = "com.spotify.esperanto.esperantoimpl.StreamCallback"
+
+    private enum class InterceptedStream {
+        NONE,
+        PLAYER_STATE,
+        CONNECT_STATE,
+    }
+
+    private data class LivePlaybackState(
+        val trackId: String?,
+        val isrc: String?,
+        val nextTrackId: String?,
+        val nextIsrc: String?,
+        val basePositionMs: Long,
+        val durationMs: Long,
+        val stateTimestampMs: Long,
+        val receivedAtMs: Long,
+        val isPlaying: Boolean,
+        val isPaused: Boolean,
+        val isBuffering: Boolean,
+        val isLocalDevice: Boolean,
+    ) {
+        val effectiveIsPlaying: Boolean
+            get() = isPlaying && !isPaused
+    }
+
+    private data class StatePacketSignature(
+        val trackUri: String?,
+        val isrc: String?,
+        val nextTrackUri: String?,
+        val nextIsrc: String?,
+        val positionAsOfTimestampMs: Long,
+        val timestampMs: Long,
+        val durationMs: Long,
+        val isPlaying: Boolean,
+        val isPaused: Boolean,
+        val isBuffering: Boolean,
+        val isLocalDevice: Boolean,
+        val receivedAtMs: Long,
+    )
+
+    private val snapshotDiffLock = Any()
+    private val liveStateLock = Any()
+    private val internalDispatchGuard = ThreadLocal<Boolean>()
+
+    private var lastSnapshotForDiff: PlayerSnapshot? = null
+    private var lastLiveSnapshotForDiff: LivePlaybackState? = null
+    private var liveState: LivePlaybackState? = null
+    private var lastPacketSignature: StatePacketSignature? = null
+    private var currentIsLocalDevice: Boolean = true
+
+    @Volatile
+    internal var clockMs: () -> Long = { System.currentTimeMillis() }
+
+    @Volatile
+    private var lastPlayOrigin: EsperantoProtoCodec.PlayOriginData? = null
+
+    @Volatile
+    private var nativeTransportRef: WeakReference<Any>? = null
+
+    @Volatile
+    private var nativeCoroutineTransportRef: WeakReference<Any>? = null
+
+    @Volatile
+    private var boundGainControllerRef: WeakReference<Any>? = null
+
+    @Volatile
+    private var boundGainMethodName: String? = null
+
+    /**
+     * Hook 1 (`AppInitFingerprint`): invoked from `Lp/uqg1;->onCreate()V` after
+     * `StrictMode.setThreadPolicy(...)`.
+     */
+    @JvmStatic
+    fun onApplicationCreate(context: Context?) {
+        try {
+            if (context == null) return
+            OverlayRuntime.init(context)
+        } catch (_: Throwable) {
+            // Never allow overlay initialization failures to crash Spotify startup.
+        }
+    }
+
+    /**
+     * Hooks 2 & 3 (`PlayUriRedirectFingerprint` on `NativeTransport.callSingle` and
+     * `NativeAudioGainFingerprint` on `NativeCoroutineTransport.callSingle`).
+     */
+    @JvmStatic
+    fun onEsperantoCallSingle(
+        transport: Any?,
+        service: String?,
+        method: String?,
+        payload: ByteArray?,
+    ): ByteArray? {
+        return try {
+            recordTransport(transport, isCoroutineHint = false)
+            if (internalDispatchGuard.get() == true) {
+                return payload
+            }
+            if (payload == null) {
+                return null
+            }
+
+            if (service == EsperantoProtoCodec.SERVICE_PLAYBACK &&
+                method == EsperantoProtoCodec.METHOD_DUCK
+            ) {
+                val bridge = OverlayRuntime.getBridgeOrNull()
+                if (bridge?.isNativeMuted == true) {
+                    val duck = EsperantoProtoCodec.decodeDuckRequest(payload)
+                    if (duck.action == EsperantoProtoCodec.DUCK_ACTION_STOP ||
+                        duck.volume > 0.0 ||
+                        duck.fadeDurationMs > 0
+                    ) {
+                        return EsperantoProtoCodec.encodeDuckRequest(
+                            action = EsperantoProtoCodec.DUCK_ACTION_START,
+                            volume = 0.0,
+                            fadeDurationMs = 0,
+                        )
+                    }
+                }
+                return payload
+            }
+
+            if (service == EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER &&
+                (method == EsperantoProtoCodec.METHOD_PLAY || method == EsperantoProtoCodec.METHOD_PREPARE_PLAY)
+            ) {
+                val isPreparePlayOnly = method == EsperantoProtoCodec.METHOD_PREPARE_PLAY
+                val result = EsperantoProtoCodec.rewritePlayRequestIfL0(
+                    bytes = payload,
+                    isPreparePlayOnly = isPreparePlayOnly,
+                ) { uri ->
+                    val redirected = interceptPlayUri(uri)
+                    if (redirected != null && redirected != uri) redirected else null
+                }
+                if (result.playOrigin != null && result.playOrigin.featureIdentifier.isNotEmpty()) {
+                    lastPlayOrigin = result.playOrigin
+                }
+                if (result.rewritten) {
+                    return result.bytes
+                }
+            }
+
+            payload
+        } catch (_: Throwable) {
+            payload
+        }
+    }
+
+    /**
+     * Hook 4 (`PlayerStateStreamFingerprint`): replaces `NativeTransport.access$handleStreamSubscription`
+     * inside `NativeTransport$callStream$1.subscribe(ObservableEmitter)`, wrapping `emitter` with a
+     * reflection proxy for `ContextPlayer.GetState` and `ConnectService.State`.
+     */
+    @JvmStatic
+    fun startWrappedRxStream(
+        transport: Any?,
+        emitter: Any?,
+        service: String?,
+        method: String?,
+        payload: ByteArray?,
+    ) {
+        try {
+            recordTransport(transport, isCoroutineHint = false)
+            if (transport == null) return
+
+            val streamKind = classifyInterceptedStream(service, method)
+            val targetEmitter = if (streamKind != InterceptedStream.NONE && emitter != null) {
+                wrapObservableEmitter(emitter, streamKind) ?: emitter
+            } else {
+                emitter
+            }
+
+            invokeRxStreamStart(
+                transport = transport,
+                emitter = targetEmitter,
+                service = service,
+                method = method,
+                payload = payload,
+            )
+        } catch (_: Throwable) {
+            try {
+                if (transport != null) {
+                    invokeRxStreamStart(transport, emitter, service, method, payload)
+                }
+            } catch (_: Throwable) {
+                // Swallow to preserve host stability.
+            }
+        }
+    }
+
+    /**
+     * Hook 5 (`ConnectAndCoroutineStreamFingerprint`): replaces `NativeCoroutineTransport.access$startNativeStream`
+     * inside `NativeCoroutineTransport$callStream$1.invokeSuspend`, wrapping `callback` with a
+     * reflection proxy for `ContextPlayer.GetState` and `ConnectService.State` while leaving the
+     * caller's concrete `$callback$1` register untouched for ART verification.
+     */
+    @JvmStatic
+    fun startWrappedCoroutineStream(
+        transport: Any?,
+        service: String?,
+        method: String?,
+        payload: ByteArray?,
+        callback: Any?,
+    ) {
+        try {
+            recordTransport(transport, isCoroutineHint = true)
+            if (transport == null) return
+
+            val streamKind = classifyInterceptedStream(service, method)
+            val targetCallback = if (streamKind != InterceptedStream.NONE && callback != null) {
+                wrapStreamCallback(callback, streamKind) ?: callback
+            } else {
+                callback
+            }
+
+            invokeCoroutineStreamStart(
+                transport = transport,
+                service = service,
+                method = method,
+                payload = payload,
+                callback = targetCallback,
+            )
+        } catch (_: Throwable) {
+            try {
+                if (transport != null) {
+                    invokeCoroutineStreamStart(transport, service, method, payload, callback)
+                }
+            } catch (_: Throwable) {
+                // Swallow to preserve host stability.
+            }
+        }
+    }
+
+    internal fun attachRuntimeBridge(bridge: SpotifyPatchBridge) {
+        bridge.registerNativeDuckDelegate { muted, fadeMs ->
+            dispatchDuck(muted = muted, fadeMs = fadeMs)
+        }
+        bridge.registerPauseDelegate {
+            dispatchEsperantoSingle(
+                service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+                method = EsperantoProtoCodec.METHOD_PAUSE,
+                payload = ByteArray(0),
+            )
+        }
+        bridge.registerSkipNextDelegate {
+            dispatchEsperantoSingle(
+                service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+                method = EsperantoProtoCodec.METHOD_SKIP_NEXT,
+                payload = ByteArray(0),
+            )
+        }
+        bridge.registerPlayUriDelegate { uri ->
+            dispatchPlayUri(uri)
+        }
+        // Manifest entries for the target market (EG) pre-validate regional explicit twins,
+        // and SyncController's pendingL0Redirect bounce-back guard catches any unavailable IDs.
+        bridge.registerExplicitAvailabilityDelegate { explicitId ->
+            explicitId.isNotBlank()
+        }
+        bridge.registerSnapshotSupplier {
+            buildCurrentLiveSnapshotOrNull()
+        }
+    }
+
+    internal fun onContextPlayerStateBytes(bytes: ByteArray) {
+        try {
+            val parsed = EsperantoProtoCodec.decodeContextPlayerState(bytes)
+            val now = clockMs()
+            val trackId = extractTrackId(parsed.trackUri)
+            val nextTrackId = extractTrackId(parsed.nextTrackUri)
+            val clampedPos = parsed.positionAsOfTimestampMs.coerceAtLeast(0L)
+            val clampedDur = parsed.durationMs.coerceAtLeast(0L)
+
+            val updatedLiveState = synchronized(liveStateLock) {
+                val isLocal = currentIsLocalDevice
+                val sig = StatePacketSignature(
+                    trackUri = parsed.trackUri,
+                    isrc = parsed.isrc,
+                    nextTrackUri = parsed.nextTrackUri,
+                    nextIsrc = parsed.nextIsrc,
+                    positionAsOfTimestampMs = clampedPos,
+                    timestampMs = parsed.timestampMs,
+                    durationMs = clampedDur,
+                    isPlaying = parsed.isPlaying,
+                    isPaused = parsed.isPaused,
+                    isBuffering = parsed.isBuffering,
+                    isLocalDevice = isLocal,
+                    receivedAtMs = now,
+                )
+                val prevSig = lastPacketSignature
+                if (prevSig != null &&
+                    sig.copy(receivedAtMs = 0L) == prevSig.copy(receivedAtMs = 0L) &&
+                    abs(now - prevSig.receivedAtMs) <= DUPLICATE_STATE_WINDOW_MS
+                ) {
+                    return
+                }
+                lastPacketSignature = sig
+
+                val state = LivePlaybackState(
+                    trackId = trackId,
+                    isrc = parsed.isrc,
+                    nextTrackId = nextTrackId,
+                    nextIsrc = parsed.nextIsrc,
+                    basePositionMs = clampedPos,
+                    durationMs = clampedDur,
+                    stateTimestampMs = parsed.timestampMs,
+                    receivedAtMs = now,
+                    isPlaying = parsed.isPlaying,
+                    isPaused = parsed.isPaused,
+                    isBuffering = parsed.isBuffering,
+                    isLocalDevice = isLocal,
+                )
+                liveState = state
+                state
+            }
+
+            val bridge = OverlayRuntime.getBridgeOrNull()
+            bridge?.registerSnapshotSupplier { buildCurrentLiveSnapshotOrNull() }
+
+            val livePos = computeExtrapolatedPositionMs(updatedLiveState, now)
+            val snapshot = synchronized(snapshotDiffLock) {
+                val previous = lastSnapshotForDiff
+                val prevLive = lastLiveSnapshotForDiff
+                val eventType = resolveLiveEventType(
+                    previous = previous,
+                    prevLive = prevLive,
+                    current = updatedLiveState,
+                    currentPos = livePos,
+                    nowMs = now,
+                )
+                val created = PlayerSnapshot(
+                    trackId = updatedLiveState.trackId,
+                    isrc = updatedLiveState.isrc,
+                    nextTrackId = updatedLiveState.nextTrackId,
+                    nextIsrc = updatedLiveState.nextIsrc,
+                    isPlaying = updatedLiveState.effectiveIsPlaying,
+                    positionMs = livePos,
+                    durationMs = updatedLiveState.durationMs,
+                    isLocalDevice = updatedLiveState.isLocalDevice,
+                    eventType = eventType,
+                )
+                lastSnapshotForDiff = created
+                lastLiveSnapshotForDiff = updatedLiveState
+                bridge?.updateSnapshot(created)
+                created
+            }
+
+            OverlayRuntime.getSyncControllerOrNull()?.onBridgeEvent(snapshot)
+        } catch (_: Throwable) {
+            // Swallow to preserve host stability.
+        }
+    }
+
+    internal fun onConnectStateBytes(bytes: ByteArray) {
+        try {
+            val parsed = EsperantoProtoCodec.decodeConnectState(bytes)
+            val isLocal = parsed.shouldUseLocalPlayback || !parsed.isActive || parsed.isActiveOnSameDevice
+            val now = clockMs()
+
+            val updatedLiveState = synchronized(liveStateLock) {
+                val changed = currentIsLocalDevice != isLocal
+                currentIsLocalDevice = isLocal
+                val existing = liveState
+                if (!changed || existing == null) {
+                    return
+                }
+                val currentPos = computeExtrapolatedPositionMs(existing, now)
+                val updated = existing.copy(
+                    basePositionMs = currentPos,
+                    stateTimestampMs = now,
+                    receivedAtMs = now,
+                    isLocalDevice = isLocal,
+                )
+                liveState = updated
+                updated
+            }
+
+            val bridge = OverlayRuntime.getBridgeOrNull()
+            val snapshot = synchronized(snapshotDiffLock) {
+                val currentPos = computeExtrapolatedPositionMs(updatedLiveState, now)
+                val created = PlayerSnapshot(
+                    trackId = updatedLiveState.trackId,
+                    isrc = updatedLiveState.isrc,
+                    nextTrackId = updatedLiveState.nextTrackId,
+                    nextIsrc = updatedLiveState.nextIsrc,
+                    isPlaying = updatedLiveState.effectiveIsPlaying,
+                    positionMs = currentPos,
+                    durationMs = updatedLiveState.durationMs,
+                    isLocalDevice = isLocal,
+                    eventType = SnapshotEventType.DEVICE_CHANGE,
+                )
+                lastSnapshotForDiff = created
+                lastLiveSnapshotForDiff = updatedLiveState
+                bridge?.updateSnapshot(created)
+                created
+            }
+
+            OverlayRuntime.getSyncControllerOrNull()?.onBridgeEvent(snapshot)
+        } catch (_: Throwable) {
+            // Swallow to preserve host stability.
+        }
+    }
+
+    /**
+     * Direct state injection entry point retained for JVM unit tests and backward compatibility.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun onPlayerStateChanged(
+        trackUriOrId: String?,
+        isrc: String?,
+        nextTrackUriOrId: String?,
+        nextIsrc: String?,
+        isPlaying: Boolean,
+        positionMs: Long,
+        durationMs: Long,
+        isLocalDevice: Boolean,
+        eventTypeCode: Int = EVENT_AUTO,
+    ) {
+        try {
+            val trackId = extractTrackId(trackUriOrId)
+            val nextTrackId = extractTrackId(nextTrackUriOrId)
+            val normalizedIsrc = isrc?.trim()?.takeIf { it.isNotEmpty() }
+            val normalizedNextIsrc = nextIsrc?.trim()?.takeIf { it.isNotEmpty() }
+            val clampedPos = positionMs.coerceAtLeast(0L)
+            val clampedDur = durationMs.coerceAtLeast(0L)
+
+            synchronized(liveStateLock) {
+                liveState = null
+                currentIsLocalDevice = isLocalDevice
+            }
+
+            val snapshot = synchronized(snapshotDiffLock) {
+                val previous = lastSnapshotForDiff
+                val eventType = resolveEventType(
+                    eventTypeCode = eventTypeCode,
+                    previous = previous,
+                    trackId = trackId,
+                    isPlaying = isPlaying,
+                    positionMs = clampedPos,
+                    isLocalDevice = isLocalDevice,
+                )
+
+                val created = PlayerSnapshot(
+                    trackId = trackId,
+                    isrc = normalizedIsrc,
+                    nextTrackId = nextTrackId,
+                    nextIsrc = normalizedNextIsrc,
+                    isPlaying = isPlaying,
+                    positionMs = clampedPos,
+                    durationMs = clampedDur,
+                    isLocalDevice = isLocalDevice,
+                    eventType = eventType,
+                )
+                lastSnapshotForDiff = created
+                lastLiveSnapshotForDiff = null
+                OverlayRuntime.getBridgeOrNull()?.updateSnapshot(created)
+                created
+            }
+
+            OverlayRuntime.getSyncControllerOrNull()?.onBridgeEvent(snapshot)
+        } catch (_: Throwable) {
+            // Swallow to preserve host stability.
+        }
+    }
+
+    /**
+     * Resolves a `spotify:track:<id>` URI via `TrackResolver` for L0 explicit-twin redirection.
+     */
+    @JvmStatic
+    fun interceptPlayUri(uri: String?): String? {
+        return try {
+            if (uri.isNullOrBlank()) return uri
+            val trimmed = uri.trim()
+            if (!trimmed.startsWith(SPOTIFY_TRACK_URI_PREFIX, ignoreCase = true)) {
+                return uri
+            }
+            val trackId = extractTrackId(trimmed) ?: return uri
+            val resolver = OverlayRuntime.getTrackResolverOrNull() ?: return uri
+            val bridge = OverlayRuntime.getBridgeOrNull()
+            val isLocal = bridge?.getCurrentSnapshot()?.isLocalDevice ?: true
+
+            val action = resolver.resolve(
+                TrackContext(
+                    spotifyId = trackId,
+                    isrc = null,
+                    isLocalDevice = isLocal,
+                    isNetworkAvailable = true,
+                ),
+            )
+            when (action) {
+                is ResolveAction.RedirectNative -> "$SPOTIFY_TRACK_URI_PREFIX${action.explicitId}"
+                else -> uri
+            }
+        } catch (_: Throwable) {
+            uri
+        }
+    }
+
+    /**
+     * Clamps Spotify gain float updates (`0.0f..1.0f`) while overlay playback holds native mute.
+     * Retained for JVM unit tests and float gain delegation.
+     */
+    @JvmStatic
+    fun filterNativeGain(requestedGain: Float): Float {
+        return try {
+            val bridge = OverlayRuntime.getBridgeOrNull() ?: return requestedGain
+            when {
+                bridge.isNativeMuted -> SpotifyPatchBridge.MUTED_GAIN
+                bridge.isFadingIn -> bridge.currentNativeGain
+                else -> requestedGain
+            }
+        } catch (_: Throwable) {
+            requestedGain
+        }
+    }
+
+    /**
+     * Binds a float gain controller via reflection. Retained for JVM unit tests and fallback paths.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun bindNativeGainController(
+        controller: Any?,
+        methodName: String = "setGain",
+    ) {
+        try {
+            val bridge = OverlayRuntime.getBridgeOrNull() ?: return
+            if (controller == null) {
+                boundGainControllerRef = null
+                boundGainMethodName = null
+                bridge.registerNativeGainDelegate(null, applyCurrentGain = false)
+                return
+            }
+            if (boundGainControllerRef?.get() === controller && boundGainMethodName == methodName) {
+                return
+            }
+            val targetMethod = findFloatSetter(controller.javaClass, methodName) ?: return
+            boundGainControllerRef = WeakReference(controller)
+            boundGainMethodName = methodName
+            bridge.registerNativeGainDelegate(
+                delegate = { gain ->
+                    try {
+                        targetMethod.invoke(controller, gain)
+                    } catch (_: Throwable) {
+                        // Protect caller threads if native controller lifecycle changes.
+                    }
+                },
+                applyCurrentGain = false,
+            )
+        } catch (_: Throwable) {
+            // Swallow to preserve host stability.
+        }
+    }
+
+    @JvmStatic
+    fun registerNativeGainCallback(delegate: SpotifyPatchBridge.NativeGainDelegate?) {
+        try {
+            OverlayRuntime.getBridgeOrNull()?.registerNativeGainDelegate(delegate)
+        } catch (_: Throwable) {
+            // Swallow.
+        }
+    }
+
+    @JvmStatic
+    fun registerControlDelegates(
+        pauseAction: Runnable?,
+        skipNextAction: Runnable?,
+        playUriAction: ((String) -> Unit)?,
+        availabilityChecker: ((String) -> Boolean)?,
+    ) {
+        try {
+            val bridge = OverlayRuntime.getBridgeOrNull() ?: return
+            bridge.registerPauseDelegate(pauseAction?.let { runnable -> { runnable.run() } })
+            bridge.registerSkipNextDelegate(skipNextAction?.let { runnable -> { runnable.run() } })
+            bridge.registerPlayUriDelegate(playUriAction)
+            bridge.registerExplicitAvailabilityDelegate(availabilityChecker)
+        } catch (_: Throwable) {
+            // Swallow.
+        }
+    }
+
+    internal fun resetForTesting() {
+        synchronized(snapshotDiffLock) {
+            lastSnapshotForDiff = null
+            lastLiveSnapshotForDiff = null
+        }
+        synchronized(liveStateLock) {
+            liveState = null
+            lastPacketSignature = null
+            currentIsLocalDevice = true
+        }
+        clockMs = { System.currentTimeMillis() }
+        lastPlayOrigin = null
+        nativeTransportRef = null
+        nativeCoroutineTransportRef = null
+        boundGainControllerRef = null
+        boundGainMethodName = null
+        internalDispatchGuard.remove()
+    }
+
+    internal fun extractTrackId(raw: String?): String? {
+        val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val withoutQuery = trimmed.substringBefore('?')
+        return when {
+            withoutQuery.startsWith(SPOTIFY_TRACK_URI_PREFIX, ignoreCase = true) ->
+                withoutQuery.substring(SPOTIFY_TRACK_URI_PREFIX.length)
+                    .trim()
+                    .takeIf { it.isNotEmpty() }
+            withoutQuery.contains(':') -> null
+            else -> withoutQuery
+        }
+    }
+
+    private fun buildCurrentLiveSnapshotOrNull(): PlayerSnapshot? {
+        val state = synchronized(liveStateLock) { liveState } ?: return null
+        val pos = computeExtrapolatedPositionMs(state, clockMs())
+        return PlayerSnapshot(
+            trackId = state.trackId,
+            isrc = state.isrc,
+            nextTrackId = state.nextTrackId,
+            nextIsrc = state.nextIsrc,
+            isPlaying = state.effectiveIsPlaying,
+            positionMs = pos,
+            durationMs = state.durationMs,
+            isLocalDevice = state.isLocalDevice,
+            eventType = SnapshotEventType.POLL,
+        )
+    }
+
+    private fun computeExtrapolatedPositionMs(
+        state: LivePlaybackState,
+        nowMs: Long,
+    ): Long {
+        val base = state.basePositionMs.coerceAtLeast(0L)
+        if (!state.effectiveIsPlaying || state.isBuffering) {
+            return if (state.durationMs > 0L) base.coerceAtMost(state.durationMs) else base
+        }
+        val anchorMs = if (state.stateTimestampMs > 0L &&
+            abs(state.receivedAtMs - state.stateTimestampMs) < TIMESTAMP_CLOCK_TOLERANCE_MS
+        ) {
+            state.stateTimestampMs
+        } else {
+            state.receivedAtMs
+        }
+        val elapsed = (nowMs - anchorMs).coerceAtLeast(0L)
+        val raw = (base + elapsed).coerceAtLeast(0L)
+        return if (state.durationMs > 0L) raw.coerceAtMost(state.durationMs) else raw
+    }
+
+    private fun resolveLiveEventType(
+        previous: PlayerSnapshot?,
+        prevLive: LivePlaybackState?,
+        current: LivePlaybackState,
+        currentPos: Long,
+        nowMs: Long,
+    ): SnapshotEventType {
+        if (previous != null) {
+            if (previous.isLocalDevice != current.isLocalDevice) {
+                return SnapshotEventType.DEVICE_CHANGE
+            }
+            if (previous.trackId != current.trackId) {
+                return SnapshotEventType.TRACK_CHANGE
+            }
+            if (previous.isPlaying != current.effectiveIsPlaying) {
+                return SnapshotEventType.PLAY_PAUSE
+            }
+            val expectedPos = if (prevLive != null) {
+                computeExtrapolatedPositionMs(prevLive, nowMs)
+            } else {
+                previous.positionMs
+            }
+            if (abs(currentPos - expectedPos) > SEEK_JUMP_INFER_THRESHOLD_MS) {
+                return SnapshotEventType.SEEK
+            }
+        }
+        return SnapshotEventType.POLL
+    }
+
+    private fun classifyInterceptedStream(service: String?, method: String?): InterceptedStream =
+        when {
+            service == EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER &&
+                method == EsperantoProtoCodec.METHOD_GET_STATE -> InterceptedStream.PLAYER_STATE
+            service == EsperantoProtoCodec.SERVICE_CONNECT &&
+                method == EsperantoProtoCodec.METHOD_STATE -> InterceptedStream.CONNECT_STATE
+            else -> InterceptedStream.NONE
+        }
+
+    private fun handleInterceptedStreamBytes(streamKind: InterceptedStream, bytes: ByteArray) {
+        when (streamKind) {
+            InterceptedStream.PLAYER_STATE -> onContextPlayerStateBytes(bytes)
+            InterceptedStream.CONNECT_STATE -> onConnectStateBytes(bytes)
+            InterceptedStream.NONE -> Unit
+        }
+    }
+
+    private fun recordTransport(transport: Any?, isCoroutineHint: Boolean) {
+        if (transport == null) return
+        val name = transport.javaClass.name
+        when {
+            name.contains("NativeCoroutineTransport") -> {
+                nativeCoroutineTransportRef = WeakReference(transport)
+            }
+            name.contains("NativeTransport") -> {
+                nativeTransportRef = WeakReference(transport)
+            }
+            isCoroutineHint -> {
+                nativeCoroutineTransportRef = WeakReference(transport)
+            }
+            hasMethodNamed(transport.javaClass, "startNativeSingle") ||
+                hasMethodNamed(transport.javaClass, "startNativeStream") -> {
+                nativeCoroutineTransportRef = WeakReference(transport)
+            }
+            else -> {
+                nativeTransportRef = WeakReference(transport)
+            }
+        }
+    }
+
+    private fun dispatchDuck(muted: Boolean, fadeMs: Long) {
+        val action = if (muted) {
+            EsperantoProtoCodec.DUCK_ACTION_START
+        } else {
+            EsperantoProtoCodec.DUCK_ACTION_STOP
+        }
+        val volume = if (muted) 0.0 else 1.0
+        val fadeDurationMs = if (muted) 0 else fadeMs.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        val payload = EsperantoProtoCodec.encodeDuckRequest(
+            action = action,
+            volume = volume,
+            fadeDurationMs = fadeDurationMs,
+        )
+        dispatchEsperantoSingle(
+            service = EsperantoProtoCodec.SERVICE_PLAYBACK,
+            method = EsperantoProtoCodec.METHOD_DUCK,
+            payload = payload,
+        )
+    }
+
+    private fun dispatchPlayUri(uri: String) {
+        val trimmed = uri.trim()
+        if (trimmed.isEmpty()) return
+        val payload = EsperantoProtoCodec.encodePlayTrackRequest(
+            trackUri = trimmed,
+            playOrigin = lastPlayOrigin ?: EsperantoProtoCodec.PlayOriginData(
+                featureIdentifier = "spotify-uncensor",
+                featureVersion = "1.0",
+            ),
+        )
+        dispatchEsperantoSingle(
+            service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+            method = EsperantoProtoCodec.METHOD_PLAY,
+            payload = payload,
+        )
+    }
+
+    internal fun dispatchEsperantoSingle(
+        service: String,
+        method: String,
+        payload: ByteArray,
+    ): Boolean {
+        val rxTransport = nativeTransportRef?.get()?.takeUnless { isTransportInvalidated(it) }
+        if (rxTransport != null && dispatchViaRxTransport(rxTransport, service, method, payload)) {
+            return true
+        }
+        val coroTransport = nativeCoroutineTransportRef?.get()?.takeUnless { isTransportInvalidated(it) }
+        if (coroTransport != null && dispatchViaCoroutineTransport(coroTransport, service, method, payload)) {
+            return true
+        }
+        return false
+    }
+
+    private fun dispatchViaRxTransport(
+        transport: Any,
+        service: String,
+        method: String,
+        payload: ByteArray,
+    ): Boolean {
+        return try {
+            val clazz = transport.javaClass
+            val callSingleMethod = findMethod(
+                clazz,
+                "callSingle",
+                String::class.java,
+                String::class.java,
+                ByteArray::class.java,
+            ) ?: return false
+
+            internalDispatchGuard.set(true)
+            val single = try {
+                callSingleMethod.invoke(transport, service, method, payload) ?: return false
+            } finally {
+                internalDispatchGuard.remove()
+            }
+
+            val loader = single.javaClass.classLoader ?: transport.javaClass.classLoader
+            val consumerClass = tryLoadClass(loader, RX_CONSUMER_CLASS) ?: return false
+            val subscribeMethod = findMethod(
+                single.javaClass,
+                "subscribe",
+                consumerClass,
+                consumerClass,
+            ) ?: return false
+
+            val onSuccess = createNoOpConsumerProxy(loader, consumerClass)
+            val onError = createNoOpConsumerProxy(loader, consumerClass)
+            internalDispatchGuard.set(true)
+            try {
+                subscribeMethod.invoke(single, onSuccess, onError)
+            } finally {
+                internalDispatchGuard.remove()
+            }
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun dispatchViaCoroutineTransport(
+        transport: Any,
+        service: String,
+        method: String,
+        payload: ByteArray,
+    ): Boolean {
+        return try {
+            val clazz = transport.javaClass
+            val loader = clazz.classLoader
+            val singleCallbackClass = tryLoadClass(loader, ESPERANTO_SINGLE_CALLBACK_CLASS)
+                ?: return false
+            val callbackProxy = createSingleCallbackProxy(loader, singleCallbackClass)
+
+            val startNative = findMethod(
+                clazz,
+                "startNativeSingle",
+                String::class.java,
+                String::class.java,
+                ByteArray::class.java,
+                singleCallbackClass,
+            )
+            val accessStart = if (startNative == null) {
+                findMethod(
+                    clazz,
+                    "access\$startNativeSingle",
+                    clazz,
+                    String::class.java,
+                    String::class.java,
+                    ByteArray::class.java,
+                    singleCallbackClass,
+                )
+            } else {
+                null
+            }
+
+            internalDispatchGuard.set(true)
+            try {
+                when {
+                    startNative != null -> {
+                        startNative.invoke(transport, service, method, payload, callbackProxy)
+                        true
+                    }
+                    accessStart != null -> {
+                        accessStart.invoke(null, transport, service, method, payload, callbackProxy)
+                        true
+                    }
+                    else -> false
+                }
+            } finally {
+                internalDispatchGuard.remove()
+            }
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun invokeRxStreamStart(
+        transport: Any,
+        emitter: Any?,
+        service: String?,
+        method: String?,
+        payload: ByteArray?,
+    ) {
+        val clazz = transport.javaClass
+        val loader = emitter?.javaClass?.classLoader ?: clazz.classLoader
+        val emitterClass = tryLoadClass(loader, RX_OBSERVABLE_EMITTER_CLASS)
+        val instanceMethod = if (emitterClass != null) {
+            findMethod(
+                clazz,
+                "handleStreamSubscription",
+                emitterClass,
+                String::class.java,
+                String::class.java,
+                ByteArray::class.java,
+            )
+        } else {
+            null
+        } ?: findCompatibleInstanceMethod(clazz, "handleStreamSubscription", 4)
+
+        if (instanceMethod != null) {
+            instanceMethod.invoke(transport, emitter, service, method, payload)
+            return
+        }
+
+        val staticMethod = if (emitterClass != null) {
+            findMethod(
+                clazz,
+                "access\$handleStreamSubscription",
+                clazz,
+                emitterClass,
+                String::class.java,
+                String::class.java,
+                ByteArray::class.java,
+            )
+        } else {
+            null
+        } ?: findCompatibleStaticMethod(clazz, "access\$handleStreamSubscription", 5)
+
+        staticMethod?.invoke(null, transport, emitter, service, method, payload)
+    }
+
+    private fun invokeCoroutineStreamStart(
+        transport: Any,
+        service: String?,
+        method: String?,
+        payload: ByteArray?,
+        callback: Any?,
+    ) {
+        val clazz = transport.javaClass
+        val loader = callback?.javaClass?.classLoader ?: clazz.classLoader
+        val callbackClass = tryLoadClass(loader, ESPERANTO_STREAM_CALLBACK_CLASS)
+        val instanceMethod = if (callbackClass != null) {
+            findMethod(
+                clazz,
+                "startNativeStream",
+                String::class.java,
+                String::class.java,
+                ByteArray::class.java,
+                callbackClass,
+            )
+        } else {
+            null
+        } ?: findCompatibleInstanceMethod(clazz, "startNativeStream", 4)
+
+        if (instanceMethod != null) {
+            instanceMethod.invoke(transport, service, method, payload, callback)
+            return
+        }
+
+        val staticMethod = if (callbackClass != null) {
+            findMethod(
+                clazz,
+                "access\$startNativeStream",
+                clazz,
+                String::class.java,
+                String::class.java,
+                ByteArray::class.java,
+                callbackClass,
+            )
+        } else {
+            null
+        } ?: findCompatibleStaticMethod(clazz, "access\$startNativeStream", 5)
+
+        staticMethod?.invoke(null, transport, service, method, payload, callback)
+    }
+
+    private fun wrapObservableEmitter(emitter: Any, streamKind: InterceptedStream): Any? {
+        val loader = emitter.javaClass.classLoader ?: return null
+        val emitterInterface = tryLoadClass(loader, RX_OBSERVABLE_EMITTER_CLASS)
+            ?: emitter.javaClass.interfaces.firstOrNull { it.name.endsWith("ObservableEmitter") }
+            ?: return null
+
+        val handler = InvocationHandler { proxy, calledMethod, args ->
+            when (calledMethod.name) {
+                "toString" -> if (calledMethod.parameterCount == 0) return@InvocationHandler "WrappedObservableEmitter($emitter)"
+                "hashCode" -> if (calledMethod.parameterCount == 0) return@InvocationHandler System.identityHashCode(proxy)
+                "equals" -> if (calledMethod.parameterCount == 1) return@InvocationHandler proxy === args?.getOrNull(0)
+                "onNext" -> {
+                    val item = args?.firstOrNull()
+                    if (item is ByteArray) {
+                        try {
+                            handleInterceptedStreamBytes(streamKind, item)
+                        } catch (_: Throwable) {
+                            // Never let hook parsing break Rx emission.
+                        }
+                    }
+                }
+            }
+            invokeUnwrapped(calledMethod, emitter, args)
+        }
+        return Proxy.newProxyInstance(loader, arrayOf(emitterInterface), handler)
+    }
+
+    private fun wrapStreamCallback(callback: Any, streamKind: InterceptedStream): Any? {
+        val loader = callback.javaClass.classLoader ?: return null
+        val streamCallbackInterface = tryLoadClass(loader, ESPERANTO_STREAM_CALLBACK_CLASS)
+            ?: callback.javaClass.interfaces.firstOrNull { it.name.endsWith("StreamCallback") }
+            ?: return null
+
+        val handler = InvocationHandler { proxy, calledMethod, args ->
+            when (calledMethod.name) {
+                "toString" -> if (calledMethod.parameterCount == 0) return@InvocationHandler "WrappedStreamCallback($callback)"
+                "hashCode" -> if (calledMethod.parameterCount == 0) return@InvocationHandler System.identityHashCode(proxy)
+                "equals" -> if (calledMethod.parameterCount == 1) return@InvocationHandler proxy === args?.getOrNull(0)
+                "send" -> {
+                    val data = args?.firstOrNull()
+                    if (data is ByteArray) {
+                        try {
+                            handleInterceptedStreamBytes(streamKind, data)
+                        } catch (_: Throwable) {
+                            // Never let hook parsing break coroutine flow emission.
+                        }
+                    }
+                }
+            }
+            invokeUnwrapped(calledMethod, callback, args)
+        }
+        return Proxy.newProxyInstance(loader, arrayOf(streamCallbackInterface), handler)
+    }
+
+    private fun createSingleCallbackProxy(
+        loader: ClassLoader?,
+        singleCallbackInterface: Class<*>,
+    ): Any {
+        val handler = InvocationHandler { proxy, calledMethod, args ->
+            when (calledMethod.name) {
+                "toString" -> if (calledMethod.parameterCount == 0) "SpotifyPatchSingleCallback" else null
+                "hashCode" -> if (calledMethod.parameterCount == 0) System.identityHashCode(proxy) else 0
+                "equals" -> if (calledMethod.parameterCount == 1) proxy === args?.getOrNull(0) else false
+                else -> Unit
+            }
+        }
+        return Proxy.newProxyInstance(loader ?: singleCallbackInterface.classLoader, arrayOf(singleCallbackInterface), handler)
+    }
+
+    private fun createNoOpConsumerProxy(
+        loader: ClassLoader?,
+        consumerInterface: Class<*>,
+    ): Any {
+        val handler = InvocationHandler { proxy, calledMethod, args ->
+            when (calledMethod.name) {
+                "toString" -> if (calledMethod.parameterCount == 0) "SpotifyPatchNoOpConsumer" else null
+                "hashCode" -> if (calledMethod.parameterCount == 0) System.identityHashCode(proxy) else 0
+                "equals" -> if (calledMethod.parameterCount == 1) proxy === args?.getOrNull(0) else false
+                else -> Unit
+            }
+        }
+        return Proxy.newProxyInstance(loader ?: consumerInterface.classLoader, arrayOf(consumerInterface), handler)
+    }
+
+    private fun invokeUnwrapped(method: Method, target: Any, args: Array<Any?>?): Any? {
+        return try {
+            @Suppress("DEPRECATION")
+            if (!method.isAccessible) {
+                method.isAccessible = true
+            }
+            if (args == null) method.invoke(target) else method.invoke(target, *args)
+        } catch (ite: InvocationTargetException) {
+            throw ite.targetException ?: ite
+        }
+    }
+
+    private fun isTransportInvalidated(transport: Any): Boolean {
+        return try {
+            val clazz = transport.javaClass
+            val field = runCatching { clazz.getDeclaredField("isInvalidated") }.getOrNull()
+                ?: runCatching { clazz.getDeclaredField("invalidated") }.getOrNull()
+                ?: return false
+            field.isAccessible = true
+            field.getBoolean(transport)
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun tryLoadClass(loader: ClassLoader?, name: String): Class<*>? {
+        return try {
+            if (loader != null) Class.forName(name, false, loader) else Class.forName(name)
+        } catch (_: Throwable) {
+            try {
+                Class.forName(name)
+            } catch (_: Throwable) {
+                null
+            }
+        }
+    }
+
+    private fun hasMethodNamed(clazz: Class<*>, name: String): Boolean =
+        clazz.declaredMethods.any { it.name == name } || clazz.methods.any { it.name == name }
+
+    private fun findMethod(clazz: Class<*>, name: String, vararg paramTypes: Class<*>): Method? {
+        return try {
+            clazz.getMethod(name, *paramTypes).apply { isAccessible = true }
+        } catch (_: NoSuchMethodException) {
+            try {
+                clazz.getDeclaredMethod(name, *paramTypes).apply { isAccessible = true }
+            } catch (_: Throwable) {
+                null
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun findCompatibleInstanceMethod(clazz: Class<*>, name: String, paramCount: Int): Method? =
+        clazz.declaredMethods.firstOrNull { it.name == name && it.parameterCount == paramCount }
+            ?.apply { isAccessible = true }
+
+    private fun findCompatibleStaticMethod(clazz: Class<*>, name: String, paramCount: Int): Method? =
+        clazz.declaredMethods.firstOrNull {
+            it.name == name &&
+                it.parameterCount == paramCount &&
+                java.lang.reflect.Modifier.isStatic(it.modifiers)
+        }?.apply { isAccessible = true }
+
+    private fun resolveEventType(
+        eventTypeCode: Int,
+        previous: PlayerSnapshot?,
+        trackId: String?,
+        isPlaying: Boolean,
+        positionMs: Long,
+        isLocalDevice: Boolean,
+    ): SnapshotEventType {
+        when (eventTypeCode) {
+            EVENT_SEEK -> return SnapshotEventType.SEEK
+            EVENT_PLAY_PAUSE -> return SnapshotEventType.PLAY_PAUSE
+            EVENT_USER_PAUSE -> return SnapshotEventType.USER_PAUSE
+            EVENT_TRACK_CHANGE -> return SnapshotEventType.TRACK_CHANGE
+            EVENT_DEVICE_CHANGE -> return SnapshotEventType.DEVICE_CHANGE
+            EVENT_POLL -> return SnapshotEventType.POLL
+        }
+
+        if (previous != null) {
+            if (previous.isLocalDevice != isLocalDevice) {
+                return SnapshotEventType.DEVICE_CHANGE
+            }
+            if (previous.trackId != trackId) {
+                return SnapshotEventType.TRACK_CHANGE
+            }
+            if (previous.isPlaying != isPlaying) {
+                return SnapshotEventType.PLAY_PAUSE
+            }
+            if (abs(positionMs - previous.positionMs) > SEEK_JUMP_INFER_THRESHOLD_MS) {
+                return SnapshotEventType.SEEK
+            }
+        }
+        return SnapshotEventType.POLL
+    }
+
+    private fun findFloatSetter(clazz: Class<*>, methodName: String): Method? {
+        return try {
+            clazz.getMethod(methodName, java.lang.Float.TYPE)
+        } catch (_: NoSuchMethodException) {
+            try {
+                clazz.getDeclaredMethod(methodName, java.lang.Float.TYPE).apply {
+                    isAccessible = true
+                }
+            } catch (_: Throwable) {
+                null
+            }
+        }
+    }
+
+    const val EVENT_AUTO: Int = 0
+    const val EVENT_POLL: Int = 1
+    const val EVENT_SEEK: Int = 2
+    const val EVENT_PLAY_PAUSE: Int = 3
+    const val EVENT_USER_PAUSE: Int = 4
+    const val EVENT_TRACK_CHANGE: Int = 5
+    const val EVENT_DEVICE_CHANGE: Int = 6
+    private const val SEEK_JUMP_INFER_THRESHOLD_MS: Long = 2000L
+}
