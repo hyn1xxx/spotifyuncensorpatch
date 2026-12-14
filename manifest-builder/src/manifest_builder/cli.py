@@ -93,6 +93,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Persist incremental cache every N newly processed tracks (default: 25)",
     )
     parser.add_argument(
+        "--spotify-only",
+        action="store_true",
+        help="Omit metadata-only fallback entries (ym:<id>) for tracks not matched via Spotify API",
+    )
+    parser.add_argument(
         "--require-spotify",
         action="store_true",
         help="Fail immediately if SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET are unset",
@@ -156,13 +161,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         http_session=session,
         time_budget_seconds=args.time_budget_seconds,
         checkpoint_every=args.checkpoint_every,
+        include_unmatched_metadata=not args.spotify_only,
     )
 
     print(
         f"Built {artifacts.manifest_path} "
         f"(total={artifacts.total_source_tracks}, matched={artifacts.matched_tracks}, "
         f"cache_hits={artifacts.cache_hits}, unmatched={artifacts.unmatched_tracks}, "
-        f"stopped_early={artifacts.stopped_early})"
+        f"metadata_fallback={artifacts.metadata_fallback_tracks}, "
+        f"published={len(artifacts.manifest.tracks)}, stopped_early={artifacts.stopped_early})"
     )
     return 0
 

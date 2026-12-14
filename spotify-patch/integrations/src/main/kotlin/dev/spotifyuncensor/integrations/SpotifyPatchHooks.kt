@@ -41,6 +41,11 @@ object SpotifyPatchHooks {
         val isrc: String?,
         val nextTrackId: String?,
         val nextIsrc: String?,
+        val title: String? = null,
+        val artists: List<String> = emptyList(),
+        val nextTitle: String? = null,
+        val nextArtists: List<String> = emptyList(),
+        val isExplicit: Boolean? = null,
         val basePositionMs: Long,
         val durationMs: Long,
         val stateTimestampMs: Long,
@@ -59,6 +64,10 @@ object SpotifyPatchHooks {
         val isrc: String?,
         val nextTrackUri: String?,
         val nextIsrc: String?,
+        val title: String?,
+        val artists: List<String>,
+        val nextTitle: String?,
+        val nextArtists: List<String>,
         val positionAsOfTimestampMs: Long,
         val timestampMs: Long,
         val durationMs: Long,
@@ -325,6 +334,10 @@ object SpotifyPatchHooks {
                     isrc = parsed.isrc,
                     nextTrackUri = parsed.nextTrackUri,
                     nextIsrc = parsed.nextIsrc,
+                    title = parsed.title,
+                    artists = parsed.artists,
+                    nextTitle = parsed.nextTitle,
+                    nextArtists = parsed.nextArtists,
                     positionAsOfTimestampMs = clampedPos,
                     timestampMs = parsed.timestampMs,
                     durationMs = clampedDur,
@@ -348,6 +361,11 @@ object SpotifyPatchHooks {
                     isrc = parsed.isrc,
                     nextTrackId = nextTrackId,
                     nextIsrc = parsed.nextIsrc,
+                    title = parsed.title,
+                    artists = parsed.artists,
+                    nextTitle = parsed.nextTitle,
+                    nextArtists = parsed.nextArtists,
+                    isExplicit = parsed.isExplicit,
                     basePositionMs = clampedPos,
                     durationMs = clampedDur,
                     stateTimestampMs = parsed.timestampMs,
@@ -365,6 +383,7 @@ object SpotifyPatchHooks {
             bridge?.registerSnapshotSupplier { buildCurrentLiveSnapshotOrNull() }
 
             val livePos = computeExtrapolatedPositionMs(updatedLiveState, now)
+            var metadataHydrated = false
             val snapshot = synchronized(snapshotDiffLock) {
                 val previous = lastSnapshotForDiff
                 val prevLive = lastLiveSnapshotForDiff
@@ -385,7 +404,15 @@ object SpotifyPatchHooks {
                     durationMs = updatedLiveState.durationMs,
                     isLocalDevice = updatedLiveState.isLocalDevice,
                     eventType = eventType,
+                    title = updatedLiveState.title,
+                    artists = updatedLiveState.artists,
+                    nextTitle = updatedLiveState.nextTitle,
+                    nextArtists = updatedLiveState.nextArtists,
+                    isExplicit = updatedLiveState.isExplicit,
                 )
+                metadataHydrated = previous?.trackId == created.trackId &&
+                    previous?.title.isNullOrBlank() &&
+                    !created.title.isNullOrBlank()
                 lastSnapshotForDiff = created
                 lastLiveSnapshotForDiff = updatedLiveState
                 bridge?.updateSnapshot(created)
@@ -394,10 +421,12 @@ object SpotifyPatchHooks {
 
             if (snapshot.eventType == SnapshotEventType.TRACK_CHANGE ||
                 snapshot.eventType == SnapshotEventType.PLAY_PAUSE ||
-                snapshot.eventType == SnapshotEventType.DEVICE_CHANGE
+                snapshot.eventType == SnapshotEventType.DEVICE_CHANGE ||
+                metadataHydrated
             ) {
                 OverlayRuntime.logInfo(
-                    "PlayerState[${snapshot.eventType}]: track=${snapshot.trackId}, isrc=${snapshot.isrc}, " +
+                    "PlayerState[${snapshot.eventType}]: track=${snapshot.trackId}, title=${snapshot.title}, " +
+                        "artists=${snapshot.artists}, isrc=${snapshot.isrc}, explicit=${snapshot.isExplicit}, " +
                         "playing=${snapshot.isPlaying}, pos=${snapshot.positionMs}/${snapshot.durationMs}, local=${snapshot.isLocalDevice}",
                 )
             }
@@ -449,6 +478,11 @@ object SpotifyPatchHooks {
                     durationMs = updatedLiveState.durationMs,
                     isLocalDevice = isLocal,
                     eventType = SnapshotEventType.DEVICE_CHANGE,
+                    title = updatedLiveState.title,
+                    artists = updatedLiveState.artists,
+                    nextTitle = updatedLiveState.nextTitle,
+                    nextArtists = updatedLiveState.nextArtists,
+                    isExplicit = updatedLiveState.isExplicit,
                 )
                 lastSnapshotForDiff = created
                 lastLiveSnapshotForDiff = updatedLiveState
@@ -691,6 +725,11 @@ object SpotifyPatchHooks {
             durationMs = state.durationMs,
             isLocalDevice = state.isLocalDevice,
             eventType = SnapshotEventType.POLL,
+            title = state.title,
+            artists = state.artists,
+            nextTitle = state.nextTitle,
+            nextArtists = state.nextArtists,
+            isExplicit = state.isExplicit,
         )
     }
 

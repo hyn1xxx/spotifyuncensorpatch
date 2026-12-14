@@ -204,6 +204,8 @@ def test_end_to_end_build_gzip_sha256_and_incremental_cache(tmp_path: Path) -> N
     assert abs(t1["offset_ms"] - 250) <= 10
     assert t1["duration_ms"] == 194200
     assert t1["needs_offset_review"] is False
+    assert t1["title"] == "Огонь"
+    assert t1["artists"] == ["Артист Один"]
 
     t2 = by_id["2xtrackNoPreview123456"]
     assert t2["isrc"] is None
@@ -212,6 +214,8 @@ def test_end_to_end_build_gzip_sha256_and_incremental_cache(tmp_path: Path) -> N
     assert t2["file"] == "tracks/222222222"
     assert t2["offset_ms"] == 0
     assert t2["needs_offset_review"] is True
+    assert t2["title"] == "С*кси Трек (feat. Гость)"
+    assert t2["artists"] == ["Артист Два"]
 
     # Second run with identical source -> 100% cache hits, deterministic byte-for-byte gzip
     calls_before = client.search_calls
@@ -367,24 +371,152 @@ def test_build_manifest_saves_partial_progress_on_rate_limit_and_time_budget(tmp
     )
     assert res.stopped_early is True
     assert res.matched_tracks == 1
+    assert res.metadata_fallback_tracks == 1
+    assert len(res.manifest.tracks) == 2
     assert res.manifest_path.is_file()
     assert res.gzip_path.is_file()
     assert cache_file.is_file()
     cache_doc = json.loads(cache_file.read_text(encoding="utf-8"))
     assert "1001" in cache_doc["entries"]
+    out_doc = json.loads(res.manifest_path.read_text(encoding="utf-8"))
+    by_id = {t["id"]: t for t in out_doc["tracks"]}
+    assert "sp_1001" in by_id
+    assert by_id["sp_1001"]["title"] == "First Song"
+    assert by_id["ym:1002"]["title"] == "Second Song"
+    assert by_id["ym:1002"]["artists"] == ["Artist Two"]
+    assert by_id["ym:1002"]["file"] == "tracks/1002"
+    assert by_id["ym:1002"]["mirror_indices"] == [0, 1]
+    assert by_id["ym:1002"]["duration_ms"] == 190000
+    assert by_id["ym:1002"]["needs_offset_review"] is True
 
-    # Now test time_budget_seconds cleanly halting before second track
+    # Now test time_budget_seconds cleanly halting Spotify scan while preserving later cache hits
+    list_v2_with_third = {
+        "sources": [
+            {
+                "tracks": {
+                    "1001": {"title": "First Song", "artists": [{"name": "Artist One"}]},
+                    "1002": {"title": "Second Song", "artists": [{"name": "Artist Two"}]},
+                    "1003": {"title": "Third Cached Song", "artists": [{"name": "Artist Three"}]},
+                },
+                "tracksStorages": [
+                    {
+                        "urlTemplate": "raw.githubusercontent.com/fcensor-data/FkCensorData_01/refs/heads/main/tracks/%%",
+                        "trackIds": [
+                            {"id": 1001, "durationMs": 180000, "v": 1},
+                            {"id": 1002, "durationMs": 190000, "v": 1},
+                            {"id": 1003, "durationMs": 200000, "v": 1},
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
+    cache_tb = tmp_path / "cache_tb.json"
+    cache_tb.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "entries": {
+                    "1003": {
+                        "fingerprint": {"v": 1, "file": "tracks/1003", "duration_ms": 200000},
+                        "spotify_id": "sp_cached_1003",
+                        "isrc": None,
+                        "explicit_id": None,
+                        "offset_ms": 0,
+                        "duration_ms": 200000,
+                        "needs_offset_review": True,
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
     ticks = iter([0.0, 0.5, 100.0])
     out_dir_tb = tmp_path / "out_tb"
     res_tb = build_manifest(
-        list_v2_source=list_v2,
+        list_v2_source=list_v2_with_third,
         spotify_client=_CountingSpotifyClient([sp1]),
         output_dir=out_dir_tb,
-        cache_path=tmp_path / "cache_tb.json",
+        cache_path=cache_tb,
         generated_at="2026-12-14T00:00:00Z",
         compute_offsets=False,
         time_budget_seconds=10.0,
         monotonic_fn=lambda: next(ticks),
     )
     assert res_tb.stopped_early is True
-    assert res_tb.matched_tracks == 1
+    assert res_tb.matched_tracks == 2  # sp_1001 + cached sp_cached_1003
+    assert res_tb.metadata_fallback_tracks == 1  # ym:1002
+    tb_ids = {t.id for t in res_tb.manifest.tracks}
+    assert tb_ids == {"sp_1001", "ym:1002", "sp_cached_1003"}
+
+
+def test_offline_metadata_fallback_and_spotify_only_cli_flag(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv("SPOTIFY_CLIENT_ID", raising=False)
+    monkeypatch.delenv("SPOTIFY_CLIENT_SECRET", raising=False)
+
+    list_path = tmp_path / "list_v2.json"
+    list_path.write_text(
+        json.dumps(
+            {
+                "sources": [
+                    {
+                        "tracks": {
+                            "555": {"title": "Uncensored Title", "artists": [{"name": "Artist Name"}]},
+                        },
+                        "tracksStorages": [
+                            {
+                                "urlTemplate": "raw.githubusercontent.com/fcensor-data/FkCensorData_01/refs/heads/main/tracks/%%",
+                                "trackIds": [
+                                    {"id": 555, "durationMs": 205000, "v": 1},
+                                    {"id": 556, "durationMs": 180000, "v": 1},  # no title -> omitted
+                                ],
+                            }
+                        ],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    readme_path = tmp_path / "README.md"
+    readme_path.write_text("", encoding="utf-8")
+
+    out_default = tmp_path / "out_default"
+    rc1 = cli_main(
+        [
+            "--list-json",
+            str(list_path),
+            "--readme",
+            str(readme_path),
+            "--output-dir",
+            str(out_default),
+            "--cache-file",
+            str(tmp_path / "empty_cache.json"),
+            "--skip-offset",
+        ]
+    )
+    assert rc1 == 0
+    doc1 = json.loads((out_default / "manifest.json").read_text(encoding="utf-8"))
+    assert len(doc1["tracks"]) == 1
+    assert doc1["tracks"][0]["id"] == "ym:555"
+    assert doc1["tracks"][0]["title"] == "Uncensored Title"
+    assert doc1["tracks"][0]["artists"] == ["Artist Name"]
+
+    out_sp_only = tmp_path / "out_sp_only"
+    rc2 = cli_main(
+        [
+            "--list-json",
+            str(list_path),
+            "--readme",
+            str(readme_path),
+            "--output-dir",
+            str(out_sp_only),
+            "--cache-file",
+            str(tmp_path / "empty_cache2.json"),
+            "--skip-offset",
+            "--spotify-only",
+        ]
+    )
+    assert rc2 == 0
+    doc2 = json.loads((out_sp_only / "manifest.json").read_text(encoding="utf-8"))
+    assert doc2["tracks"] == []

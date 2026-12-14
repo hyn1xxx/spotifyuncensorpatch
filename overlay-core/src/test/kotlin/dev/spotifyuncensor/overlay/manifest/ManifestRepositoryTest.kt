@@ -64,7 +64,9 @@ class ManifestRepositoryTest {
                   "file": "tracks/105355119",
                   "offset_ms": 140,
                   "duration_ms": 194200,
-                  "needs_offset_review": false
+                  "needs_offset_review": false,
+                  "title": "Огонь",
+                  "artists": ["Артист Один", "Гость"]
                 }
               ]
             }
@@ -84,10 +86,22 @@ class ManifestRepositoryTest {
         assertEquals(140L, track.offsetMs)
         assertEquals(194200L, track.durationMs)
         assertFalse(track.needsOffsetReview)
+        assertEquals("Огонь", track.title)
+        assertEquals(listOf("Артист Один", "Гость"), track.artists)
 
         val index = ManifestIndex.fromManifest(manifest)
         assertEquals(track, index.findMapping("track_1", null))
         assertEquals(track, index.findMapping("relinked_track_99", "RUAB12345678"))
+        assertEquals(
+            track,
+            index.findMapping(
+                spotifyId = "unmapped_id",
+                isrc = null,
+                title = "Огонь (feat. Гость)",
+                artists = listOf("Артист Один"),
+                durationMs = 194200L,
+            ),
+        )
         assertEquals(
             listOf(
                 "https://raw.githubusercontent.com/fcensor-data/FkCensorData_01/main/tracks/105355119",

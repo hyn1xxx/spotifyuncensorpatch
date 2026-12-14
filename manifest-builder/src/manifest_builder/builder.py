@@ -39,6 +39,7 @@ class BuildArtifacts:
     matched_tracks: int
     cache_hits: int
     unmatched_tracks: int
+    metadata_fallback_tracks: int = 0
     stopped_early: bool = False
     stop_reason: str | None = None
 
@@ -74,6 +75,27 @@ def _default_url_audio_fetcher(
     return _fetch
 
 
+def _build_metadata_fallback_track(
+    track: FkCensorTrack,
+    mirror_indices: list[int],
+) -> ManifestTrack | None:
+    clean_title = track.title.strip() if isinstance(track.title, str) else ""
+    if not clean_title:
+        return None
+    return ManifestTrack(
+        id=f"ym:{track.yandex_id}",
+        isrc=track.isrc,
+        explicit_id=None,
+        mirror_indices=mirror_indices,
+        file=track.file,
+        offset_ms=0,
+        duration_ms=track.duration_ms or 0,
+        needs_offset_review=True,
+        title=clean_title,
+        artists=track.artists,
+    )
+
+
 def build_manifest(
     *,
     list_v2_source: dict | str | Path,
@@ -93,6 +115,7 @@ def build_manifest(
     time_budget_seconds: float | None = None,
     checkpoint_every: int = 25,
     monotonic_fn: Callable[[], float] = time.monotonic,
+    include_unmatched_metadata: bool = True,
 ) -> BuildArtifacts:
     """Parse FkCensorData, map to Spotify, compute offsets, and write manifest artifacts."""
     source_tracks = parse_fkcensor_sources(
@@ -139,12 +162,24 @@ def build_manifest(
 
     manifest_tracks: list[ManifestTrack] = []
     cache_hits = 0
+    spotify_matched = 0
     unmatched = 0
+    metadata_fallback_tracks = 0
     processed_new = 0
+    spotify_scan_disabled = mapper is None
     stopped_early = False
     stop_reason: str | None = None
     started_at = monotonic_fn()
     effective_checkpoint = max(1, int(checkpoint_every))
+
+    def _emit_fallback_if_enabled(track: FkCensorTrack, indices: list[int]) -> None:
+        nonlocal metadata_fallback_tracks
+        if not include_unmatched_metadata:
+            return
+        fallback_track = _build_metadata_fallback_track(track, indices)
+        if fallback_track is not None:
+            manifest_tracks.append(fallback_track)
+            metadata_fallback_tracks += 1
 
     try:
         for idx, track in enumerate(source_tracks, start=1):
@@ -153,6 +188,7 @@ def build_manifest(
 
             if cached is not None:
                 cache_hits += 1
+                spotify_matched += 1
                 manifest_tracks.append(
                     ManifestTrack(
                         id=cached.spotify_id,
@@ -163,8 +199,15 @@ def build_manifest(
                         offset_ms=cached.offset_ms,
                         duration_ms=cached.duration_ms,
                         needs_offset_review=cached.needs_offset_review,
+                        title=track.title,
+                        artists=track.artists,
                     )
                 )
+                continue
+
+            if spotify_scan_disabled or mapper is None:
+                unmatched += 1
+                _emit_fallback_if_enabled(track, indices)
                 continue
 
             if time_budget_seconds is not None and time_budget_seconds > 0:
@@ -172,36 +215,37 @@ def build_manifest(
                 if elapsed >= time_budget_seconds:
                     stopped_early = True
                     stop_reason = f"time_budget_seconds={time_budget_seconds:.1f}s reached"
+                    spotify_scan_disabled = True
                     logger.warning(
-                        "Stopping track scan early at %d/%d (%s); publishing %d matched tracks.",
+                        "Stopping Spotify API scan at %d/%d (%s); emitting metadata fallbacks for remaining tracks.",
                         idx - 1,
                         len(source_tracks),
                         stop_reason,
-                        len(manifest_tracks),
                     )
-                    break
-
-            if mapper is None:
-                unmatched += 1
-                continue
+                    unmatched += 1
+                    _emit_fallback_if_enabled(track, indices)
+                    continue
 
             try:
                 match = mapper.match_track(track)
             except SpotifyRateLimitAbort as exc:
                 stopped_early = True
                 stop_reason = str(exc)
+                spotify_scan_disabled = True
                 logger.warning(
-                    "Stopping track scan early at %d/%d due to Spotify rate limit (%s); publishing %d matched tracks.",
+                    "Stopping Spotify API scan at %d/%d due to Spotify rate limit (%s); emitting metadata fallbacks for remaining tracks.",
                     idx - 1,
                     len(source_tracks),
                     stop_reason,
-                    len(manifest_tracks),
                 )
-                break
+                unmatched += 1
+                _emit_fallback_if_enabled(track, indices)
+                continue
 
             processed_new += 1
             if match is None:
                 unmatched += 1
+                _emit_fallback_if_enabled(track, indices)
                 logger.debug("Unmatched FkCensor track %s (%s)", track.yandex_id, track.title)
             else:
                 sp = match.spotify_track
@@ -227,8 +271,11 @@ def build_manifest(
                     offset_ms=offset_res.offset_ms,
                     duration_ms=duration_ms,
                     needs_offset_review=offset_res.needs_manual_review,
+                    title=track.title,
+                    artists=track.artists,
                 )
                 manifest_tracks.append(manifest_track)
+                spotify_matched += 1
 
                 if cache is not None:
                     cache.put(
@@ -251,12 +298,13 @@ def build_manifest(
                 if cache is not None:
                     cache.save()
                 logger.info(
-                    "Manifest progress: %d/%d tracks scanned (matched=%d, cache_hits=%d, unmatched=%d)",
+                    "Manifest progress: %d/%d tracks scanned (spotify_matched=%d, cache_hits=%d, unmatched=%d, metadata_fallback=%d)",
                     idx,
                     len(source_tracks),
-                    len(manifest_tracks),
+                    spotify_matched,
                     cache_hits,
                     unmatched,
+                    metadata_fallback_tracks,
                 )
     finally:
         if cache is not None:
@@ -296,9 +344,10 @@ def build_manifest(
         gzip_path=gzip_path,
         sha256_path=sha256_path,
         total_source_tracks=len(source_tracks),
-        matched_tracks=len(manifest_tracks),
+        matched_tracks=spotify_matched,
         cache_hits=cache_hits,
         unmatched_tracks=unmatched,
+        metadata_fallback_tracks=metadata_fallback_tracks,
         stopped_early=stopped_early,
         stop_reason=stop_reason,
     )

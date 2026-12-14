@@ -43,6 +43,9 @@ object EsperantoProtoCodec {
     data class TrackInfo(
         val uri: String? = null,
         val isrc: String? = null,
+        val title: String? = null,
+        val artists: List<String> = emptyList(),
+        val isExplicit: Boolean? = null,
     )
 
     data class ContextPlayerStateData(
@@ -57,6 +60,11 @@ object EsperantoProtoCodec {
         val isBuffering: Boolean = false,
         val nextTrackUri: String? = null,
         val nextIsrc: String? = null,
+        val title: String? = null,
+        val artists: List<String> = emptyList(),
+        val isExplicit: Boolean? = null,
+        val nextTitle: String? = null,
+        val nextArtists: List<String> = emptyList(),
     )
 
     data class ConnectStateData(
@@ -184,7 +192,10 @@ object EsperantoProtoCodec {
                 15 -> if (field.wireType == WIRE_VARINT) isBuffering = field.varintValue != 0L
                 21 -> if (field.wireType == WIRE_LENGTH_DELIMITED && nextTrack == null) {
                     val candidate = decodeProvidedOrContextTrack(bytes, field.bytesStart, field.bytesEnd)
-                    if (!candidate.uri.isNullOrEmpty() || !candidate.isrc.isNullOrEmpty()) {
+                    if (!candidate.uri.isNullOrEmpty() ||
+                        !candidate.isrc.isNullOrEmpty() ||
+                        !candidate.title.isNullOrEmpty()
+                    ) {
                         nextTrack = candidate
                     }
                 }
@@ -203,6 +214,11 @@ object EsperantoProtoCodec {
             isBuffering = isBuffering,
             nextTrackUri = nextTrack?.uri,
             nextIsrc = nextTrack?.isrc,
+            title = currentTrack.title,
+            artists = currentTrack.artists,
+            isExplicit = currentTrack.isExplicit,
+            nextTitle = nextTrack?.title,
+            nextArtists = nextTrack?.artists ?: emptyList(),
         )
     }
 
@@ -625,19 +641,58 @@ object EsperantoProtoCodec {
     private fun decodeContextTrackFields(source: ByteArray, fields: List<WireField>): TrackInfo {
         var uri: String? = null
         var isrc: String? = null
+        var title: String? = null
+        var albumArtist: String? = null
+        var isExplicit: Boolean? = null
+        val indexedArtists = java.util.TreeMap<Int, String>()
+
         for (field in fields) {
             if (field.wireType != WIRE_LENGTH_DELIMITED) continue
             when (field.fieldNumber) {
                 1 -> uri = field.sliceString(source).takeIf { it.isNotEmpty() }
                 3 -> {
-                    val entry = decodeMapStringEntry(source, field.bytesStart, field.bytesEnd)
-                    if (entry != null && entry.first.equals("isrc", ignoreCase = true)) {
-                        isrc = entry.second.takeIf { it.isNotBlank() }
+                    val entry = decodeMapStringEntry(source, field.bytesStart, field.bytesEnd) ?: continue
+                    val rawKey = entry.first.trim()
+                    val value = entry.second.trim()
+                    if (value.isEmpty()) continue
+                    when {
+                        rawKey.equals("isrc", ignoreCase = true) -> isrc = value
+                        rawKey.equals("title", ignoreCase = true) -> title = value
+                        rawKey.equals("artist_name", ignoreCase = true) -> indexedArtists[0] = value
+                        rawKey.startsWith("artist_name:", ignoreCase = true) -> {
+                            val idx = rawKey.substringAfter(':').toIntOrNull()
+                            if (idx != null && idx >= 0) {
+                                indexedArtists[idx] = value
+                            }
+                        }
+                        rawKey.equals("album_artist_name", ignoreCase = true) -> albumArtist = value
+                        rawKey.equals("is_explicit", ignoreCase = true) -> {
+                            isExplicit = when {
+                                value.equals("true", ignoreCase = true) || value == "1" -> true
+                                value.equals("false", ignoreCase = true) || value == "0" -> false
+                                else -> isExplicit
+                            }
+                        }
                     }
                 }
             }
         }
-        return TrackInfo(uri = uri, isrc = isrc)
+
+        val artists = if (indexedArtists.isNotEmpty()) {
+            indexedArtists.values.distinct()
+        } else if (!albumArtist.isNullOrEmpty()) {
+            listOf(albumArtist)
+        } else {
+            emptyList()
+        }
+
+        return TrackInfo(
+            uri = uri,
+            isrc = isrc,
+            title = title,
+            artists = artists,
+            isExplicit = isExplicit,
+        )
     }
 
     private fun decodeMapStringEntry(source: ByteArray, start: Int, end: Int): Pair<String, String>? {

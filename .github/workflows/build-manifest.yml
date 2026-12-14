@@ -167,7 +167,7 @@ jobs:
           assert doc.get("version") == 1, f"Unexpected version: {doc.get('version')}"
           assert isinstance(doc.get("generated_at"), str) and doc["generated_at"], "Missing generated_at"
           assert isinstance(doc.get("mirrors"), list), "mirrors must be a list"
-          assert isinstance(doc.get("tracks"), list), "tracks must be a list"
+          assert isinstance(doc.get("tracks"), list) and len(doc["tracks"]) > 0, "tracks must be a non-empty list"
 
           required_keys = {
               "id",
@@ -179,10 +179,16 @@ jobs:
               "duration_ms",
               "needs_offset_review",
           }
+          spotify_tracks = 0
+          fallback_tracks = 0
           for idx, tr in enumerate(doc["tracks"]):
               missing = required_keys - set(tr.keys())
               assert not missing, f"Track {idx} missing keys: {missing}"
               assert isinstance(tr["id"], str) and tr["id"], f"Track {idx} invalid id"
+              if tr["id"].startswith("ym:"):
+                  fallback_tracks += 1
+              else:
+                  spotify_tracks += 1
               assert tr["explicit_id"] is None or tr["explicit_id"] != tr["id"], f"Track {idx} self explicit_id"
               assert isinstance(tr["mirror_indices"], list) and tr["mirror_indices"], f"Track {idx} invalid mirror_indices"
               assert all(0 <= m < len(doc["mirrors"]) for m in tr["mirror_indices"]), f"Track {idx} mirror index out of bounds"
@@ -190,8 +196,15 @@ jobs:
               assert isinstance(tr["offset_ms"], int), f"Track {idx} offset_ms must be int"
               assert isinstance(tr["duration_ms"], int), f"Track {idx} duration_ms must be int"
               assert isinstance(tr["needs_offset_review"], bool), f"Track {idx} needs_offset_review must be bool"
+              if "title" in tr:
+                  assert isinstance(tr["title"], str) and tr["title"], f"Track {idx} invalid title"
+              if "artists" in tr:
+                  assert isinstance(tr["artists"], list) and all(isinstance(a, str) and a for a in tr["artists"]), f"Track {idx} invalid artists"
 
-          print(f"Schema OK: version={doc['version']}, mirrors={len(doc['mirrors'])}, tracks={len(doc['tracks'])}")
+          print(
+              f"Schema OK: version={doc['version']}, mirrors={len(doc['mirrors'])}, "
+              f"tracks={len(doc['tracks'])} (spotify={spotify_tracks}, metadata_fallback={fallback_tracks})"
+          )
           PY
           (cd dist && sha256sum -c manifest.json.sha256)
 

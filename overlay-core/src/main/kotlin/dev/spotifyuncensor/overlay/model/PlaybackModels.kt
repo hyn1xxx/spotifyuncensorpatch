@@ -25,6 +25,11 @@ data class PlayerSnapshot(
     val durationMs: Long,
     val isLocalDevice: Boolean = true,
     val eventType: SnapshotEventType = SnapshotEventType.POLL,
+    val title: String? = null,
+    val artists: List<String> = emptyList(),
+    val nextTitle: String? = null,
+    val nextArtists: List<String> = emptyList(),
+    val isExplicit: Boolean? = null,
 )
 
 /**
@@ -35,6 +40,9 @@ data class TrackContext(
     val isrc: String? = null,
     val isLocalDevice: Boolean = true,
     val isNetworkAvailable: Boolean = true,
+    val title: String? = null,
+    val artists: List<String> = emptyList(),
+    val durationMs: Long = 0L,
 )
 
 /**

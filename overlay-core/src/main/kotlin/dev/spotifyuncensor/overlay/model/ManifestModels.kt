@@ -37,6 +37,8 @@ data class TrackMapping(
     val offsetMs: Long = 0L,
     val durationMs: Long = 0L,
     val needsOffsetReview: Boolean = false,
+    val title: String? = null,
+    val artists: List<String> = emptyList(),
 ) {
     /**
      * Canonical cache key shared between playback and background prefetching.
@@ -54,7 +56,8 @@ data class TrackMapping(
 }
 
 /**
- * Indexed lookup view over [OverlayManifest] supporting Spotify track ID and ISRC fallback.
+ * Indexed lookup view over [OverlayManifest] supporting Spotify track ID, ISRC, and
+ * normalized `(title, artists, durationMs)` metadata fallback matching.
  */
 data class ManifestIndex(
     val version: Int,
@@ -63,20 +66,39 @@ data class ManifestIndex(
     val bySpotifyId: Map<String, TrackMapping>,
     val byIsrc: Map<String, TrackMapping>,
 ) {
+    private val byNormalizedArtist: Map<String, List<TrackMapping>> by lazy {
+        TrackMetadataMatcher.buildArtistIndex(tracks)
+    }
+
     /**
      * Resolves a [TrackMapping] by primary [spotifyId], falling back to case-insensitive [isrc]
-     * matching for Spotify track relinking.
+     * matching for track relinking, and finally normalized `(title, artists, durationMs)` metadata.
      */
-    fun findMapping(spotifyId: String, isrc: String?): TrackMapping? {
+    @JvmOverloads
+    fun findMapping(
+        spotifyId: String,
+        isrc: String?,
+        title: String? = null,
+        artists: List<String> = emptyList(),
+        durationMs: Long = 0L,
+    ): TrackMapping? {
         if (spotifyId.isNotBlank()) {
             bySpotifyId[spotifyId]?.let { return it }
         }
-        val normalizedIsrc = normalizeIsrc(isrc) ?: return null
-        byIsrc[normalizedIsrc]?.let { return it }
-        // Support indices constructed directly with unnormalized ISRC keys.
-        return byIsrc.entries.firstOrNull { (key, _) ->
-            key.equals(normalizedIsrc, ignoreCase = true)
-        }?.value
+        val normalizedIsrc = normalizeIsrc(isrc)
+        if (normalizedIsrc != null) {
+            byIsrc[normalizedIsrc]?.let { return it }
+            // Support indices constructed directly with unnormalized ISRC keys.
+            byIsrc.entries.firstOrNull { (key, _) ->
+                key.equals(normalizedIsrc, ignoreCase = true)
+            }?.value?.let { return it }
+        }
+        return TrackMetadataMatcher.findBestMatch(
+            byNormalizedArtist = byNormalizedArtist,
+            title = title,
+            artists = artists,
+            durationMs = durationMs,
+        )
     }
 
     /**

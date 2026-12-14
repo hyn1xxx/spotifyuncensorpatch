@@ -943,6 +943,138 @@ class SpotifyPatchIntegrationsTest {
         assertFalse(OverlayRuntime.maybeRetryEmptyManifestRefresh(nowMs = 100_000L))
     }
 
+    @Test
+    fun `ContextPlayer GetState activates L1 on ym metadata fallback even after unhydrated skeleton packet`() = runTest {
+        val repo = ManifestRepository(
+            cacheDir = File(tempDir, "manifest_ym_e2e"),
+            manifestUrl = "https://example.invalid/manifest.json",
+            httpClient = OkHttpClient(),
+        )
+        repo.updateIndex(
+            ManifestIndex.fromManifest(
+                OverlayManifest(
+                    version = 1,
+                    mirrors = listOf("https://mirror0.example/"),
+                    tracks = listOf(
+                        TrackMapping(
+                            id = "ym:777",
+                            isrc = null,
+                            explicitId = null,
+                            mirrorIndices = listOf(0),
+                            file = "tracks/777",
+                            offsetMs = 0L,
+                            durationMs = 180_000L,
+                            needsOffsetReview = true,
+                            title = "С*кси Трек",
+                            artists = listOf("Артист Один", "Гость"),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        val bridge = SpotifyPatchBridge(fadeScope = this)
+        val player = mockk<OverlayAudioPlayer>(relaxed = true)
+        val resolver = TrackResolver(repo, bridge) { false }
+        val syncController = SyncController(
+            bridge = bridge,
+            player = player,
+            trackResolver = resolver,
+            manifestRepository = repo,
+            networkStatusProvider = NetworkStatusProvider { true },
+            scope = this,
+        )
+        OverlayRuntime.initForTesting(
+            bridge = bridge,
+            trackResolver = resolver,
+            syncController = syncController,
+            manifestRepository = repo,
+            scope = this,
+        )
+        SpotifyPatchHooks.attachRuntimeBridge(bridge)
+
+        val duckDispatched = CopyOnWriteArrayList<EsperantoProtoCodec.DuckRequestData>()
+        class FakeCoroDuckTransport {
+            @Suppress("unused")
+            private fun startNativeSingle(
+                service: String,
+                method: String,
+                payload: ByteArray,
+                callback: SingleCallback,
+            ) {
+                if (service == EsperantoProtoCodec.SERVICE_PLAYBACK && method == EsperantoProtoCodec.METHOD_DUCK) {
+                    duckDispatched.add(EsperantoProtoCodec.decodeDuckRequest(payload))
+                }
+                callback.resume(ByteArray(0))
+            }
+        }
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            FakeCoroDuckTransport(),
+            "spotify.other",
+            "Ping",
+            ByteArray(0),
+        )
+
+        var fakeClockMs = 2_000_000_000L
+        SpotifyPatchHooks.clockMs = { fakeClockMs }
+
+        // Packet 1: skeleton state without title/artists/isrc -> stays PassThrough.
+        val skeletonPacket = buildContextPlayerStateBytes(
+            timestampMs = fakeClockMs,
+            trackUri = "spotify:track:censoredLive777",
+            isrc = null,
+            nextTrackUri = null,
+            positionMs = 1_000L,
+            durationMs = 180_000L,
+            isPlaying = true,
+            isPaused = false,
+            isBuffering = false,
+        )
+        SpotifyPatchHooks.onContextPlayerStateBytes(skeletonPacket)
+        advanceUntilIdle()
+        verify(exactly = 0) { player.prepareAndPlay(any(), any(), any(), any(), any()) }
+        assertTrue(duckDispatched.isEmpty())
+
+        // Packet 2: hydrated packet 50ms later with title/artists/is_explicit="true" (no ISRC!).
+        fakeClockMs += 50L
+        val hydratedPacket = buildContextPlayerStateBytes(
+            timestampMs = fakeClockMs,
+            trackUri = "spotify:track:censoredLive777",
+            isrc = null,
+            nextTrackUri = null,
+            positionMs = 1_000L,
+            durationMs = 180_000L,
+            isPlaying = true,
+            isPaused = false,
+            isBuffering = false,
+            metadata = mapOf(
+                "title" to "Секси Трек",
+                "artist_name" to "Артист Один",
+                "artist_name:1" to "Гость",
+                "is_explicit" to "true",
+            ),
+        )
+        SpotifyPatchHooks.onContextPlayerStateBytes(hydratedPacket)
+        advanceUntilIdle()
+
+        val snap = bridge.getCurrentSnapshot()!!
+        assertEquals("Секси Трек", snap.title)
+        assertEquals(listOf("Артист Один", "Гость"), snap.artists)
+        assertEquals(true, snap.isExplicit)
+        assertEquals(1, duckDispatched.size)
+        assertEquals(EsperantoProtoCodec.DUCK_ACTION_START, duckDispatched[0].action)
+        assertEquals(0.0, duckDispatched[0].volume)
+        verify(exactly = 1) {
+            player.prepareAndPlay(
+                spotifyId = "censoredLive777",
+                candidateUrls = listOf("https://mirror0.example/tracks/777"),
+                cacheKey = "uncensor:ym:777:tracks/777",
+                startPositionMs = 1_000L,
+                playWhenReady = true,
+            )
+        }
+    }
+
     private fun buildContextPlayerStateBytes(
         timestampMs: Long,
         trackUri: String,
@@ -953,8 +1085,9 @@ class SpotifyPatchIntegrationsTest {
         isPlaying: Boolean,
         isPaused: Boolean,
         isBuffering: Boolean,
+        metadata: Map<String, String> = emptyMap(),
     ): ByteArray {
-        val currentTrack = encodeProvidedTrack(trackUri, isrc)
+        val currentTrack = encodeProvidedTrack(trackUri, isrc, metadata)
         val out = ByteArrayOutputStream()
         writeVarintField(out, 1, timestampMs)
         writeBytesField(out, 7, currentTrack)
@@ -969,13 +1102,24 @@ class SpotifyPatchIntegrationsTest {
         return out.toByteArray()
     }
 
-    private fun encodeProvidedTrack(uri: String, isrc: String?): ByteArray {
+    private fun encodeProvidedTrack(
+        uri: String,
+        isrc: String?,
+        metadata: Map<String, String> = emptyMap(),
+    ): ByteArray {
         val ctxTrack = ByteArrayOutputStream().apply {
             writeBytesField(this, 1, uri.toByteArray(StandardCharsets.UTF_8))
             if (isrc != null) {
                 val entry = ByteArrayOutputStream().apply {
                     writeBytesField(this, 1, "isrc".toByteArray(StandardCharsets.UTF_8))
                     writeBytesField(this, 2, isrc.toByteArray(StandardCharsets.UTF_8))
+                }.toByteArray()
+                writeBytesField(this, 3, entry)
+            }
+            for ((k, v) in metadata) {
+                val entry = ByteArrayOutputStream().apply {
+                    writeBytesField(this, 1, k.toByteArray(StandardCharsets.UTF_8))
+                    writeBytesField(this, 2, v.toByteArray(StandardCharsets.UTF_8))
                 }.toByteArray()
                 writeBytesField(this, 3, entry)
             }

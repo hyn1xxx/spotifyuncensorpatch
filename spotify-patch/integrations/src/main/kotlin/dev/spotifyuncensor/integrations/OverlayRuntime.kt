@@ -159,7 +159,8 @@ object OverlayRuntime {
         reason: String,
     ) {
         scope.launch {
-            val result = repository.refresh(force = false)
+            val forceRefresh = repository.currentIndex.tracks.isEmpty()
+            val result = repository.refresh(force = forceRefresh)
             result.fold(
                 onSuccess = { index ->
                     logInfo(

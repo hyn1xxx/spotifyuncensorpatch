@@ -76,6 +76,8 @@ class ManifestParser {
         val offsetMs = obj.optLong("offset_ms", 0L)
         val durationMs = obj.optLong("duration_ms", 0L)
         val needsOffsetReview = obj.optBoolean("needs_offset_review", false)
+        val title = obj.optNonBlankString("title")
+        val artists = parseArtists(obj)
 
         return TrackMapping(
             id = id,
@@ -86,7 +88,23 @@ class ManifestParser {
             offsetMs = offsetMs,
             durationMs = durationMs,
             needsOffsetReview = needsOffsetReview,
+            title = title,
+            artists = artists,
         )
+    }
+
+    private fun parseArtists(obj: JSONObject): List<String> {
+        if (!obj.has("artists") || obj.isNull("artists")) return emptyList()
+        val array = obj.optJSONArray("artists") ?: return emptyList()
+        if (array.length() == 0) return emptyList()
+        val parsed = ArrayList<String>(array.length())
+        for (i in 0 until array.length()) {
+            val artist = array.optString(i, "").trim()
+            if (artist.isNotEmpty()) {
+                parsed.add(artist)
+            }
+        }
+        return parsed
     }
 
     private fun parseMirrorIndices(obj: JSONObject): List<Int> {

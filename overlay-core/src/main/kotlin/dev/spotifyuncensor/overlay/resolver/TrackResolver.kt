@@ -64,7 +64,13 @@ class TrackResolver(
         }
 
         val index = manifestRepository.currentIndex
-        val mapping = index.findMapping(context.spotifyId, context.isrc)
+        val mapping = index.findMapping(
+            spotifyId = context.spotifyId,
+            isrc = context.isrc,
+            title = context.title,
+            artists = context.artists,
+            durationMs = context.durationMs,
+        )
             ?: return TrackResolution(
                 action = ResolveAction.PassThrough(PassThroughReason.NOT_IN_MANIFEST),
                 mapping = null,

@@ -386,6 +386,9 @@ class SyncController(
             isrc = snapshot.isrc,
             isLocalDevice = snapshot.isLocalDevice,
             isNetworkAvailable = networkStatusProvider.isNetworkAvailable(),
+            title = snapshot.title,
+            artists = snapshot.artists,
+            durationMs = snapshot.durationMs,
         )
         val resolution = trackResolver.resolveWithMapping(context)
         eventListener?.onActionResolved(trackId, resolution.action)
@@ -428,6 +431,9 @@ class SyncController(
                 isrc = snapshot.isrc,
                 isLocalDevice = snapshot.isLocalDevice,
                 isNetworkAvailable = networkStatusProvider.isNetworkAvailable(),
+                title = snapshot.title,
+                artists = snapshot.artists,
+                durationMs = snapshot.durationMs,
             )
             val fallback = trackResolver.resolveWithMapping(fallbackContext)
             eventListener?.onActionResolved(sourceTrackId, fallback.action)
@@ -473,7 +479,13 @@ class SyncController(
         if (!snapshot.isLocalDevice || !networkStatusProvider.isNetworkAvailable()) return
 
         val index = manifestRepository.currentIndex
-        val nextMapping = index.findMapping(nextId, snapshot.nextIsrc) ?: return
+        val nextMapping = index.findMapping(
+            spotifyId = nextId,
+            isrc = snapshot.nextIsrc,
+            title = snapshot.nextTitle,
+            artists = snapshot.nextArtists,
+            durationMs = 0L,
+        ) ?: return
         if (nextMapping.isExplicitTwin(nextId)) {
             return
         }

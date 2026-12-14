@@ -760,4 +760,78 @@ class SyncControllerTest {
         verify(exactly = 0) { player.prepareAndPlay(any(), any(), any(), any(), any()) }
         verify(exactly = 0) { player.prefetchNext(any(), any()) }
     }
+
+    @Test
+    fun `metadata fallback activates L1 and prefetches next track without Spotify ID or ISRC match even when isExplicit is true`() = runTest {
+        val ymCurrent = TrackMapping(
+            id = "ym:888001",
+            mirrorIndices = listOf(0),
+            file = "tracks/888001",
+            offsetMs = 150L,
+            durationMs = 182_000L,
+            needsOffsetReview = true,
+            title = "Горгород",
+            artists = listOf("Oxxxymiron"),
+        )
+        val ymNext = TrackMapping(
+            id = "ym:888002",
+            mirrorIndices = listOf(1),
+            file = "tracks/888002",
+            offsetMs = 0L,
+            durationMs = 200_000L,
+            needsOffsetReview = true,
+            title = "С*кси Трек",
+            artists = listOf("MORGENSHTERN"),
+        )
+        repository.updateIndex(
+            ManifestIndex.fromManifest(
+                OverlayManifest(
+                    version = 1,
+                    mirrors = listOf(
+                        "https://mirror0.example/",
+                        "https://mirror1.example/",
+                    ),
+                    tracks = listOf(ymCurrent, ymNext),
+                ),
+            ),
+        )
+
+        val controller = createController(this)
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "live_spotify_id_888",
+                isrc = null,
+                nextTrackId = "live_spotify_next_889",
+                nextIsrc = null,
+                isPlaying = true,
+                positionMs = 2000L,
+                durationMs = 182_000L,
+                isLocalDevice = true,
+                eventType = SnapshotEventType.TRACK_CHANGE,
+                title = "Горгород (Explicit)",
+                artists = listOf("Oxxxymiron"),
+                nextTitle = "Секси Трек (feat. Гость)",
+                nextArtists = listOf("MORGENSHTERN"),
+                isExplicit = true,
+            ),
+        )
+
+        assertEquals(OverlayState.Active(ymCurrent), controller.currentState)
+        verify(exactly = 1) { bridge.setNativeMuted(true, 0L) }
+        verify(exactly = 1) {
+            player.prepareAndPlay(
+                spotifyId = "live_spotify_id_888",
+                candidateUrls = listOf("https://mirror0.example/tracks/888001"),
+                cacheKey = "uncensor:ym:888001:tracks/888001",
+                startPositionMs = 2150L,
+                playWhenReady = true,
+            )
+        }
+        verify(exactly = 1) {
+            player.prefetchNext(
+                candidateUrls = listOf("https://mirror1.example/tracks/888002"),
+                cacheKey = "uncensor:ym:888002:tracks/888002",
+            )
+        }
+    }
 }

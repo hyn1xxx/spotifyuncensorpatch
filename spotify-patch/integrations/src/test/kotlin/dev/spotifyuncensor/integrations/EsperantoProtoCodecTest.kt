@@ -55,6 +55,22 @@ class EsperantoProtoCodecTest {
                 str(2, "Some Song")
             })
             bytes(3, protoMsg {
+                str(1, "artist_name")
+                str(2, "Main Artist")
+            })
+            bytes(3, protoMsg {
+                str(1, "artist_name:1")
+                str(2, "Featured Artist")
+            })
+            bytes(3, protoMsg {
+                str(1, "artist_name:2")
+                str(2, "Main Artist")
+            })
+            bytes(3, protoMsg {
+                str(1, "is_explicit")
+                str(2, "true")
+            })
+            bytes(3, protoMsg {
                 str(1, "isrc")
                 str(2, "USRC12345678")
             })
@@ -65,6 +81,14 @@ class EsperantoProtoCodecTest {
         }
         val nextContextTrack = protoMsg {
             str(1, "spotify:track:nextTrack002")
+            bytes(3, protoMsg {
+                str(1, "title")
+                str(2, "Next Song")
+            })
+            bytes(3, protoMsg {
+                str(1, "album_artist_name")
+                str(2, "Queue Artist")
+            })
             bytes(3, protoMsg {
                 str(1, "ISRC")
                 str(2, "GBNEXT000099")
@@ -95,6 +119,9 @@ class EsperantoProtoCodecTest {
         assertEquals("spotify:playlist:abc", decoded.contextUri)
         assertEquals("spotify:track:cleanTrack001", decoded.trackUri)
         assertEquals("USRC12345678", decoded.isrc)
+        assertEquals("Some Song", decoded.title)
+        assertEquals(listOf("Main Artist", "Featured Artist"), decoded.artists)
+        assertEquals(true, decoded.isExplicit)
         assertEquals(42_500L, decoded.positionAsOfTimestampMs)
         assertEquals(215_000L, decoded.durationMs)
         assertTrue(decoded.isPlaying)
@@ -102,6 +129,8 @@ class EsperantoProtoCodecTest {
         assertFalse(decoded.isBuffering)
         assertEquals("spotify:track:nextTrack002", decoded.nextTrackUri)
         assertEquals("GBNEXT000099", decoded.nextIsrc)
+        assertEquals("Next Song", decoded.nextTitle)
+        assertEquals(listOf("Queue Artist"), decoded.nextArtists)
 
         // Direct ContextTrack (unwrapped) also decodes accurately
         val directTrackState = protoMsg {
@@ -117,8 +146,13 @@ class EsperantoProtoCodecTest {
         val directDecoded = EsperantoProtoCodec.decodeContextPlayerState(directTrackState)
         assertEquals("spotify:track:cleanTrack001", directDecoded.trackUri)
         assertEquals("USRC12345678", directDecoded.isrc)
+        assertEquals("Some Song", directDecoded.title)
+        assertEquals(listOf("Main Artist", "Featured Artist"), directDecoded.artists)
+        assertEquals(true, directDecoded.isExplicit)
         assertEquals("spotify:track:nextTrack002", directDecoded.nextTrackUri)
         assertEquals("GBNEXT000099", directDecoded.nextIsrc)
+        assertEquals("Next Song", directDecoded.nextTitle)
+        assertEquals(listOf("Queue Artist"), directDecoded.nextArtists)
         assertTrue(directDecoded.isPlaying)
         assertTrue(directDecoded.isPaused)
         assertTrue(directDecoded.isBuffering)

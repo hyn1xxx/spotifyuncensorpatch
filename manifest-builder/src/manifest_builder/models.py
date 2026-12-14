@@ -86,10 +86,12 @@ class ManifestTrack:
     offset_ms: int
     duration_ms: int
     needs_offset_review: bool
+    title: str | None = None
+    artists: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to JSON-compatible dictionary matching overlay-core schema."""
-        return {
+        payload: dict[str, Any] = {
             "id": self.id,
             "isrc": self.isrc,
             "explicit_id": self.explicit_id,
@@ -99,6 +101,13 @@ class ManifestTrack:
             "duration_ms": int(self.duration_ms),
             "needs_offset_review": bool(self.needs_offset_review),
         }
+        clean_title = self.title.strip() if isinstance(self.title, str) else ""
+        if clean_title:
+            payload["title"] = clean_title
+        clean_artists = [a.strip() for a in self.artists if isinstance(a, str) and a.strip()]
+        if clean_artists:
+            payload["artists"] = clean_artists
+        return payload
 
 
 @dataclass

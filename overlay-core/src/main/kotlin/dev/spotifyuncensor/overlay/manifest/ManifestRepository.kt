@@ -138,8 +138,21 @@ class ManifestRepository(
             refresh(force)
         }
 
-    fun findMapping(spotifyId: String, isrc: String?): TrackMapping? =
-        indexRef.get().findMapping(spotifyId, isrc)
+    @JvmOverloads
+    fun findMapping(
+        spotifyId: String,
+        isrc: String?,
+        title: String? = null,
+        artists: List<String> = emptyList(),
+        durationMs: Long = 0L,
+    ): TrackMapping? =
+        indexRef.get().findMapping(
+            spotifyId = spotifyId,
+            isrc = isrc,
+            title = title,
+            artists = artists,
+            durationMs = durationMs,
+        )
 
     fun resolveUrls(mapping: TrackMapping): List<String> =
         indexRef.get().resolveUrls(mapping)

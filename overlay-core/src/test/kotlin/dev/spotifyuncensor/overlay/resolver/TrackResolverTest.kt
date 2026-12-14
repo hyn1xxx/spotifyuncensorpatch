@@ -293,4 +293,164 @@ class TrackResolverTest {
 
         assertEquals(ResolveAction.PassThrough(PassThroughReason.ALREADY_EXPLICIT), action)
     }
+
+    @Test
+    fun `metadata fallback resolves ym tracks with yo, credits, asterisks, and multi-artist credits`() {
+        val ymTrackYo = TrackMapping(
+            id = "ym:501",
+            mirrorIndices = listOf(0),
+            file = "tracks/501",
+            durationMs = 185_000L,
+            title = "Ёжик в тумане (feat. Пётр)",
+            artists = listOf("MiyaGi", "Эндшпиль"),
+        )
+        val ymTrackStarred = TrackMapping(
+            id = "ym:502",
+            mirrorIndices = listOf(0),
+            file = "tracks/502",
+            durationMs = 190_000L,
+            title = "С\\*кси Брюнетка",
+            artists = listOf("Тимати"),
+        )
+        val ymTrackRemix = TrackMapping(
+            id = "ym:503",
+            mirrorIndices = listOf(0),
+            file = "tracks/503",
+            durationMs = 210_000L,
+            title = "Ночной клуб (Remix)",
+            artists = listOf("Фараон"),
+        )
+        val ymTrackOriginal = TrackMapping(
+            id = "ym:504",
+            mirrorIndices = listOf(0),
+            file = "tracks/504",
+            durationMs = 200_000L,
+            title = "Ночной клуб",
+            artists = listOf("Фараон"),
+        )
+        val spPreferred = TrackMapping(
+            id = "sp_real_505",
+            mirrorIndices = listOf(1),
+            file = "tracks/505",
+            durationMs = 175_000L,
+            title = "Дубликат",
+            artists = listOf("Oxxxymiron"),
+        )
+        val ymDuplicate = TrackMapping(
+            id = "ym:505",
+            mirrorIndices = listOf(0),
+            file = "tracks/505_ym",
+            durationMs = 175_000L,
+            title = "Дубликат",
+            artists = listOf("Oxxxymiron"),
+        )
+
+        repository.updateIndex(
+            ManifestIndex.fromManifest(
+                OverlayManifest(
+                    version = 1,
+                    mirrors = listOf(
+                        "https://mirror0.example/FkCensorData_01/main/",
+                        "https://mirror1.example/FkCensorData_01@main/",
+                    ),
+                    tracks = listOf(
+                        ymTrackYo,
+                        ymTrackStarred,
+                        ymTrackRemix,
+                        ymTrackOriginal,
+                        ymDuplicate,
+                        spPreferred,
+                    ),
+                ),
+            ),
+        )
+
+        // 1. Yo -> e normalization, (feat. ...) stripped, MiyaGi & Эндшпиль single-string split
+        val yoAction = resolver.resolve(
+            TrackContext(
+                spotifyId = "spotify_real_501",
+                isrc = null,
+                isLocalDevice = true,
+                isNetworkAvailable = true,
+                title = "Ежик в тумане - Explicit",
+                artists = listOf("MiyaGi & Эндшпиль"),
+                durationMs = 187_000L,
+            ),
+        )
+        assertEquals(
+            ResolveAction.StreamOverlay(
+                spotifyId = "spotify_real_501",
+                candidateUrls = listOf("https://mirror0.example/FkCensorData_01/main/tracks/501"),
+                cacheKey = "uncensor:ym:501:tracks/501",
+                offsetMs = 0L,
+                originalDurationMs = 185_000L,
+            ),
+            yoAction,
+        )
+
+        // 2. Censored asterisk wildcard in manifest matched against uncensored Spotify title
+        val starAction = resolver.resolve(
+            TrackContext(
+                spotifyId = "spotify_real_502",
+                title = "Секси Брюнетка",
+                artists = listOf("Тимати"),
+                durationMs = 191_000L,
+            ),
+        )
+        assertTrue(starAction is ResolveAction.StreamOverlay)
+        assertEquals("uncensor:ym:502:tracks/502", (starAction as ResolveAction.StreamOverlay).cacheKey)
+
+        // 3. Variant tag protection (Remix vs Original)
+        val remixAction = resolver.resolve(
+            TrackContext(
+                spotifyId = "spotify_real_503",
+                title = "Ночной клуб - Remix",
+                artists = listOf("Фараон"),
+                durationMs = 210_000L,
+            ),
+        )
+        assertEquals("uncensor:ym:503:tracks/503", (remixAction as ResolveAction.StreamOverlay).cacheKey)
+
+        val slowedMismatch = resolver.resolve(
+            TrackContext(
+                spotifyId = "spotify_real_504_slow",
+                title = "Ночной клуб (Slowed + Reverb)",
+                artists = listOf("Фараон"),
+                durationMs = 200_000L,
+            ),
+        )
+        assertEquals(ResolveAction.PassThrough(PassThroughReason.NOT_IN_MANIFEST), slowedMismatch)
+
+        // 4. Reject wrong artist and excessive duration delta (>30s)
+        val wrongArtist = resolver.resolve(
+            TrackContext(
+                spotifyId = "spotify_wrong_artist",
+                title = "Ночной клуб",
+                artists = listOf("Другой Артист"),
+                durationMs = 200_000L,
+            ),
+        )
+        assertEquals(ResolveAction.PassThrough(PassThroughReason.NOT_IN_MANIFEST), wrongArtist)
+
+        val badDuration = resolver.resolve(
+            TrackContext(
+                spotifyId = "spotify_bad_dur",
+                title = "Ночной клуб",
+                artists = listOf("Фараон"),
+                durationMs = 260_000L,
+            ),
+        )
+        assertEquals(ResolveAction.PassThrough(PassThroughReason.NOT_IN_MANIFEST), badDuration)
+
+        // 5. Real Spotify-ID entry outranks ym: entry when both match metadata
+        val preferredAction = resolver.resolve(
+            TrackContext(
+                spotifyId = "spotify_unlisted_505",
+                title = "Дубликат",
+                artists = listOf("Oxxxymiron"),
+                durationMs = 175_000L,
+            ),
+        )
+        assertEquals("uncensor:sp_real_505:tracks/505", (preferredAction as ResolveAction.StreamOverlay).cacheKey)
+    }
 }
