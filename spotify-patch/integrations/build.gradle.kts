@@ -1,6 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.attributes.Attribute
 import java.io.File
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.library)
@@ -127,16 +128,71 @@ val compileRveDex = tasks.register<Exec>("compileRveDex") {
     inputs.file(relocatedJar)
     outputs.dir(rveDexOutputDir)
 
-    val sdkDir = runCatching { android.sdkDirectory }.getOrNull()
-        ?.takeIf { it.exists() }
-        ?: rootProject.file(".toolchain/android-sdk")
     val isWindows = System.getProperty("os.name").lowercase().contains("win")
-    val d8Executable = File(sdkDir, "build-tools/35.0.0/" + if (isWindows) "d8.bat" else "d8")
-    val androidJar = File(sdkDir, "platforms/android-35/android.jar")
+    val d8Name = if (isWindows) "d8.bat" else "d8"
+
+    fun readLocalSdkDir(): File? {
+        val localProps = rootProject.file("local.properties")
+        if (!localProps.isFile) return null
+        val props = Properties()
+        localProps.inputStream().use { props.load(it) }
+        return props.getProperty("sdk.dir")?.takeIf { it.isNotBlank() }?.let(::File)
+    }
+
+    fun parseNumericParts(name: String): List<Int> =
+        Regex("\\d+").findAll(name).map { it.value.toIntOrNull() ?: 0 }.toList()
+
+    fun compareDescByNumericParts(a: File, b: File): Int {
+        val pa = parseNumericParts(a.name)
+        val pb = parseNumericParts(b.name)
+        for (i in 0 until maxOf(pa.size, pb.size)) {
+            val va = pa.getOrElse(i) { 0 }
+            val vb = pb.getOrElse(i) { 0 }
+            if (va != vb) return vb.compareTo(va)
+        }
+        return b.name.compareTo(a.name)
+    }
+
+    fun resolveSdkDir(): File? {
+        val candidates = listOfNotNull(
+            runCatching { android.sdkDirectory }.getOrNull(),
+            System.getenv("ANDROID_HOME")?.takeIf { it.isNotBlank() }?.let(::File),
+            System.getenv("ANDROID_SDK_ROOT")?.takeIf { it.isNotBlank() }?.let(::File),
+            readLocalSdkDir(),
+            rootProject.file(".toolchain/android-sdk"),
+        )
+        return candidates.firstOrNull { it.isDirectory }
+    }
+
+    fun resolveD8Executable(sdkDir: File): File? {
+        val preferred = File(sdkDir, "build-tools/35.0.0/$d8Name")
+        if (preferred.isFile) return preferred
+        val buildToolsRoot = File(sdkDir, "build-tools")
+        return buildToolsRoot.listFiles()
+            ?.filter { it.isDirectory }
+            ?.sortedWith(::compareDescByNumericParts)
+            ?.map { File(it, d8Name) }
+            ?.firstOrNull { it.isFile }
+    }
+
+    fun resolveAndroidJar(sdkDir: File): File? {
+        val preferred = File(sdkDir, "platforms/android-35/android.jar")
+        if (preferred.isFile) return preferred
+        val platformsRoot = File(sdkDir, "platforms")
+        return platformsRoot.listFiles()
+            ?.filter { it.isDirectory && it.name.startsWith("android-") }
+            ?.sortedWith(::compareDescByNumericParts)
+            ?.map { File(it, "android.jar") }
+            ?.firstOrNull { it.isFile }
+    }
 
     doFirst {
-        require(d8Executable.isFile) { "Missing d8 binary at ${d8Executable.absolutePath}" }
-        require(androidJar.isFile) { "Missing android.jar at ${androidJar.absolutePath}" }
+        val sdkDir = resolveSdkDir()
+            ?: error("Android SDK not found. Set ANDROID_HOME / ANDROID_SDK_ROOT, configure local.properties sdk.dir, or use .toolchain/android-sdk.")
+        val d8Executable = resolveD8Executable(sdkDir)
+            ?: error("Missing $d8Name binary under ${File(sdkDir, "build-tools").absolutePath} (install build-tools;35.0.0 or newer).")
+        val androidJar = resolveAndroidJar(sdkDir)
+            ?: error("Missing android.jar under ${File(sdkDir, "platforms").absolutePath} (install platforms;android-35 or compatible).")
 
         val outDir = rveDexOutputDir.get().asFile
         if (outDir.exists()) {

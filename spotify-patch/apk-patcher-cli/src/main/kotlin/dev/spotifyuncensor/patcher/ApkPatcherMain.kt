@@ -622,27 +622,60 @@ object ApkPatcher {
     }
 
     private fun resolveKeytoolExecutable(): String {
-        val isWindows = isWindowsHost()
-        val ext = if (isWindows) "keytool.exe" else "keytool"
-        val javaHome = System.getenv("JAVA_HOME") ?: System.getProperty("java.home")
-        if (!javaHome.isNullOrBlank()) {
-            val candidate = File(javaHome, "bin/$ext")
-            if (candidate.isFile) return candidate.absolutePath
-        }
-        val localToolchain = File(".toolchain/jdk-17/bin/$ext")
-        if (localToolchain.isFile) return localToolchain.absolutePath
-        return ext
+        val ext = if (isWindowsHost()) "keytool.exe" else "keytool"
+        val candidates = listOfNotNull(
+            System.getenv("JAVA_HOME")?.takeIf { it.isNotBlank() }?.let { File(it, "bin/$ext") },
+            System.getProperty("java.home")?.takeIf { it.isNotBlank() }?.let { File(it, "bin/$ext") },
+            File(".toolchain/jdk-17/bin/$ext"),
+        )
+        return candidates.firstOrNull { it.isFile }?.absolutePath ?: ext
     }
 
     private fun resolveDefaultBuildToolsDir(): File {
-        val local = File(".toolchain/android-sdk/build-tools/35.0.0")
-        if (local.isDirectory) return local
-        val androidHome = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
-        if (!androidHome.isNullOrBlank()) {
-            val envCandidate = File(androidHome, "build-tools/35.0.0")
-            if (envCandidate.isDirectory) return envCandidate
+        val sdkCandidates = buildList {
+            add(File(".toolchain/android-sdk"))
+            System.getenv("ANDROID_HOME")?.takeIf { it.isNotBlank() }?.let { add(File(it)) }
+            System.getenv("ANDROID_SDK_ROOT")?.takeIf { it.isNotBlank() }?.let { add(File(it)) }
+            readLocalPropertiesSdkDir()?.let { add(it) }
         }
-        return local
+        for (sdkDir in sdkCandidates) {
+            if (!sdkDir.isDirectory) continue
+            val preferred = File(sdkDir, "build-tools/35.0.0")
+            if (hasRequiredBuildTools(preferred)) return preferred
+            val discovered = File(sdkDir, "build-tools").listFiles()
+                ?.filter { it.isDirectory && hasRequiredBuildTools(it) }
+                ?.sortedWith(::compareBuildToolsDesc)
+                ?.firstOrNull()
+            if (discovered != null) return discovered
+        }
+        return File(".toolchain/android-sdk/build-tools/35.0.0")
+    }
+
+    private fun hasRequiredBuildTools(dir: File): Boolean {
+        if (!dir.isDirectory) return false
+        val isWindows = isWindowsHost()
+        val zipalign = File(dir, if (isWindows) "zipalign.exe" else "zipalign")
+        val apksigner = File(dir, if (isWindows) "apksigner.bat" else "apksigner")
+        return zipalign.isFile && apksigner.isFile
+    }
+
+    private fun readLocalPropertiesSdkDir(): File? {
+        val localProps = File("local.properties")
+        if (!localProps.isFile) return null
+        val props = java.util.Properties()
+        localProps.inputStream().use { props.load(it) }
+        return props.getProperty("sdk.dir")?.takeIf { it.isNotBlank() }?.let(::File)
+    }
+
+    private fun compareBuildToolsDesc(a: File, b: File): Int {
+        val pa = Regex("\\d+").findAll(a.name).map { it.value.toIntOrNull() ?: 0 }.toList()
+        val pb = Regex("\\d+").findAll(b.name).map { it.value.toIntOrNull() ?: 0 }.toList()
+        for (i in 0 until maxOf(pa.size, pb.size)) {
+            val va = pa.getOrElse(i) { 0 }
+            val vb = pb.getOrElse(i) { 0 }
+            if (va != vb) return vb.compareTo(va)
+        }
+        return b.name.compareTo(a.name)
     }
 
     private fun isWindowsHost(): Boolean =
