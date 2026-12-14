@@ -10,6 +10,7 @@ import java.lang.reflect.InvocationHandler
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 
 /**
@@ -90,6 +91,8 @@ object SpotifyPatchHooks {
     @Volatile
     private var nativeCoroutineTransportRef: WeakReference<Any>? = null
 
+    private val serviceTransports = ConcurrentHashMap<String, WeakReference<Any>>()
+
     @Volatile
     private var boundGainControllerRef: WeakReference<Any>? = null
 
@@ -104,8 +107,10 @@ object SpotifyPatchHooks {
     fun onApplicationCreate(context: Context?) {
         try {
             if (context == null) return
+            OverlayRuntime.logInfo("Hook onApplicationCreate triggered")
             OverlayRuntime.init(context)
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("onApplicationCreate failed: ${t.message}", t)
             // Never allow overlay initialization failures to crash Spotify startup.
         }
     }
@@ -122,7 +127,7 @@ object SpotifyPatchHooks {
         payload: ByteArray?,
     ): ByteArray? {
         return try {
-            recordTransport(transport, isCoroutineHint = false)
+            recordTransport(transport, service = service, isCoroutineHint = false)
             if (internalDispatchGuard.get() == true) {
                 return payload
             }
@@ -140,6 +145,9 @@ object SpotifyPatchHooks {
                         duck.volume > 0.0 ||
                         duck.fadeDurationMs > 0
                     ) {
+                        OverlayRuntime.logInfo(
+                            "Suppressed host PlaybackService.Duck(action=${duck.action}, vol=${duck.volume}) while muted",
+                        )
                         return EsperantoProtoCodec.encodeDuckRequest(
                             action = EsperantoProtoCodec.DUCK_ACTION_START,
                             volume = 0.0,
@@ -165,12 +173,14 @@ object SpotifyPatchHooks {
                     lastPlayOrigin = result.playOrigin
                 }
                 if (result.rewritten) {
+                    OverlayRuntime.logInfo("L0 Play rewrite applied on $service.$method")
                     return result.bytes
                 }
             }
 
             payload
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("onEsperantoCallSingle($service.$method) failed: ${t.message}", t)
             payload
         }
     }
@@ -189,10 +199,13 @@ object SpotifyPatchHooks {
         payload: ByteArray?,
     ) {
         try {
-            recordTransport(transport, isCoroutineHint = false)
+            recordTransport(transport, service = service, isCoroutineHint = false)
             if (transport == null) return
 
             val streamKind = classifyInterceptedStream(service, method)
+            if (streamKind != InterceptedStream.NONE) {
+                OverlayRuntime.logInfo("Subscribed Rx Esperanto stream: $service.$method")
+            }
             val targetEmitter = if (streamKind != InterceptedStream.NONE && emitter != null) {
                 wrapObservableEmitter(emitter, streamKind) ?: emitter
             } else {
@@ -206,7 +219,8 @@ object SpotifyPatchHooks {
                 method = method,
                 payload = payload,
             )
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("startWrappedRxStream($service.$method) failed: ${t.message}", t)
             try {
                 if (transport != null) {
                     invokeRxStreamStart(transport, emitter, service, method, payload)
@@ -232,10 +246,13 @@ object SpotifyPatchHooks {
         callback: Any?,
     ) {
         try {
-            recordTransport(transport, isCoroutineHint = true)
+            recordTransport(transport, service = service, isCoroutineHint = true)
             if (transport == null) return
 
             val streamKind = classifyInterceptedStream(service, method)
+            if (streamKind != InterceptedStream.NONE) {
+                OverlayRuntime.logInfo("Subscribed Coroutine Esperanto stream: $service.$method")
+            }
             val targetCallback = if (streamKind != InterceptedStream.NONE && callback != null) {
                 wrapStreamCallback(callback, streamKind) ?: callback
             } else {
@@ -249,7 +266,8 @@ object SpotifyPatchHooks {
                 payload = payload,
                 callback = targetCallback,
             )
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("startWrappedCoroutineStream($service.$method) failed: ${t.message}", t)
             try {
                 if (transport != null) {
                     invokeCoroutineStreamStart(transport, service, method, payload, callback)
@@ -374,8 +392,22 @@ object SpotifyPatchHooks {
                 created
             }
 
+            if (snapshot.eventType == SnapshotEventType.TRACK_CHANGE ||
+                snapshot.eventType == SnapshotEventType.PLAY_PAUSE ||
+                snapshot.eventType == SnapshotEventType.DEVICE_CHANGE
+            ) {
+                OverlayRuntime.logInfo(
+                    "PlayerState[${snapshot.eventType}]: track=${snapshot.trackId}, isrc=${snapshot.isrc}, " +
+                        "playing=${snapshot.isPlaying}, pos=${snapshot.positionMs}/${snapshot.durationMs}, local=${snapshot.isLocalDevice}",
+                )
+            }
+            if (!snapshot.trackId.isNullOrEmpty()) {
+                OverlayRuntime.maybeRetryEmptyManifestRefresh(now)
+            }
+
             OverlayRuntime.getSyncControllerOrNull()?.onBridgeEvent(snapshot)
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("onContextPlayerStateBytes failed: ${t.message}", t)
             // Swallow to preserve host stability.
         }
     }
@@ -424,8 +456,12 @@ object SpotifyPatchHooks {
                 created
             }
 
+            OverlayRuntime.logInfo(
+                "ConnectState changed: isLocalDevice=$isLocal (shouldUseLocal=${parsed.shouldUseLocalPlayback}, active=${parsed.isActive}, sameDevice=${parsed.isActiveOnSameDevice})",
+            )
             OverlayRuntime.getSyncControllerOrNull()?.onBridgeEvent(snapshot)
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("onConnectStateBytes failed: ${t.message}", t)
             // Swallow to preserve host stability.
         }
     }
@@ -623,6 +659,7 @@ object SpotifyPatchHooks {
         lastPlayOrigin = null
         nativeTransportRef = null
         nativeCoroutineTransportRef = null
+        serviceTransports.clear()
         boundGainControllerRef = null
         boundGainMethodName = null
         internalDispatchGuard.remove()
@@ -723,21 +760,33 @@ object SpotifyPatchHooks {
         }
     }
 
-    private fun recordTransport(transport: Any?, isCoroutineHint: Boolean) {
+    private fun isCoroutineTransport(transport: Any): Boolean {
+        val simpleName = transport.javaClass.simpleName
+        return simpleName.contains("NativeCoroutineTransport") ||
+            hasMethodNamed(transport.javaClass, "startNativeSingle") ||
+            hasMethodNamed(transport.javaClass, "startNativeStream") ||
+            hasMethodNamed(transport.javaClass, "access\$startNativeSingle") ||
+            hasMethodNamed(transport.javaClass, "access\$startNativeStream")
+    }
+
+    private fun recordTransport(
+        transport: Any?,
+        service: String? = null,
+        isCoroutineHint: Boolean,
+    ) {
         if (transport == null) return
-        val name = transport.javaClass.name
+        if (!service.isNullOrBlank()) {
+            serviceTransports[service] = WeakReference(transport)
+        }
+        val simpleName = transport.javaClass.simpleName
         when {
-            name.contains("NativeCoroutineTransport") -> {
+            simpleName.contains("NativeCoroutineTransport") -> {
                 nativeCoroutineTransportRef = WeakReference(transport)
             }
-            name.contains("NativeTransport") -> {
+            simpleName.contains("NativeTransport") -> {
                 nativeTransportRef = WeakReference(transport)
             }
-            isCoroutineHint -> {
-                nativeCoroutineTransportRef = WeakReference(transport)
-            }
-            hasMethodNamed(transport.javaClass, "startNativeSingle") ||
-                hasMethodNamed(transport.javaClass, "startNativeStream") -> {
+            isCoroutineHint || isCoroutineTransport(transport) -> {
                 nativeCoroutineTransportRef = WeakReference(transport)
             }
             else -> {
@@ -759,11 +808,12 @@ object SpotifyPatchHooks {
             volume = volume,
             fadeDurationMs = fadeDurationMs,
         )
-        dispatchEsperantoSingle(
+        val ok = dispatchEsperantoSingle(
             service = EsperantoProtoCodec.SERVICE_PLAYBACK,
             method = EsperantoProtoCodec.METHOD_DUCK,
             payload = payload,
         )
+        OverlayRuntime.logInfo("dispatchDuck(muted=$muted, fadeMs=$fadeDurationMs) -> dispatched=$ok")
     }
 
     private fun dispatchPlayUri(uri: String) {
@@ -776,11 +826,12 @@ object SpotifyPatchHooks {
                 featureVersion = "1.0",
             ),
         )
-        dispatchEsperantoSingle(
+        val ok = dispatchEsperantoSingle(
             service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
             method = EsperantoProtoCodec.METHOD_PLAY,
             payload = payload,
         )
+        OverlayRuntime.logInfo("dispatchPlayUri($trimmed) -> dispatched=$ok")
     }
 
     internal fun dispatchEsperantoSingle(
@@ -788,15 +839,38 @@ object SpotifyPatchHooks {
         method: String,
         payload: ByteArray,
     ): Boolean {
-        val rxTransport = nativeTransportRef?.get()?.takeUnless { isTransportInvalidated(it) }
-        if (rxTransport != null && dispatchViaRxTransport(rxTransport, service, method, payload)) {
+        val serviceTransport = serviceTransports[service]?.get()?.takeUnless { isTransportInvalidated(it) }
+        if (serviceTransport != null && dispatchOnTransport(serviceTransport, service, method, payload)) {
             return true
         }
-        val coroTransport = nativeCoroutineTransportRef?.get()?.takeUnless { isTransportInvalidated(it) }
-        if (coroTransport != null && dispatchViaCoroutineTransport(coroTransport, service, method, payload)) {
+
+        val preferCoroutine = service == EsperantoProtoCodec.SERVICE_PLAYBACK
+        val firstRef = if (preferCoroutine) nativeCoroutineTransportRef else nativeTransportRef
+        val secondRef = if (preferCoroutine) nativeTransportRef else nativeCoroutineTransportRef
+
+        val first = firstRef?.get()?.takeUnless { it === serviceTransport || isTransportInvalidated(it) }
+        if (first != null && dispatchOnTransport(first, service, method, payload)) {
             return true
         }
+        val second = secondRef?.get()?.takeUnless { it === serviceTransport || it === first || isTransportInvalidated(it) }
+        if (second != null && dispatchOnTransport(second, service, method, payload)) {
+            return true
+        }
+        OverlayRuntime.logWarn("No live Esperanto transport available for $service.$method")
         return false
+    }
+
+    private fun dispatchOnTransport(
+        transport: Any,
+        service: String,
+        method: String,
+        payload: ByteArray,
+    ): Boolean {
+        return if (isCoroutineTransport(transport)) {
+            dispatchViaCoroutineTransport(transport, service, method, payload)
+        } else {
+            dispatchViaRxTransport(transport, service, method, payload)
+        }
     }
 
     private fun dispatchViaRxTransport(
@@ -832,7 +906,7 @@ object SpotifyPatchHooks {
             ) ?: return false
 
             val onSuccess = createNoOpConsumerProxy(loader, consumerClass)
-            val onError = createNoOpConsumerProxy(loader, consumerClass)
+            val onError = createErrorLoggingConsumerProxy(loader, consumerClass, service, method)
             internalDispatchGuard.set(true)
             try {
                 subscribeMethod.invoke(single, onSuccess, onError)
@@ -840,7 +914,8 @@ object SpotifyPatchHooks {
                 internalDispatchGuard.remove()
             }
             true
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("dispatchViaRxTransport($service.$method) failed: ${t.message}", t)
             false
         }
     }
@@ -1069,6 +1144,32 @@ object SpotifyPatchHooks {
                 "toString" -> if (calledMethod.parameterCount == 0) "SpotifyPatchNoOpConsumer" else null
                 "hashCode" -> if (calledMethod.parameterCount == 0) System.identityHashCode(proxy) else 0
                 "equals" -> if (calledMethod.parameterCount == 1) proxy === args?.getOrNull(0) else false
+                else -> Unit
+            }
+        }
+        return Proxy.newProxyInstance(loader ?: consumerInterface.classLoader, arrayOf(consumerInterface), handler)
+    }
+
+    private fun createErrorLoggingConsumerProxy(
+        loader: ClassLoader?,
+        consumerInterface: Class<*>,
+        service: String,
+        method: String,
+    ): Any {
+        val handler = InvocationHandler { proxy, calledMethod, args ->
+            when (calledMethod.name) {
+                "toString" -> if (calledMethod.parameterCount == 0) "SpotifyPatchErrorConsumer($service.$method)" else null
+                "hashCode" -> if (calledMethod.parameterCount == 0) System.identityHashCode(proxy) else 0
+                "equals" -> if (calledMethod.parameterCount == 1) proxy === args?.getOrNull(0) else false
+                "accept" -> {
+                    val err = args?.firstOrNull()
+                    if (err is Throwable) {
+                        OverlayRuntime.logWarn("Rx Esperanto $service.$method error: ${err.message}", err)
+                    } else if (err != null) {
+                        OverlayRuntime.logWarn("Rx Esperanto $service.$method error: $err")
+                    }
+                    Unit
+                }
                 else -> Unit
             }
         }

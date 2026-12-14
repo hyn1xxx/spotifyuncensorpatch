@@ -18,6 +18,10 @@ on:
         type: boolean
         required: false
         default: false
+      time_budget_seconds:
+        description: "Optional time budget in seconds for scanning new tracks (default 720s)"
+        required: false
+        default: "720"
       publish:
         description: "Publish outputs to manifest branch and GitHub Release"
         type: boolean
@@ -121,9 +125,19 @@ jobs:
           if [ "${{ inputs.skip_offset }}" = "true" ]; then
             extra_args+=(--skip-offset)
           fi
+          budget="${{ inputs.time_budget_seconds }}"
+          if [ -z "$budget" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            budget="1200"
+          fi
+          if [ -n "$budget" ]; then
+            extra_args+=(--time-budget-seconds "$budget")
+          fi
           PYTHONPATH=src python -m manifest_builder.cli \
             --output-dir dist \
             --cache-file .cache/mapping_cache.json \
+            --request-delay 0.2 \
+            --max-retry-after 60 \
+            --checkpoint-every 25 \
             --verbose \
             "${extra_args[@]}"
 

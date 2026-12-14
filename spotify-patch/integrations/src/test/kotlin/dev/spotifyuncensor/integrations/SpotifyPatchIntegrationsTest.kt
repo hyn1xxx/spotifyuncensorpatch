@@ -833,6 +833,116 @@ class SpotifyPatchIntegrationsTest {
         verify(atLeast = 1) { brokenController.onBridgeEvent(any()) }
     }
 
+    @Test
+    fun `SpotifyPatchHooks routes PlaybackService Duck to NativeCoroutineTransport and ContextPlayer to NativeTransport`() = runTest {
+        val bridge = SpotifyPatchBridge(fadeScope = this)
+        OverlayRuntime.initForTesting(
+            bridge = bridge,
+            trackResolver = mockk(relaxed = true),
+            syncController = null,
+            scope = this,
+        )
+        SpotifyPatchHooks.attachRuntimeBridge(bridge)
+
+        val rxCalls = CopyOnWriteArrayList<Pair<String, String>>()
+        val coroCalls = CopyOnWriteArrayList<Pair<String, String>>()
+
+        class FakeRxSingle(private val service: String, private val method: String) {
+            fun subscribe(onSuccess: Consumer, @Suppress("UNUSED_PARAMETER") onError: Consumer): Any {
+                rxCalls.add(service to method)
+                onSuccess.accept(ByteArray(0))
+                return "disp"
+            }
+        }
+
+        class FakeNativeTransport {
+            @Suppress("unused")
+            fun callSingle(service: String, method: String, @Suppress("UNUSED_PARAMETER") payload: ByteArray): Any {
+                return FakeRxSingle(service, method)
+            }
+        }
+
+        class FakeNativeCoroutineTransport {
+            @Suppress("unused")
+            private fun startNativeSingle(
+                service: String,
+                method: String,
+                @Suppress("UNUSED_PARAMETER") payload: ByteArray,
+                callback: SingleCallback,
+            ) {
+                coroCalls.add(service to method)
+                callback.resume(ByteArray(0))
+            }
+        }
+
+        val rxTransport = FakeNativeTransport()
+        val coroTransport = FakeNativeCoroutineTransport()
+        // Record both transports on unrelated services first so preference logic is tested cleanly
+        SpotifyPatchHooks.onEsperantoCallSingle(rxTransport, "spotify.other", "Ping", ByteArray(0))
+        SpotifyPatchHooks.onEsperantoCallSingle(coroTransport, "spotify.other2", "Ping", ByteArray(0))
+
+        bridge.setNativeMuted(true, 0L)
+        bridge.pauseNative()
+
+        assertEquals(listOf(EsperantoProtoCodec.SERVICE_PLAYBACK to EsperantoProtoCodec.METHOD_DUCK), coroCalls)
+        assertEquals(listOf(EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER to EsperantoProtoCodec.METHOD_PAUSE), rxCalls)
+
+        // Now verify service-recorded transport takes top priority even for a generic service name
+        val serviceSpecificCoro = FakeNativeCoroutineTransport()
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            serviceSpecificCoro,
+            EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+            EsperantoProtoCodec.METHOD_PAUSE,
+            ByteArray(0),
+        )
+        rxCalls.clear()
+        coroCalls.clear()
+        bridge.skipToNext()
+        assertEquals(listOf(EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER to EsperantoProtoCodec.METHOD_SKIP_NEXT), coroCalls)
+        assertTrue(rxCalls.isEmpty())
+    }
+
+    @Test
+    fun `OverlayRuntime maybeRetryEmptyManifestRefresh throttles retries until cooldown expires and stops once loaded`() = runTest {
+        val repo = ManifestRepository(
+            cacheDir = File(tempDir, "retry_manifest"),
+            manifestUrl = "http://127.0.0.1:1/unreachable.json",
+            httpClient = OkHttpClient(),
+        )
+        val bridge = SpotifyPatchBridge(fadeScope = this)
+        OverlayRuntime.initForTesting(
+            bridge = bridge,
+            trackResolver = mockk(relaxed = true),
+            syncController = null,
+            manifestRepository = repo,
+            scope = this,
+        )
+
+        assertTrue(OverlayRuntime.maybeRetryEmptyManifestRefresh(nowMs = 10_000L))
+        assertFalse(OverlayRuntime.maybeRetryEmptyManifestRefresh(nowMs = 20_000L))
+        assertTrue(OverlayRuntime.maybeRetryEmptyManifestRefresh(nowMs = 45_000L))
+
+        val loadedIndex = ManifestIndex.fromManifest(
+            OverlayManifest(
+                version = 1,
+                mirrors = listOf("https://example.invalid/"),
+                tracks = listOf(
+                    TrackMapping(
+                        id = "trk1",
+                        isrc = null,
+                        explicitId = "trk2",
+                        mirrorIndices = listOf(0),
+                        file = "tracks/1",
+                        offsetMs = 0L,
+                        durationMs = 180_000L,
+                    ),
+                ),
+            ),
+        )
+        repo.updateIndex(loadedIndex)
+        assertFalse(OverlayRuntime.maybeRetryEmptyManifestRefresh(nowMs = 100_000L))
+    }
+
     private fun buildContextPlayerStateBytes(
         timestampMs: Long,
         trackUri: String,

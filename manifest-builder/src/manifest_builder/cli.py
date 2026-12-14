@@ -69,6 +69,30 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Optional limit on number of source tracks to process",
     )
     parser.add_argument(
+        "--time-budget-seconds",
+        type=float,
+        default=None,
+        help="Optional wall-clock budget in seconds for scanning new tracks before saving cache & publishing",
+    )
+    parser.add_argument(
+        "--request-delay",
+        type=float,
+        default=0.18,
+        help="Minimum interval in seconds between Spotify API requests (default: 0.18)",
+    )
+    parser.add_argument(
+        "--max-retry-after",
+        type=float,
+        default=60.0,
+        help="Maximum Spotify 429 Retry-After sleep in seconds before aborting scan cleanly (default: 60.0)",
+    )
+    parser.add_argument(
+        "--checkpoint-every",
+        type=int,
+        default=25,
+        help="Persist incremental cache every N newly processed tracks (default: 25)",
+    )
+    parser.add_argument(
         "--require-spotify",
         action="store_true",
         help="Fail immediately if SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET are unset",
@@ -87,6 +111,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(levelname)s %(name)s: %(message)s",
     )
+    logging.getLogger("urllib3").setLevel(logging.WARNING)
+    logging.getLogger("requests").setLevel(logging.WARNING)
 
     client_id = os.environ.get("SPOTIFY_CLIENT_ID", "").strip()
     client_secret = os.environ.get("SPOTIFY_CLIENT_SECRET", "").strip()
@@ -94,7 +120,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     session = requests.Session()
     spotify_client = None
     if client_id and client_secret:
-        spotify_client = SpotifyWebApiClient(client_id, client_secret, session=session)
+        spotify_client = SpotifyWebApiClient(
+            client_id,
+            client_secret,
+            session=session,
+            min_request_interval=max(0.0, float(args.request_delay)),
+            max_retry_after=max(0.0, float(args.max_retry_after)),
+        )
     elif args.require_spotify:
         print(
             "Error: SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET environment variables are required.",
@@ -122,12 +154,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         compute_offsets=not args.skip_offset,
         max_tracks=args.max_tracks,
         http_session=session,
+        time_budget_seconds=args.time_budget_seconds,
+        checkpoint_every=args.checkpoint_every,
     )
 
     print(
         f"Built {artifacts.manifest_path} "
         f"(total={artifacts.total_source_tracks}, matched={artifacts.matched_tracks}, "
-        f"cache_hits={artifacts.cache_hits}, unmatched={artifacts.unmatched_tracks})"
+        f"cache_hits={artifacts.cache_hits}, unmatched={artifacts.unmatched_tracks}, "
+        f"stopped_early={artifacts.stopped_early})"
     )
     return 0
 

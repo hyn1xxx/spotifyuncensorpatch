@@ -15,6 +15,7 @@ import numpy as np
 from manifest_builder.builder import build_manifest
 from manifest_builder.cli import main as cli_main
 from manifest_builder.models import SpotifyTrackCandidate
+from manifest_builder.spotify_mapper import SpotifyRateLimitAbort
 
 
 def _make_signal(duration_s: float = 18.0, sample_rate: int = 16000, seed: int = 5) -> np.ndarray:
@@ -315,3 +316,75 @@ def test_cli_offline_build_from_cached_mappings(tmp_path: Path, monkeypatch) -> 
     assert doc["tracks"][0]["offset_ms"] == -45
     assert (out_dir / "manifest.json.gz").is_file()
     assert (out_dir / "manifest.json.sha256").is_file()
+
+
+def test_build_manifest_saves_partial_progress_on_rate_limit_and_time_budget(tmp_path: Path) -> None:
+    list_v2 = {
+        "sources": [
+            {
+                "tracks": {
+                    "1001": {"title": "First Song", "artists": [{"name": "Artist One"}]},
+                    "1002": {"title": "Second Song", "artists": [{"name": "Artist Two"}]},
+                },
+                "tracksStorages": [
+                    {
+                        "urlTemplate": "raw.githubusercontent.com/fcensor-data/FkCensorData_01/refs/heads/main/tracks/%%",
+                        "trackIds": [
+                            {"id": 1001, "durationMs": 180000, "v": 1},
+                            {"id": 1002, "durationMs": 190000, "v": 1},
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
+
+    sp1 = SpotifyTrackCandidate(
+        id="sp_1001",
+        name="First Song",
+        artists=("Artist One",),
+        duration_ms=180000,
+        explicit=True,
+        available_markets=("EG",),
+    )
+
+    class _RateLimitingClient(_CountingSpotifyClient):
+        def search_tracks(self, query: str, limit: int = 10, market: str | None = None):
+            if "second" in query.lower():
+                raise SpotifyRateLimitAbort(429, "Retry-After 3600s exceeds cap")
+            return super().search_tracks(query, limit=limit, market=market)
+
+    cache_file = tmp_path / "cache.json"
+    out_dir = tmp_path / "out_rl"
+    res = build_manifest(
+        list_v2_source=list_v2,
+        spotify_client=_RateLimitingClient([sp1]),
+        output_dir=out_dir,
+        cache_path=cache_file,
+        generated_at="2026-12-14T00:00:00Z",
+        compute_offsets=False,
+        checkpoint_every=1,
+    )
+    assert res.stopped_early is True
+    assert res.matched_tracks == 1
+    assert res.manifest_path.is_file()
+    assert res.gzip_path.is_file()
+    assert cache_file.is_file()
+    cache_doc = json.loads(cache_file.read_text(encoding="utf-8"))
+    assert "1001" in cache_doc["entries"]
+
+    # Now test time_budget_seconds cleanly halting before second track
+    ticks = iter([0.0, 0.5, 100.0])
+    out_dir_tb = tmp_path / "out_tb"
+    res_tb = build_manifest(
+        list_v2_source=list_v2,
+        spotify_client=_CountingSpotifyClient([sp1]),
+        output_dir=out_dir_tb,
+        cache_path=tmp_path / "cache_tb.json",
+        generated_at="2026-12-14T00:00:00Z",
+        compute_offsets=False,
+        time_budget_seconds=10.0,
+        monotonic_fn=lambda: next(ticks),
+    )
+    assert res_tb.stopped_early is True
+    assert res_tb.matched_tracks == 1

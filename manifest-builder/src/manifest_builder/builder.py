@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import gzip
 import hashlib
 from pathlib import Path
+import time
 from typing import Callable, Sequence
 import logging
 
@@ -21,7 +22,7 @@ from .models import (
     utc_now_iso,
 )
 from .offset_calculator import AudioInput, OffsetCalculator
-from .spotify_mapper import SpotifyClient, SpotifyMapper
+from .spotify_mapper import SpotifyClient, SpotifyMapper, SpotifyRateLimitAbort
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,8 @@ class BuildArtifacts:
     matched_tracks: int
     cache_hits: int
     unmatched_tracks: int
+    stopped_early: bool = False
+    stop_reason: str | None = None
 
 
 def _register_mirrors(mirrors: list[str], mirror_index: dict[str, int], urls: Sequence[str]) -> list[int]:
@@ -87,6 +90,9 @@ def build_manifest(
     id3_audio_lookup: Callable[[FkCensorTrack], Path | bytes | None] | None = None,
     max_tracks: int | None = None,
     http_session: requests.Session | None = None,
+    time_budget_seconds: float | None = None,
+    checkpoint_every: int = 25,
+    monotonic_fn: Callable[[], float] = time.monotonic,
 ) -> BuildArtifacts:
     """Parse FkCensorData, map to Spotify, compute offsets, and write manifest artifacts."""
     source_tracks = parse_fkcensor_sources(
@@ -134,79 +140,127 @@ def build_manifest(
     manifest_tracks: list[ManifestTrack] = []
     cache_hits = 0
     unmatched = 0
+    processed_new = 0
+    stopped_early = False
+    stop_reason: str | None = None
+    started_at = monotonic_fn()
+    effective_checkpoint = max(1, int(checkpoint_every))
 
-    for track in source_tracks:
-        indices = _register_mirrors(mirrors, mirror_index, track.mirror_urls)
-        cached = cache.get(track) if cache is not None else None
+    try:
+        for idx, track in enumerate(source_tracks, start=1):
+            indices = _register_mirrors(mirrors, mirror_index, track.mirror_urls)
+            cached = cache.get(track) if cache is not None else None
 
-        if cached is not None:
-            cache_hits += 1
-            manifest_tracks.append(
-                ManifestTrack(
-                    id=cached.spotify_id,
-                    isrc=cached.isrc,
-                    explicit_id=cached.explicit_id,
+            if cached is not None:
+                cache_hits += 1
+                manifest_tracks.append(
+                    ManifestTrack(
+                        id=cached.spotify_id,
+                        isrc=cached.isrc,
+                        explicit_id=cached.explicit_id,
+                        mirror_indices=indices,
+                        file=track.file,
+                        offset_ms=cached.offset_ms,
+                        duration_ms=cached.duration_ms,
+                        needs_offset_review=cached.needs_offset_review,
+                    )
+                )
+                continue
+
+            if time_budget_seconds is not None and time_budget_seconds > 0:
+                elapsed = monotonic_fn() - started_at
+                if elapsed >= time_budget_seconds:
+                    stopped_early = True
+                    stop_reason = f"time_budget_seconds={time_budget_seconds:.1f}s reached"
+                    logger.warning(
+                        "Stopping track scan early at %d/%d (%s); publishing %d matched tracks.",
+                        idx - 1,
+                        len(source_tracks),
+                        stop_reason,
+                        len(manifest_tracks),
+                    )
+                    break
+
+            if mapper is None:
+                unmatched += 1
+                continue
+
+            try:
+                match = mapper.match_track(track)
+            except SpotifyRateLimitAbort as exc:
+                stopped_early = True
+                stop_reason = str(exc)
+                logger.warning(
+                    "Stopping track scan early at %d/%d due to Spotify rate limit (%s); publishing %d matched tracks.",
+                    idx - 1,
+                    len(source_tracks),
+                    stop_reason,
+                    len(manifest_tracks),
+                )
+                break
+
+            processed_new += 1
+            if match is None:
+                unmatched += 1
+                logger.debug("Unmatched FkCensor track %s (%s)", track.yandex_id, track.title)
+            else:
+                sp = match.spotify_track
+                duration_ms = track.duration_ms or sp.duration_ms
+
+                offset_res = OffsetResult(offset_ms=0, confidence=0.0, needs_manual_review=True)
+                if compute_offsets:
+                    sp_audio = preview_fetcher(sp.preview_url) if (preview_fetcher and sp.preview_url) else None
+                    ex_audio = (
+                        source_audio_fetcher(track)
+                        if (sp_audio is not None and source_audio_fetcher is not None)
+                        else None
+                    )
+                    if sp_audio is not None and ex_audio is not None:
+                        offset_res = calc.compute(sp_audio, ex_audio)
+
+                manifest_track = ManifestTrack(
+                    id=sp.id,
+                    isrc=sp.isrc or track.isrc,
+                    explicit_id=match.explicit_id if match.explicit_id != sp.id else None,
                     mirror_indices=indices,
                     file=track.file,
-                    offset_ms=cached.offset_ms,
-                    duration_ms=cached.duration_ms,
-                    needs_offset_review=cached.needs_offset_review,
+                    offset_ms=offset_res.offset_ms,
+                    duration_ms=duration_ms,
+                    needs_offset_review=offset_res.needs_manual_review,
                 )
-            )
-            continue
+                manifest_tracks.append(manifest_track)
 
-        if mapper is None:
-            unmatched += 1
-            continue
+                if cache is not None:
+                    cache.put(
+                        CachedTrackMapping(
+                            yandex_id=track.yandex_id,
+                            fingerprint=track.fingerprint(),
+                            spotify_id=manifest_track.id,
+                            isrc=manifest_track.isrc,
+                            explicit_id=manifest_track.explicit_id,
+                            offset_ms=manifest_track.offset_ms,
+                            duration_ms=manifest_track.duration_ms,
+                            needs_offset_review=manifest_track.needs_offset_review,
+                            offset_confidence=offset_res.confidence,
+                            match_method=match.match_method,
+                            updated_at=generated_at or utc_now_iso(),
+                        )
+                    )
 
-        match = mapper.match_track(track)
-        if match is None:
-            unmatched += 1
-            logger.debug("Unmatched FkCensor track %s (%s)", track.yandex_id, track.title)
-            continue
-
-        sp = match.spotify_track
-        duration_ms = track.duration_ms or sp.duration_ms
-
-        offset_res = OffsetResult(offset_ms=0, confidence=0.0, needs_manual_review=True)
-        if compute_offsets:
-            sp_audio = preview_fetcher(sp.preview_url) if (preview_fetcher and sp.preview_url) else None
-            ex_audio = (
-                source_audio_fetcher(track)
-                if (sp_audio is not None and source_audio_fetcher is not None)
-                else None
-            )
-            if sp_audio is not None and ex_audio is not None:
-                offset_res = calc.compute(sp_audio, ex_audio)
-
-        manifest_track = ManifestTrack(
-            id=sp.id,
-            isrc=sp.isrc or track.isrc,
-            explicit_id=match.explicit_id if match.explicit_id != sp.id else None,
-            mirror_indices=indices,
-            file=track.file,
-            offset_ms=offset_res.offset_ms,
-            duration_ms=duration_ms,
-            needs_offset_review=offset_res.needs_manual_review,
-        )
-        manifest_tracks.append(manifest_track)
-
+            if processed_new % effective_checkpoint == 0:
+                if cache is not None:
+                    cache.save()
+                logger.info(
+                    "Manifest progress: %d/%d tracks scanned (matched=%d, cache_hits=%d, unmatched=%d)",
+                    idx,
+                    len(source_tracks),
+                    len(manifest_tracks),
+                    cache_hits,
+                    unmatched,
+                )
+    finally:
         if cache is not None:
-            cache.put(
-                CachedTrackMapping(
-                    yandex_id=track.yandex_id,
-                    fingerprint=track.fingerprint(),
-                    spotify_id=manifest_track.id,
-                    isrc=manifest_track.isrc,
-                    explicit_id=manifest_track.explicit_id,
-                    offset_ms=manifest_track.offset_ms,
-                    duration_ms=manifest_track.duration_ms,
-                    needs_offset_review=manifest_track.needs_offset_review,
-                    offset_confidence=offset_res.confidence,
-                    match_method=match.match_method,
-                    updated_at=generated_at or utc_now_iso(),
-                )
-            )
+            cache.save()
 
     # Sort tracks deterministically for reproducible manifest.json & .sha256
     manifest_tracks.sort(key=lambda t: (t.id, t.file))
@@ -217,9 +271,6 @@ def build_manifest(
         mirrors=mirrors,
         tracks=manifest_tracks,
     )
-
-    if cache is not None:
-        cache.save()
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -248,4 +299,6 @@ def build_manifest(
         matched_tracks=len(manifest_tracks),
         cache_hits=cache_hits,
         unmatched_tracks=unmatched,
+        stopped_early=stopped_early,
+        stop_reason=stop_reason,
     )

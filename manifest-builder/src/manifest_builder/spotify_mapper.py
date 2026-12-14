@@ -203,6 +203,10 @@ class SpotifyApiError(RuntimeError):
         return f"Spotify API error {self.status_code}: {self.message}"
 
 
+class SpotifyRateLimitAbort(SpotifyApiError):
+    """Raised when Spotify Web API imposes a long 429 cooldown or exhausts rate-limit retries."""
+
+
 def _parse_spotify_track(raw: dict[str, Any]) -> SpotifyTrackCandidate:
     external_ids = raw.get("external_ids") or {}
     raw_isrc = external_ids.get("isrc")
@@ -244,6 +248,8 @@ class SpotifyWebApiClient:
         session: requests.Session | None = None,
         timeout: float = 15.0,
         max_retries: int = 5,
+        min_request_interval: float = 0.0,
+        max_retry_after: float = 60.0,
         sleep_fn: Callable[[float], None] = time.sleep,
         clock_fn: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -254,10 +260,13 @@ class SpotifyWebApiClient:
         self._session = session or requests.Session()
         self._timeout = timeout
         self._max_retries = max_retries
+        self._min_request_interval = max(0.0, float(min_request_interval))
+        self._max_retry_after = max(0.0, float(max_retry_after))
         self._sleep = sleep_fn
         self._clock = clock_fn
         self._access_token: str | None = None
         self._token_expires_at: float = 0.0
+        self._last_request_at: float | None = None
 
     def _fetch_access_token(self, force_refresh: bool = False) -> str:
         now = self._clock()
@@ -276,10 +285,17 @@ class SpotifyWebApiClient:
                 headers=headers,
                 timeout=self._timeout,
             )
-            if resp.status_code == 429 and attempt < self._max_retries:
+            if resp.status_code == 429:
                 delay = self._parse_retry_after(resp.headers.get("Retry-After"), attempt)
-                self._sleep(delay)
-                continue
+                if delay > self._max_retry_after:
+                    raise SpotifyRateLimitAbort(
+                        429,
+                        f"Retry-After {delay}s exceeds cap {self._max_retry_after}s fetching token",
+                    )
+                if attempt < self._max_retries:
+                    self._sleep(delay)
+                    continue
+                raise SpotifyRateLimitAbort(429, "Exceeded retries fetching Spotify access token")
             if 500 <= resp.status_code < 600 and attempt < self._max_retries:
                 self._sleep(float(min(2**attempt, 16)))
                 continue
@@ -292,7 +308,7 @@ class SpotifyWebApiClient:
             self._token_expires_at = self._clock() + expires_in
             return token
 
-        raise SpotifyApiError(429, "Exceeded retries fetching Spotify access token")
+        raise SpotifyRateLimitAbort(429, "Exceeded retries fetching Spotify access token")
 
     @staticmethod
     def _parse_retry_after(header_value: str | None, attempt: int) -> float:
@@ -305,12 +321,23 @@ class SpotifyWebApiClient:
                 pass
         return float(min(2**attempt, 30))
 
+    def _pace_request(self) -> None:
+        if self._min_request_interval <= 0.0:
+            return
+        now = self._clock()
+        if self._last_request_at is not None:
+            remaining = self._min_request_interval - (now - self._last_request_at)
+            if remaining > 0.0:
+                self._sleep(remaining)
+        self._last_request_at = self._clock()
+
     def _request_json(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any] | None:
         url = f"{self.API_BASE}{path}"
         refreshed = False
 
         for attempt in range(self._max_retries + 1):
             token = self._fetch_access_token(force_refresh=refreshed)
+            self._pace_request()
             resp = self._session.get(
                 url,
                 params=params,
@@ -322,10 +349,17 @@ class SpotifyWebApiClient:
                 continue
             if resp.status_code == 404:
                 return None
-            if resp.status_code == 429 and attempt < self._max_retries:
+            if resp.status_code == 429:
                 delay = self._parse_retry_after(resp.headers.get("Retry-After"), attempt)
-                self._sleep(delay)
-                continue
+                if delay > self._max_retry_after:
+                    raise SpotifyRateLimitAbort(
+                        429,
+                        f"Retry-After {delay}s exceeds cap {self._max_retry_after}s for {path}",
+                    )
+                if attempt < self._max_retries:
+                    self._sleep(delay)
+                    continue
+                raise SpotifyRateLimitAbort(429, f"Exceeded retries for {path}")
             if 500 <= resp.status_code < 600 and attempt < self._max_retries:
                 self._sleep(float(min(2**attempt, 16)))
                 continue
@@ -333,7 +367,7 @@ class SpotifyWebApiClient:
                 raise SpotifyApiError(resp.status_code, resp.text)
             return resp.json()
 
-        raise SpotifyApiError(429, f"Exceeded retries for {path}")
+        raise SpotifyRateLimitAbort(429, f"Exceeded retries for {path}")
 
     def search_tracks(
         self,
@@ -440,42 +474,24 @@ class SpotifyMapper:
             queries.append(clean_title)
         return list(dict.fromkeys(q for q in queries if q))
 
-    def _discover_explicit_twin(
+    def _is_candidate_available_in_target_markets(self, candidate: SpotifyTrackCandidate) -> bool:
+        if candidate.available_markets:
+            if not self._explicit_markets:
+                return True
+            wanted = set(self._explicit_markets)
+            return any(m.upper() in wanted for m in candidate.available_markets)
+        return self._client.is_track_available(candidate.id, markets=self._explicit_markets)
+
+    def _pick_best_explicit_twin(
         self,
+        candidates: Sequence[SpotifyTrackCandidate],
         matched: SpotifyTrackCandidate,
-        source: FkCensorTrack,
+        ref_track: FkCensorTrack,
     ) -> str | None:
-        """Find an explicit Spotify twin ``explicit_id != matched.id`` available in target markets."""
-        if matched.explicit:
-            return None
-
-        pool: list[SpotifyTrackCandidate] = []
-        if matched.isrc:
-            pool.extend(self._client.search_by_isrc(matched.isrc))
-
-        clean_title = sanitize_search_query_text(matched.name or source.title or "")
-        primary_artist = sanitize_search_query_text(
-            matched.artists[0] if matched.artists else (source.artists[0] if source.artists else "")
-        )
-        if clean_title and primary_artist:
-            pool.extend(self._client.search_tracks(f"track:{clean_title} artist:{primary_artist}", limit=10))
-            pool.extend(self._client.search_tracks(f"{primary_artist} {clean_title}", limit=10))
-        elif clean_title:
-            pool.extend(self._client.search_tracks(clean_title, limit=10))
-
         seen_ids: set[str] = set()
         scored: list[tuple[float, SpotifyTrackCandidate]] = []
 
-        ref_track = FkCensorTrack(
-            yandex_id=source.yandex_id,
-            file=source.file,
-            mirror_urls=source.mirror_urls,
-            title=matched.name or source.title,
-            artists=matched.artists or source.artists,
-            duration_ms=matched.duration_ms or source.duration_ms,
-        )
-
-        for cand in pool:
+        for cand in candidates:
             if cand.id in seen_ids:
                 continue
             seen_ids.add(cand.id)
@@ -493,8 +509,39 @@ class SpotifyMapper:
 
         scored.sort(key=lambda item: item[0], reverse=True)
         for _, cand in scored:
-            if self._client.is_track_available(cand.id, markets=self._explicit_markets):
+            if self._is_candidate_available_in_target_markets(cand):
                 return cand.id
+        return None
+
+    def _discover_explicit_twin(
+        self,
+        matched: SpotifyTrackCandidate,
+        source: FkCensorTrack,
+        initial_candidates: Sequence[SpotifyTrackCandidate] = (),
+    ) -> str | None:
+        """Find an explicit Spotify twin ``explicit_id != matched.id`` available in target markets."""
+        if matched.explicit:
+            return None
+
+        ref_track = FkCensorTrack(
+            yandex_id=source.yandex_id,
+            file=source.file,
+            mirror_urls=source.mirror_urls,
+            title=matched.name or source.title,
+            artists=matched.artists or source.artists,
+            duration_ms=matched.duration_ms or source.duration_ms,
+        )
+
+        # 1. Inspect candidates already returned by match_track() before issuing extra requests.
+        if initial_candidates:
+            hit = self._pick_best_explicit_twin(initial_candidates, matched, ref_track)
+            if hit is not None:
+                return hit
+
+        # 2. Fall back to a single ISRC lookup if available (never repeat identical metadata searches).
+        if matched.isrc:
+            isrc_pool = self._client.search_by_isrc(matched.isrc)
+            return self._pick_best_explicit_twin(isrc_pool, matched, ref_track)
 
         return None
 
@@ -503,11 +550,13 @@ class SpotifyMapper:
         best_candidate: SpotifyTrackCandidate | None = None
         best_score = 0.0
         method = "metadata"
+        search_pool: list[SpotifyTrackCandidate] = []
 
         # 1. ISRC-first matching
         if source.isrc:
             isrc_upper = source.isrc.strip().upper()
             isrc_candidates = self._client.search_by_isrc(isrc_upper, market=self._search_market)
+            search_pool.extend(isrc_candidates)
             matching_isrc = [
                 cand for cand in isrc_candidates if (cand.isrc or "").upper() == isrc_upper
             ] or isrc_candidates
@@ -532,6 +581,7 @@ class SpotifyMapper:
             seen: set[str] = set()
             for query in self._build_queries(source):
                 candidates = self._client.search_tracks(query, limit=10, market=self._search_market)
+                search_pool.extend(candidates)
                 for cand in candidates:
                     if cand.id in seen:
                         continue
@@ -547,7 +597,11 @@ class SpotifyMapper:
         if best_candidate is None or best_score < self._min_match_score:
             return None
 
-        explicit_id = self._discover_explicit_twin(best_candidate, source)
+        explicit_id = self._discover_explicit_twin(
+            best_candidate,
+            source,
+            initial_candidates=search_pool,
+        )
         return SpotifyMatchResult(
             spotify_track=best_candidate,
             explicit_id=explicit_id,

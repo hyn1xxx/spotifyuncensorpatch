@@ -8,11 +8,13 @@ import unicodedata
 from manifest_builder.models import FkCensorTrack, SpotifyTrackCandidate
 from manifest_builder.spotify_mapper import (
     SpotifyMapper,
+    SpotifyRateLimitAbort,
     SpotifyWebApiClient,
     normalize_text,
     sanitize_search_query_text,
     score_text_similarity,
 )
+import pytest
 
 
 class FakeSpotifyClient:
@@ -275,3 +277,75 @@ def test_spotify_web_api_client_oauth_and_429_retry_after() -> None:
     assert results[0].explicit is True
     assert sleeps == [2.5]
     assert session.post_calls == 1
+
+
+def test_spotify_web_api_client_aborts_immediately_on_excessive_retry_after() -> None:
+    sleeps: list[float] = []
+    session = _MockSession(
+        post_responses=[
+            _MockResponse(200, {"access_token": "tok_1", "expires_in": 3600}),
+        ],
+        get_responses=[
+            _MockResponse(429, headers={"Retry-After": "3600"}, text="long cooldown"),
+        ],
+    )
+    client = SpotifyWebApiClient(
+        "cid",
+        "csecret",
+        session=session,  # type: ignore[arg-type]
+        max_retry_after=60.0,
+        sleep_fn=sleeps.append,
+        clock_fn=lambda: 100.0,
+    )
+    with pytest.raises(SpotifyRateLimitAbort):
+        client.search_by_isrc("USRC12345678")
+    assert sleeps == []
+
+
+def test_explicit_twin_reuses_search_pool_and_markets_without_extra_requests() -> None:
+    clean = SpotifyTrackCandidate(
+        id="clean_pool_1",
+        name="Track One",
+        artists=("Artist Alpha",),
+        duration_ms=180000,
+        explicit=False,
+        isrc="EG1234567890",
+        available_markets=("EG",),
+    )
+    explicit = SpotifyTrackCandidate(
+        id="explicit_pool_1",
+        name="Track One",
+        artists=("Artist Alpha",),
+        duration_ms=180100,
+        explicit=True,
+        isrc="EG1234567890",
+        available_markets=("EG", "US"),
+    )
+
+    class _StrictClient(FakeSpotifyClient):
+        def __init__(self) -> None:
+            super().__init__([clean, explicit])
+            self.availability_checks = 0
+
+        def is_track_available(self, track_id: str, markets: Sequence[str] | None = None) -> bool:
+            self.availability_checks += 1
+            return super().is_track_available(track_id, markets)
+
+    client = _StrictClient()
+    mapper = SpotifyMapper(client, explicit_markets=("EG",))
+    fk = FkCensorTrack(
+        yandex_id="900",
+        file="tracks/900",
+        mirror_urls=("https://example.org/",),
+        title="Track One",
+        artists=("Artist Alpha",),
+        duration_ms=180000,
+    )
+
+    res = mapper.match_track(fk)
+    assert res is not None
+    assert res.spotify_track.id == "clean_pool_1"
+    assert res.explicit_id == "explicit_pool_1"
+    assert len(client.queries) == 1
+    assert client.isrc_queries == []
+    assert client.availability_checks == 0
