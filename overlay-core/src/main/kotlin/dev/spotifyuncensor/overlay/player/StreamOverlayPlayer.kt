@@ -15,7 +15,9 @@ import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheWriter
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.DefaultExtractorsFactory
 import kotlinx.coroutines.CancellationException
@@ -33,6 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -82,6 +85,7 @@ class StreamOverlayPlayer internal constructor(
     private val prefetchWriterFactory: PrefetchWriterFactory,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val bufferingTimeoutMs: Long = DEFAULT_BUFFERING_TIMEOUT_MS,
+    private val clockMs: () -> Long = { System.nanoTime() / 1_000_000L },
 ) : OverlayAudioPlayer {
 
     constructor(
@@ -136,11 +140,19 @@ class StreamOverlayPlayer internal constructor(
         var targetPositionMs: Long = 0L,
         var playWhenReady: Boolean = true,
         var readySignaled: Boolean = false,
+        var playbackSpeed: Float = 1.0f,
+    )
+
+    private data class MirrorHealth(
+        val consecutiveFailures: Int = 0,
+        val cooldownUntilMs: Long = 0L,
+        val lastSuccessMs: Long = Long.MIN_VALUE,
     )
 
     private val isReleased = AtomicBoolean(false)
     private val prefetchScope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private val prefetchLock = Any()
+    private val mirrorHealth = ConcurrentHashMap<String, MirrorHealth>()
 
     @Volatile
     private var listener: OverlayPlayerListener? = null
@@ -164,6 +176,7 @@ class StreamOverlayPlayer internal constructor(
 
                 Player.STATE_READY -> {
                     cancelBufferingWatchdog()
+                    session.candidateUrls.getOrNull(session.currentUrlIndex)?.let(::recordMirrorSuccess)
                     listener?.onBufferingChanged(false)
                     if (!session.readySignaled) {
                         session.readySignaled = true
@@ -214,10 +227,11 @@ class StreamOverlayPlayer internal constructor(
                 return@runOnPlayerThread
             }
 
+            val rankedUrls = rankCandidateUrls(candidateUrls)
             val session = PlaybackSession(
                 token = sessionCounter,
                 spotifyId = spotifyId,
-                candidateUrls = candidateUrls,
+                candidateUrls = rankedUrls,
                 cacheKey = cacheKey,
                 currentUrlIndex = 0,
                 targetPositionMs = startPositionMs.coerceAtLeast(0L),
@@ -233,7 +247,10 @@ class StreamOverlayPlayer internal constructor(
         runOnPlayerThread {
             if (isReleased.get()) return@runOnPlayerThread
             activeSession?.playWhenReady = true
-            exoPlayer?.playWhenReady = true
+            exoPlayer?.let { player ->
+                player.volume = 1.0f
+                player.playWhenReady = true
+            }
         }
     }
 
@@ -253,6 +270,16 @@ class StreamOverlayPlayer internal constructor(
             if (isReleased.get()) return@runOnPlayerThread
             activeSession?.targetPositionMs = clampedPos
             exoPlayer?.seekTo(clampedPos)
+        }
+    }
+
+    override fun setPlaybackSpeed(speed: Float) {
+        if (isReleased.get()) return
+        val clamped = speed.coerceIn(MIN_PLAYBACK_SPEED, MAX_PLAYBACK_SPEED)
+        runOnPlayerThread {
+            if (isReleased.get()) return@runOnPlayerThread
+            activeSession?.playbackSpeed = clamped
+            exoPlayer?.setPlaybackSpeed(clamped)
         }
     }
 
@@ -283,12 +310,13 @@ class StreamOverlayPlayer internal constructor(
     override fun prefetchNext(candidateUrls: List<String>, cacheKey: String) {
         cancelPrefetch()
         if (isReleased.get() || candidateUrls.isEmpty() || cacheKey.isBlank()) return
+        val rankedUrls = rankCandidateUrls(candidateUrls)
 
         synchronized(prefetchLock) {
             if (isReleased.get()) return
             val job = prefetchScope.launch(start = CoroutineStart.LAZY) {
                 val currentJob = currentCoroutineContext()[Job]!!
-                prefetchSequentially(currentJob, candidateUrls, cacheKey)
+                prefetchSequentially(currentJob, rankedUrls, cacheKey)
             }
             prefetchJob = job
             job.start()
@@ -361,11 +389,13 @@ class StreamOverlayPlayer internal constructor(
 
             try {
                 writer.cache()
+                recordMirrorSuccess(url)
                 return
             } catch (c: CancellationException) {
                 writer.cancel()
                 throw c
             } catch (_: Throwable) {
+                recordMirrorFailure(url)
                 // Fail over to next mirror candidate.
             } finally {
                 synchronized(prefetchLock) {
@@ -402,10 +432,97 @@ class StreamOverlayPlayer internal constructor(
 
         player.stop()
         player.clearMediaItems()
+        player.volume = 1.0f
+        player.setPlaybackSpeed(session.playbackSpeed)
         player.setMediaSource(mediaSource, session.targetPositionMs)
         player.playWhenReady = session.playWhenReady
         player.prepare()
         scheduleBufferingWatchdog(session)
+    }
+
+    internal fun rankCandidateUrls(
+        candidateUrls: List<String>,
+        nowMs: Long = clockMs(),
+    ): List<String> {
+        if (candidateUrls.size <= 1) return candidateUrls
+        data class IndexedCandidate(
+            val index: Int,
+            val url: String,
+            val bucket: Int,
+            val health: MirrorHealth?,
+        )
+        val scored = candidateUrls.mapIndexed { index, url ->
+            val health = mirrorHealth[extractOriginKey(url)]
+            val bucket = when {
+                health == null -> 1
+                nowMs < health.cooldownUntilMs -> 2
+                health.lastSuccessMs != Long.MIN_VALUE -> 0
+                else -> 1
+            }
+            IndexedCandidate(index, url, bucket, health)
+        }
+        return scored.sortedWith { a, b ->
+            if (a.bucket != b.bucket) {
+                a.bucket.compareTo(b.bucket)
+            } else {
+                when (a.bucket) {
+                    0 -> {
+                        val sa = a.health?.lastSuccessMs ?: Long.MIN_VALUE
+                        val sb = b.health?.lastSuccessMs ?: Long.MIN_VALUE
+                        if (sa != sb) sb.compareTo(sa) else a.index.compareTo(b.index)
+                    }
+                    2 -> {
+                        val fa = a.health?.consecutiveFailures ?: 0
+                        val fb = b.health?.consecutiveFailures ?: 0
+                        if (fa != fb) fa.compareTo(fb) else a.index.compareTo(b.index)
+                    }
+                    else -> a.index.compareTo(b.index)
+                }
+            }
+        }.map { it.url }
+    }
+
+    internal fun extractOriginKey(url: String): String {
+        val trimmed = url.trim()
+        val schemeIdx = trimmed.indexOf("://")
+        if (schemeIdx < 0) return trimmed.lowercase()
+        val hostStart = schemeIdx + 3
+        var hostEnd = trimmed.length
+        for (i in hostStart until trimmed.length) {
+            val ch = trimmed[i]
+            if (ch == '/' || ch == '?' || ch == '#') {
+                hostEnd = i
+                break
+            }
+        }
+        return trimmed.substring(0, hostEnd).lowercase()
+    }
+
+    private fun recordMirrorSuccess(url: String) {
+        val key = extractOriginKey(url)
+        val now = clockMs()
+        synchronized(mirrorHealth) {
+            mirrorHealth[key] = MirrorHealth(
+                consecutiveFailures = 0,
+                cooldownUntilMs = 0L,
+                lastSuccessMs = now,
+            )
+        }
+    }
+
+    private fun recordMirrorFailure(url: String) {
+        val key = extractOriginKey(url)
+        val now = clockMs()
+        synchronized(mirrorHealth) {
+            val prev = mirrorHealth[key]
+            val failures = (prev?.consecutiveFailures ?: 0) + 1
+            val mult = minOf(failures, MAX_MIRROR_COOLDOWN_MULTIPLIER).toLong()
+            mirrorHealth[key] = MirrorHealth(
+                consecutiveFailures = failures,
+                cooldownUntilMs = now + (MIRROR_FAILURE_COOLDOWN_MS * mult),
+                lastSuccessMs = Long.MIN_VALUE,
+            )
+        }
     }
 
     private fun scheduleBufferingWatchdog(session: PlaybackSession) {
@@ -434,6 +551,7 @@ class StreamOverlayPlayer internal constructor(
     }
 
     private fun attemptFailover(session: PlaybackSession, error: Throwable) {
+        session.candidateUrls.getOrNull(session.currentUrlIndex)?.let(::recordMirrorFailure)
         val nextIndex = session.currentUrlIndex + 1
         if (nextIndex < session.candidateUrls.size) {
             val currentPos = exoPlayer?.currentPosition?.coerceAtLeast(0L) ?: 0L
@@ -452,8 +570,11 @@ class StreamOverlayPlayer internal constructor(
         sessionCounter++
         activeSession = null
         exoPlayer?.let { player ->
+            player.volume = 0f
+            player.playWhenReady = false
             player.stop()
             player.clearMediaItems()
+            player.setPlaybackSpeed(1.0f)
         }
     }
 
@@ -470,7 +591,15 @@ class StreamOverlayPlayer internal constructor(
         const val READ_TIMEOUT_MS: Long = 5000L
         const val RETRY_ON_CONNECTION_FAILURE: Boolean = false
         const val PREFETCH_BYTES: Long = 384L * 1024L
-        const val DEFAULT_BUFFERING_TIMEOUT_MS: Long = 6000L
+        const val DEFAULT_BUFFERING_TIMEOUT_MS: Long = 4000L
+        const val LOAD_MIN_BUFFER_MS: Int = 15_000
+        const val LOAD_MAX_BUFFER_MS: Int = 50_000
+        const val LOAD_BUFFER_FOR_PLAYBACK_MS: Int = 400
+        const val LOAD_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS: Int = 1_000
+        const val MIRROR_FAILURE_COOLDOWN_MS: Long = 120_000L
+        private const val MAX_MIRROR_COOLDOWN_MULTIPLIER: Int = 5
+        private const val MIN_PLAYBACK_SPEED: Float = 0.90f
+        private const val MAX_PLAYBACK_SPEED: Float = 1.10f
         private const val POSITION_QUERY_TIMEOUT_MS: Long = 500L
 
         fun createOkHttpClient(): OkHttpClient =
@@ -479,6 +608,21 @@ class StreamOverlayPlayer internal constructor(
                 .readTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 .retryOnConnectionFailure(RETRY_ON_CONNECTION_FAILURE)
                 .build()
+
+        fun createLoadControl(): LoadControl =
+            DefaultLoadControl.Builder()
+                .setBufferDurationsMs(
+                    LOAD_MIN_BUFFER_MS,
+                    LOAD_MAX_BUFFER_MS,
+                    LOAD_BUFFER_FOR_PLAYBACK_MS,
+                    LOAD_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+                )
+                .build()
+
+        fun createExtractorsFactory(): DefaultExtractorsFactory =
+            DefaultExtractorsFactory()
+                .setConstantBitrateSeekingEnabled(true)
+                .setConstantBitrateSeekingAlwaysEnabled(true)
 
         fun createAudioAttributes(): AudioAttributes =
             AudioAttributes.Builder()
@@ -498,7 +642,7 @@ class StreamOverlayPlayer internal constructor(
         fun createMediaSourceFactory(
             cacheDataSourceFactory: CacheDataSource.Factory,
         ): ProgressiveMediaSource.Factory =
-            ProgressiveMediaSource.Factory(cacheDataSourceFactory, DefaultExtractorsFactory())
+            ProgressiveMediaSource.Factory(cacheDataSourceFactory, createExtractorsFactory())
 
         private fun createDefaultExoPlayer(
             context: Context,
@@ -507,6 +651,7 @@ class StreamOverlayPlayer internal constructor(
         ): ExoPlayer =
             ExoPlayer.Builder(context)
                 .setLooper(playerLooper)
+                .setLoadControl(createLoadControl())
                 .setMediaSourceFactory(createMediaSourceFactory(cacheDataSourceFactory))
                 .build()
 

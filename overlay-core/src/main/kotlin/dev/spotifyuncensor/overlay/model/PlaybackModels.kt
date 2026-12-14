@@ -30,6 +30,7 @@ data class PlayerSnapshot(
     val nextTitle: String? = null,
     val nextArtists: List<String> = emptyList(),
     val isExplicit: Boolean? = null,
+    val isBuffering: Boolean = false,
 )
 
 /**

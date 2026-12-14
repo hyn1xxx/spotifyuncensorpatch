@@ -138,6 +138,7 @@ class SyncControllerTest {
         networkStatusProvider = networkProvider,
         scope = scope,
         eventListener = eventListener,
+        clockMs = { scope.testScheduler.currentTime },
     )
 
     @Test
@@ -161,7 +162,7 @@ class SyncControllerTest {
     }
 
     @Test
-    fun `L1 activation mutes native audio applies offset and corrects drift above 200ms`() = runTest {
+    fun `L1 activation mutes native audio applies offset and uses two-tier drift control`() = runTest {
         val controller = createController(this)
 
         controller.handleSnapshot(
@@ -189,12 +190,17 @@ class SyncControllerTest {
             )
         }
 
-        // Within 200ms drift -> no seek.
+        // Notify controller that ExoPlayer finished buffering and is ready for drift checks.
+        coEvery { player.getCurrentPositionMs() } returns 5200L
+        listenerSlot.listener.captured.onPlaybackReady("track_l1")
+        runCurrent()
+
+        // Drift <= 350ms -> neither seek nor speed adjustment.
         coEvery { player.getCurrentPositionMs() } returns 6150L
         every { bridge.getCurrentSnapshot() } returns PlayerSnapshot(
             trackId = "track_l1",
             isPlaying = true,
-            positionMs = 6000L, // expected exo = 6200, diff = 50 <= 200
+            positionMs = 6000L, // expected exo = 6200, diff = 50 <= 350
             durationMs = 180_000L,
             isLocalDevice = true,
             eventType = SnapshotEventType.POLL,
@@ -203,22 +209,82 @@ class SyncControllerTest {
         advanceTimeBy(SyncController.POLL_INTERVAL_MS)
         runCurrent()
         verify(exactly = 0) { player.seekTo(any()) }
+        verify(exactly = 0) { player.setPlaybackSpeed(any()) }
 
-        // Exceeds 200ms drift -> seek to spotifyPos + offsetMs.
+        // Medium drift (350..1800ms) -> smooth playback speed nudge without hard seekTo.
         coEvery { player.getCurrentPositionMs() } returns 6500L
         every { bridge.getCurrentSnapshot() } returns PlayerSnapshot(
             trackId = "track_l1",
             isPlaying = true,
-            positionMs = 7000L, // expected exo = 7200, diff = 700 > 200
+            positionMs = 7000L, // expected exo = 7200, drift = +700
             durationMs = 180_000L,
             isLocalDevice = true,
             eventType = SnapshotEventType.POLL,
         )
         advanceTimeBy(SyncController.POLL_INTERVAL_MS)
         runCurrent()
-        verify(exactly = 1) { player.seekTo(7200L) }
+        verify(exactly = 0) { player.seekTo(any()) }
+        verify(exactly = 1) { player.setPlaybackSpeed(SyncController.SPEED_NUDGE_FAST) }
 
-        // Immediate SEEK event -> seeks immediately even if drift <= 200ms.
+        // Drift converges <= 120ms -> restores normal 1.0x speed.
+        coEvery { player.getCurrentPositionMs() } returns 7620L
+        every { bridge.getCurrentSnapshot() } returns PlayerSnapshot(
+            trackId = "track_l1",
+            isPlaying = true,
+            positionMs = 7500L, // expected exo = 7700, drift = +80 <= 120
+            durationMs = 180_000L,
+            isLocalDevice = true,
+            eventType = SnapshotEventType.POLL,
+        )
+        advanceTimeBy(SyncController.POLL_INTERVAL_MS)
+        runCurrent()
+        verify(atLeast = 1) { player.setPlaybackSpeed(SyncController.SPEED_NORMAL) }
+
+        // Large drift (> 1800ms) -> single hard seekTo + respects cooldown on next poll.
+        coEvery { player.getCurrentPositionMs() } returns 5500L
+        every { bridge.getCurrentSnapshot() } returns PlayerSnapshot(
+            trackId = "track_l1",
+            isPlaying = true,
+            positionMs = 8000L, // expected exo = 8200, drift = +2700 > 1800
+            durationMs = 180_000L,
+            isLocalDevice = true,
+            eventType = SnapshotEventType.POLL,
+        )
+        advanceTimeBy(SyncController.POLL_INTERVAL_MS)
+        runCurrent()
+        verify(exactly = 1) { player.seekTo(8200L) }
+
+        // Still within 3000ms cooldown -> nudges speed instead of seeking immediately again.
+        coEvery { player.getCurrentPositionMs() } returns 6000L
+        every { bridge.getCurrentSnapshot() } returns PlayerSnapshot(
+            trackId = "track_l1",
+            isPlaying = true,
+            positionMs = 8500L, // expected exo = 8700
+            durationMs = 180_000L,
+            isLocalDevice = true,
+            eventType = SnapshotEventType.POLL,
+        )
+        advanceTimeBy(SyncController.POLL_INTERVAL_MS)
+        runCurrent()
+        verify(exactly = 1) { player.seekTo(any()) }
+        verify(exactly = 2) { player.setPlaybackSpeed(SyncController.SPEED_NUDGE_FAST) }
+
+        // Pause poll loop, advance past cooldown, verify hard seek triggers again.
+        controller.stopAndWait()
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "track_l1",
+                isPlaying = true,
+                positionMs = 8500L,
+                durationMs = 180_000L,
+                isLocalDevice = true,
+            ),
+        )
+        coEvery { player.getCurrentPositionMs() } returns 8700L
+        listenerSlot.listener.captured.onPlaybackReady("track_l1")
+        runCurrent()
+
+        // Explicit SEEK event -> seeks immediately even if diff <= 350ms.
         coEvery { player.getCurrentPositionMs() } returns 10_150L
         controller.handleSnapshot(
             PlayerSnapshot(
@@ -231,6 +297,21 @@ class SyncControllerTest {
             ),
         )
         verify(exactly = 1) { player.seekTo(10_200L) }
+
+        // Subsequent large drift > 1800ms after cooldown -> seeks again.
+        advanceTimeBy(SyncController.DRIFT_SEEK_COOLDOWN_MS)
+        coEvery { player.getCurrentPositionMs() } returns 10_000L
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "track_l1",
+                isPlaying = true,
+                positionMs = 14_000L, // expected exo = 14200, drift = +4200 > 1800
+                durationMs = 180_000L,
+                isLocalDevice = true,
+                eventType = SnapshotEventType.POLL,
+            ),
+        )
+        verify(exactly = 1) { player.seekTo(14_200L) }
 
         controller.stopAndWait()
     }
@@ -657,7 +738,7 @@ class SyncControllerTest {
     }
 
     @Test
-    fun `pause and resume in Active pauses overlay unmutes native then re-mutes and resumes`() = runTest {
+    fun `pause and resume in Active keeps native muted during pause and unmutes when leaving Active`() = runTest {
         val controller = createController(this)
         controller.handleSnapshot(
             PlayerSnapshot(
@@ -682,7 +763,7 @@ class SyncControllerTest {
         )
         assertEquals(OverlayState.Active(l1Mapping), controller.currentState)
         verify(exactly = 1) { player.pause() }
-        verify(exactly = 1) { bridge.setNativeMuted(false, 180L) }
+        verify(exactly = 0) { bridge.setNativeMuted(false, any()) }
 
         coEvery { player.getCurrentPositionMs() } returns 12_200L
         controller.handleSnapshot(
@@ -695,8 +776,22 @@ class SyncControllerTest {
                 eventType = SnapshotEventType.PLAY_PAUSE,
             ),
         )
-        verify(exactly = 2) { bridge.setNativeMuted(true, 0L) }
+        verify(exactly = 1) { bridge.setNativeMuted(true, 0L) }
         verify(exactly = 1) { player.play() }
+
+        // Leaving Active -> unmutes Spotify with 180ms fade.
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "unmapped_track",
+                isPlaying = true,
+                positionMs = 0L,
+                durationMs = 180_000L,
+                isLocalDevice = true,
+                eventType = SnapshotEventType.TRACK_CHANGE,
+            ),
+        )
+        assertEquals(OverlayState.PassThrough, controller.currentState)
+        verify(exactly = 1) { bridge.setNativeMuted(false, 180L) }
     }
 
     @Test
@@ -833,5 +928,145 @@ class SyncControllerTest {
                 cacheKey = "uncensor:ym:888002:tracks/888002",
             )
         }
+    }
+
+    @Test
+    fun `buffering suppresses drift seek storm and performs single catch-up seek onPlaybackReady`() = runTest {
+        val controller = createController(this)
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "track_l1",
+                isPlaying = true,
+                positionMs = 0L,
+                durationMs = 180_000L,
+                isLocalDevice = true,
+            ),
+        )
+
+        // Player still buffering (isPlayerReady == false): multiple polls with large offset must NOT seek.
+        coEvery { player.getCurrentPositionMs() } returns 0L
+        for (pos in listOf(1000L, 2000L, 3000L, 4000L)) {
+            advanceTimeBy(SyncController.POLL_INTERVAL_MS)
+            controller.handleSnapshot(
+                PlayerSnapshot(
+                    trackId = "track_l1",
+                    isPlaying = true,
+                    positionMs = pos,
+                    durationMs = 180_000L,
+                    isLocalDevice = true,
+                    eventType = SnapshotEventType.POLL,
+                ),
+            )
+        }
+        verify(exactly = 0) { player.seekTo(any()) }
+
+        // Playback becomes ready -> performs single catch-up seek to latest Spotify pos + offset.
+        every { bridge.getCurrentSnapshot() } returns PlayerSnapshot(
+            trackId = "track_l1",
+            isPlaying = true,
+            positionMs = 4500L,
+            durationMs = 180_000L,
+            isLocalDevice = true,
+            eventType = SnapshotEventType.POLL,
+        )
+        listenerSlot.listener.captured.onPlaybackReady("track_l1")
+        runCurrent()
+        verify(exactly = 1) { player.seekTo(4700L) }
+    }
+
+    @Test
+    fun `TRACK_CHANGE between two L1 tracks keeps native muted without unmute flicker`() = runTest {
+        val controller = createController(this)
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "track_l1",
+                isPlaying = true,
+                positionMs = 5000L,
+                durationMs = 180_000L,
+                isLocalDevice = true,
+            ),
+        )
+        assertEquals(OverlayState.Active(l1Mapping), controller.currentState)
+        verify(exactly = 1) { bridge.setNativeMuted(true, 0L) }
+
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "track_next",
+                isPlaying = true,
+                positionMs = 0L,
+                durationMs = 190_000L,
+                isLocalDevice = true,
+                eventType = SnapshotEventType.TRACK_CHANGE,
+            ),
+        )
+        assertEquals(OverlayState.Active(nextQueueMapping), controller.currentState)
+        verify(exactly = 0) { bridge.setNativeMuted(false, any()) }
+        verify(exactly = 1) { player.stop() }
+        verify(exactly = 1) {
+            player.prepareAndPlay(
+                spotifyId = "track_next",
+                candidateUrls = listOf("https://mirror0.example/tracks/400001"),
+                cacheKey = "uncensor:track_next:tracks/400001",
+                startPositionMs = 0L,
+                playWhenReady = true,
+            )
+        }
+    }
+
+    @Test
+    fun `seek bursts are deduplicated and preMuteIfL1Track unmutes cleanly on PassThrough`() = runTest {
+        val controller = createController(this)
+
+        assertTrue(controller.preMuteIfL1Track("track_l1", isLocalDevice = true))
+        verify(exactly = 1) { bridge.setNativeMuted(true, 0L) }
+
+        // Switching to an unmapped track unmutes the pre-mute cleanly.
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "unmapped_track",
+                isPlaying = true,
+                positionMs = 0L,
+                durationMs = 180_000L,
+                isLocalDevice = true,
+                eventType = SnapshotEventType.TRACK_CHANGE,
+            ),
+        )
+        verify(exactly = 1) { bridge.setNativeMuted(false, 180L) }
+
+        // Activate L1 and fire two nearly identical SEEK events within SEEK_DEDUP_WINDOW_MS.
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "track_l1",
+                isPlaying = true,
+                positionMs = 0L,
+                durationMs = 180_000L,
+                isLocalDevice = true,
+                eventType = SnapshotEventType.TRACK_CHANGE,
+            ),
+        )
+        advanceTimeBy(100L)
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "track_l1",
+                isPlaying = true,
+                positionMs = 20_000L,
+                durationMs = 180_000L,
+                isLocalDevice = true,
+                eventType = SnapshotEventType.SEEK,
+            ),
+        )
+        advanceTimeBy(100L)
+        controller.handleSnapshot(
+            PlayerSnapshot(
+                trackId = "track_l1",
+                isPlaying = true,
+                positionMs = 20_100L,
+                durationMs = 180_000L,
+                isLocalDevice = true,
+                eventType = SnapshotEventType.SEEK,
+            ),
+        )
+        verify(exactly = 1) { player.seekTo(20_200L) }
+        verify(exactly = 0) { player.seekTo(20_300L) }
     }
 }

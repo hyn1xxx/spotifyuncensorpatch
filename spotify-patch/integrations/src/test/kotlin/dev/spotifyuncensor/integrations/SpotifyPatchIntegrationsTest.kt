@@ -1301,6 +1301,223 @@ class SpotifyPatchIntegrationsTest {
         )
     }
 
+    @Test
+    fun `ContextPlayer Play and PreparePlay pre-mute ID-matched L1 target without false-muting multi-track playlists`() = runTest {
+        val repo = ManifestRepository(
+            cacheDir = File(tempDir, "manifest_premute"),
+            manifestUrl = "https://example.invalid/manifest.json",
+            httpClient = OkHttpClient(),
+        )
+        repo.updateIndex(
+            ManifestIndex.fromManifest(
+                OverlayManifest(
+                    version = 1,
+                    mirrors = listOf("https://mirror0.example/"),
+                    tracks = listOf(
+                        TrackMapping(
+                            id = "censoredL1",
+                            explicitId = null,
+                            mirrorIndices = listOf(0),
+                            file = "tracks/censored1",
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val bridge = SpotifyPatchBridge(fadeScope = this)
+        val resolver = TrackResolver(repo, bridge) { false }
+        val syncController = SyncController(
+            bridge = bridge,
+            player = mockk(relaxed = true),
+            trackResolver = resolver,
+            manifestRepository = repo,
+            networkStatusProvider = NetworkStatusProvider { true },
+            scope = this,
+        )
+        OverlayRuntime.initForTesting(
+            bridge = bridge,
+            trackResolver = resolver,
+            syncController = syncController,
+            manifestRepository = repo,
+            scope = this,
+        )
+        SpotifyPatchHooks.attachRuntimeBridge(bridge)
+
+        val duckDispatched = CopyOnWriteArrayList<EsperantoProtoCodec.DuckRequestData>()
+        class FakeRxSingle(private val service: String, private val method: String, private val payload: ByteArray) {
+            fun subscribe(onSuccess: Consumer, @Suppress("UNUSED_PARAMETER") onError: Consumer): Any {
+                if (service == EsperantoProtoCodec.SERVICE_PLAYBACK && method == EsperantoProtoCodec.METHOD_DUCK) {
+                    duckDispatched.add(EsperantoProtoCodec.decodeDuckRequest(payload))
+                }
+                onSuccess.accept(ByteArray(0))
+                return "disp"
+            }
+        }
+        class FakeTransport {
+            @Suppress("unused")
+            fun callSingle(service: String, method: String, payload: ByteArray): Any =
+                FakeRxSingle(service, method, payload)
+        }
+        SpotifyPatchHooks.onEsperantoCallSingle(FakeTransport(), "spotify.other", "Ping", ByteArray(0))
+
+        // Build multi-track playlist PreparePlayRequest containing both censoredL1 and unmappedTrack99, skipping to unmappedTrack99
+        fun buildPlaylistPlayReq(skipToUri: String?, pageUris: List<String>, contextUri: String): ByteArray {
+            val pageBytes = ByteArrayOutputStream().apply {
+                for (u in pageUris) {
+                    val trk = ByteArrayOutputStream().apply { writeBytesField(this, 1, u.toByteArray(StandardCharsets.UTF_8)) }.toByteArray()
+                    writeBytesField(this, 1, trk)
+                }
+            }.toByteArray()
+            val ctxBytes = ByteArrayOutputStream().apply {
+                writeBytesField(this, 1, pageBytes)
+                writeBytesField(this, 3, contextUri.toByteArray(StandardCharsets.UTF_8))
+            }.toByteArray()
+            val prepBytes = ByteArrayOutputStream().apply {
+                writeBytesField(this, 1, ctxBytes)
+                if (skipToUri != null) {
+                    val skipTo = ByteArrayOutputStream().apply { writeBytesField(this, 4, skipToUri.toByteArray(StandardCharsets.UTF_8)) }.toByteArray()
+                    val opts = ByteArrayOutputStream().apply { writeBytesField(this, 3, skipTo) }.toByteArray()
+                    writeBytesField(this, 2, opts)
+                }
+            }.toByteArray()
+            return ByteArrayOutputStream().apply { writeBytesField(this, 1, prepBytes) }.toByteArray()
+        }
+
+        // Case 1: SkipTo unmappedTrack99 in a playlist that also includes censoredL1 -> must NOT pre-mute
+        val unmappedPlaylistReq = buildPlaylistPlayReq(
+            skipToUri = "spotify:track:unmappedTrack99",
+            pageUris = listOf("spotify:track:censoredL1", "spotify:track:unmappedTrack99"),
+            contextUri = "spotify:playlist:mix1",
+        )
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            transport = null,
+            service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+            method = EsperantoProtoCodec.METHOD_PLAY,
+            payload = unmappedPlaylistReq,
+        )
+        assertTrue(duckDispatched.isEmpty())
+        assertFalse(bridge.isNativeMuted)
+
+        // Case 2: Multi-track playlist without SkipTo -> must NOT blindly pre-mute on track #0
+        val noSkipPlaylistReq = buildPlaylistPlayReq(
+            skipToUri = null,
+            pageUris = listOf("spotify:track:censoredL1", "spotify:track:unmappedTrack99"),
+            contextUri = "spotify:playlist:mix1",
+        )
+        assertNull(EsperantoProtoCodec.extractTargetPlayTrackUri(noSkipPlaylistReq))
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            transport = null,
+            service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+            method = EsperantoProtoCodec.METHOD_PLAY,
+            payload = noSkipPlaylistReq,
+        )
+        assertTrue(duckDispatched.isEmpty())
+
+        // Case 3: Play targeting censoredL1 -> pre-mutes immediately via Duck(START, 0.0, 0)
+        val targetedPlayReq = buildPlaylistPlayReq(
+            skipToUri = "spotify:track:censoredL1",
+            pageUris = listOf("spotify:track:censoredL1", "spotify:track:unmappedTrack99"),
+            contextUri = "spotify:playlist:mix1",
+        )
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            transport = null,
+            service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+            method = EsperantoProtoCodec.METHOD_PLAY,
+            payload = targetedPlayReq,
+        )
+        assertEquals(1, duckDispatched.size)
+        assertEquals(EsperantoProtoCodec.DUCK_ACTION_START, duckDispatched[0].action)
+        assertEquals(0.0, duckDispatched[0].volume)
+        assertTrue(bridge.isNativeMuted)
+
+        // Reset mute and verify single-track PreparePlay (isPreparePlayOnly = true) pre-mutes too
+        syncController.stopAndWait()
+        duckDispatched.clear()
+        val singlePrepareBytes = EsperantoProtoCodec.parseFields(
+            EsperantoProtoCodec.encodePlayTrackRequest("spotify:track:censoredL1"),
+        ).first { it.fieldNumber == 1 }.sliceBytes(
+            EsperantoProtoCodec.encodePlayTrackRequest("spotify:track:censoredL1"),
+        )
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            transport = null,
+            service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+            method = EsperantoProtoCodec.METHOD_PREPARE_PLAY,
+            payload = singlePrepareBytes,
+        )
+        assertEquals(1, duckDispatched.size)
+        assertTrue(bridge.isNativeMuted)
+    }
+
+    @Test
+    fun `ContextPlayer GetState propagates isBuffering and ignores wall-clock skew above 2000ms`() = runTest {
+        val repo = ManifestRepository(
+            cacheDir = File(tempDir, "manifest_clock_skew"),
+            manifestUrl = "https://example.invalid/manifest.json",
+            httpClient = OkHttpClient(),
+        )
+        val bridge = SpotifyPatchBridge(fadeScope = this)
+        val syncController = SyncController(
+            bridge = bridge,
+            player = mockk(relaxed = true),
+            trackResolver = TrackResolver(repo, bridge) { false },
+            manifestRepository = repo,
+            networkStatusProvider = NetworkStatusProvider { true },
+            scope = this,
+        )
+        OverlayRuntime.initForTesting(
+            bridge = bridge,
+            trackResolver = TrackResolver(repo, bridge) { false },
+            syncController = syncController,
+            manifestRepository = repo,
+            scope = this,
+        )
+
+        var fakeClockMs = 4_000_000_000L
+        SpotifyPatchHooks.clockMs = { fakeClockMs }
+
+        // Packet 1: 10s wall-clock skew + isBuffering = true -> propagated cleanly, no false +10s jump
+        SpotifyPatchHooks.onContextPlayerStateBytes(
+            buildContextPlayerStateBytes(
+                timestampMs = fakeClockMs - 10_000L,
+                trackUri = "spotify:track:skewTrack1",
+                isrc = null,
+                nextTrackUri = null,
+                positionMs = 5_000L,
+                durationMs = 180_000L,
+                isPlaying = true,
+                isPaused = false,
+                isBuffering = true,
+            ),
+        )
+        advanceUntilIdle()
+        val snap1 = bridge.getCurrentSnapshot()!!
+        assertTrue(snap1.isBuffering)
+        assertEquals(5_000L, snap1.positionMs)
+
+        // Packet 2: buffering clears, 10s timestamp skew still ignored at receipt, monotonic elapsed advances cleanly
+        fakeClockMs += 500L
+        SpotifyPatchHooks.onContextPlayerStateBytes(
+            buildContextPlayerStateBytes(
+                timestampMs = fakeClockMs - 10_000L,
+                trackUri = "spotify:track:skewTrack1",
+                isrc = null,
+                nextTrackUri = null,
+                positionMs = 5_000L,
+                durationMs = 180_000L,
+                isPlaying = true,
+                isPaused = false,
+                isBuffering = false,
+            ),
+        )
+        advanceUntilIdle()
+        val snap2 = bridge.getCurrentSnapshot()!!
+        assertFalse(snap2.isBuffering)
+        assertEquals(5_000L, snap2.positionMs)
+
+        fakeClockMs += 1_500L
+        assertEquals(6_500L, bridge.getCurrentSnapshot()!!.positionMs)
+    }
+
     private fun buildContextPlayerStateBytes(
         timestampMs: Long,
         trackUri: String,

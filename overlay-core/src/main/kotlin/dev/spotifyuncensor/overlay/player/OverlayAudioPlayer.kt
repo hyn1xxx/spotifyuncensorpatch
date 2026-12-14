@@ -34,6 +34,8 @@ interface OverlayAudioPlayer {
 
     fun seekTo(positionMs: Long)
 
+    fun setPlaybackSpeed(speed: Float) {}
+
     fun stop()
 
     fun release()

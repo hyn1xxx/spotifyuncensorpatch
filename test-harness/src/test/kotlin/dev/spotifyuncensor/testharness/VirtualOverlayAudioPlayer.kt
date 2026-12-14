@@ -36,7 +36,10 @@ class VirtualOverlayAudioPlayer(
 
     val prepareCalls = mutableListOf<PrepareCall>()
     val seekHistory = mutableListOf<Long>()
+    val speedHistory = mutableListOf<Float>()
     val prefetchedKeys = mutableListOf<String>()
+    var currentPlaybackSpeed: Float = 1.0f
+        private set
     var playCount: Int = 0
         private set
     var pauseCount: Int = 0
@@ -103,11 +106,18 @@ class VirtualOverlayAudioPlayer(
         checkNaturalEndOrSchedule()
     }
 
+    override fun setPlaybackSpeed(speed: Float) {
+        materializePosition()
+        currentPlaybackSpeed = speed
+        speedHistory.add(speed)
+    }
+
     override fun stop() {
         stopCount++
         endTimerJob?.cancel()
         endTimerJob = null
         isPlaying = false
+        currentPlaybackSpeed = 1.0f
         activeTrackId = null
         basePositionMs = 0L
         endedSignaled = false

@@ -31,6 +31,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -98,10 +99,17 @@ class StreamOverlayPlayerConfigTest {
     }
 
     @Test
-    fun `AudioAttributes and CacheManager constants match spec`() {
+    fun `AudioAttributes LoadControl Extractors and CacheManager constants match spec`() {
         val attrs = StreamOverlayPlayer.createAudioAttributes()
         assertEquals(C.USAGE_MEDIA, attrs.usage)
         assertEquals(C.AUDIO_CONTENT_TYPE_MUSIC, attrs.contentType)
+        assertEquals(4000L, StreamOverlayPlayer.DEFAULT_BUFFERING_TIMEOUT_MS)
+        assertEquals(400, StreamOverlayPlayer.LOAD_BUFFER_FOR_PLAYBACK_MS)
+        assertEquals(1_000, StreamOverlayPlayer.LOAD_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS)
+        assertEquals(15_000, StreamOverlayPlayer.LOAD_MIN_BUFFER_MS)
+        assertEquals(50_000, StreamOverlayPlayer.LOAD_MAX_BUFFER_MS)
+        assertNotNull(StreamOverlayPlayer.createLoadControl())
+        assertNotNull(StreamOverlayPlayer.createExtractorsFactory())
         assertEquals(100L * 1024L * 1024L, OverlayCacheManager.MAX_CACHE_BYTES)
         assertEquals("overlay_stream_cache", OverlayCacheManager.CACHE_DIR_NAME)
         assertEquals(384L * 1024L, StreamOverlayPlayer.PREFETCH_BYTES)
@@ -339,5 +347,76 @@ class StreamOverlayPlayerConfigTest {
             player.release()
             Thread.setDefaultUncaughtExceptionHandler(previousHandler)
         }
+    }
+
+    @Test
+    fun `mirror health remembers working origin demotes failed origin and silences on stop`() = runTest {
+        val cache = mockk<Cache>(relaxed = true)
+        val okHttp = StreamOverlayPlayer.createOkHttpClient()
+        val cacheDsFactory = StreamOverlayPlayer.createCacheDataSourceFactory(cache, okHttp)
+        val looperExecutor = FakeLooperExecutor()
+        val exoPlayer = mockk<ExoPlayer>(relaxed = true)
+        val mediaSourceFactory = mockk<ProgressiveMediaSource.Factory>()
+        val capturedMediaItems = mutableListOf<MediaItem>()
+        every { mediaSourceFactory.createMediaSource(capture(capturedMediaItems)) } returns mockk<ProgressiveMediaSource>(relaxed = true)
+
+        val playerListenerSlot = slot<Player.Listener>()
+        every { exoPlayer.addListener(capture(playerListenerSlot)) } returns Unit
+        every { exoPlayer.playbackState } returns Player.STATE_BUFFERING
+
+        var nowMs = 100_000L
+        val player = StreamOverlayPlayer(
+            cache = cache,
+            okHttpClient = okHttp,
+            cacheDataSourceFactory = cacheDsFactory,
+            looperExecutor = looperExecutor,
+            playerFactory = { exoPlayer },
+            mediaSourceFactory = mediaSourceFactory,
+            prefetchWriterFactory = { _, _ ->
+                object : CacheWriterHandle {
+                    override fun cache() = Unit
+                    override fun cancel() = Unit
+                }
+            },
+            ioDispatcher = StandardTestDispatcher(testScheduler),
+            bufferingTimeoutMs = 4000L,
+            clockMs = { nowMs },
+        )
+
+        val urls = listOf(
+            "https://mirror0.example/tracks/1",
+            "https://mirror1.example/tracks/1",
+        )
+        player.prepareAndPlay("sp_1", urls, "uncensor:sp_1:tracks/1", 0L, playWhenReady = true)
+        assertEquals("https://mirror0.example/tracks/1", capturedMediaItems[0].localConfiguration?.uri.toString())
+
+        // Timeout mirror0 -> failover to mirror1 -> mirror1 becomes ready.
+        looperExecutor.fireNextDelayed()
+        assertEquals("https://mirror1.example/tracks/1", capturedMediaItems[1].localConfiguration?.uri.toString())
+        playerListenerSlot.captured.onPlaybackStateChanged(Player.STATE_READY)
+
+        // Speed clamping & forwarding + volume zero on stop.
+        player.setPlaybackSpeed(1.03f)
+        verify(atLeast = 1) { exoPlayer.setPlaybackSpeed(1.03f) }
+        player.setPlaybackSpeed(2.0f)
+        verify(atLeast = 1) { exoPlayer.setPlaybackSpeed(1.10f) }
+        player.stop()
+        verify(atLeast = 1) { exoPlayer.volume = 0f }
+
+        // Next session within cooldown ranks healthy mirror1 ahead of failed mirror0.
+        nowMs += 1_000L
+        player.prepareAndPlay(
+            "sp_2",
+            listOf(
+                "https://mirror0.example/tracks/2",
+                "https://mirror1.example/tracks/2",
+            ),
+            "uncensor:sp_2:tracks/2",
+            0L,
+            playWhenReady = true,
+        )
+        assertEquals("https://mirror1.example/tracks/2", capturedMediaItems[2].localConfiguration?.uri.toString())
+
+        player.release()
     }
 }

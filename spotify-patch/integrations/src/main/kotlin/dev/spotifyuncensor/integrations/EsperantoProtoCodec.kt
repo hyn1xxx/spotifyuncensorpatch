@@ -346,6 +346,79 @@ object EsperantoProtoCodec {
         }
     }
 
+    /**
+     * Extracts the target `spotify:track:...` URI that Spotify is explicitly about to play in a
+     * `ContextPlayer.Play` or `ContextPlayer.PreparePlay` request, without blindly matching other
+     * tracks inside a multi-track playlist page.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun extractTargetPlayTrackUri(
+        bytes: ByteArray,
+        isPreparePlayOnly: Boolean = false,
+    ): String? {
+        if (bytes.isEmpty()) return null
+        val fields = if (isPreparePlayOnly) {
+            parseFields(bytes, 0, bytes.size)
+        } else {
+            val prepField = parseFields(bytes)
+                .lastOrNull { it.fieldNumber == 1 && it.wireType == WIRE_LENGTH_DELIMITED }
+                ?: return null
+            parseFields(bytes, prepField.bytesStart, prepField.bytesEnd)
+        }
+
+        // Priority 1: PreparePlayOptions (field 2) -> SkipToTrack (field 3) -> trackUri (field 4)
+        val optionsField = fields.lastOrNull { it.fieldNumber == 2 && it.wireType == WIRE_LENGTH_DELIMITED }
+        if (optionsField != null) {
+            val optFields = parseFields(bytes, optionsField.bytesStart, optionsField.bytesEnd)
+            val skipToField = optFields.lastOrNull { it.fieldNumber == 3 && it.wireType == WIRE_LENGTH_DELIMITED }
+            if (skipToField != null) {
+                val skipFields = parseFields(bytes, skipToField.bytesStart, skipToField.bytesEnd)
+                val skipUri = skipFields
+                    .lastOrNull { it.fieldNumber == 4 && it.wireType == WIRE_LENGTH_DELIMITED }
+                    ?.sliceString(bytes)
+                    ?.trim()
+                if (skipUri != null && skipUri.startsWith("spotify:track:", ignoreCase = true)) {
+                    return skipUri
+                }
+            }
+        }
+
+        // Priority 2: Context (field 1) -> uri (field 3)
+        val contextField = fields.lastOrNull { it.fieldNumber == 1 && it.wireType == WIRE_LENGTH_DELIMITED }
+            ?: return null
+        val contextFields = parseFields(bytes, contextField.bytesStart, contextField.bytesEnd)
+        val contextUri = contextFields
+            .lastOrNull { it.fieldNumber == 3 && it.wireType == WIRE_LENGTH_DELIMITED }
+            ?.sliceString(bytes)
+            ?.trim()
+        if (contextUri != null && contextUri.startsWith("spotify:track:", ignoreCase = true)) {
+            return contextUri
+        }
+
+        // Priority 3: Single-track Context.pages[0].tracks[0].uri ONLY when total track count == 1
+        var trackCount = 0
+        var singleTrackUri: String? = null
+        for (ctxField in contextFields) {
+            if (ctxField.fieldNumber != 1 || ctxField.wireType != WIRE_LENGTH_DELIMITED) continue
+            val pageFields = parseFields(bytes, ctxField.bytesStart, ctxField.bytesEnd)
+            for (pageField in pageFields) {
+                if (pageField.fieldNumber != 1 || pageField.wireType != WIRE_LENGTH_DELIMITED) continue
+                trackCount++
+                if (trackCount > 1) return null
+                val trackFields = parseFields(bytes, pageField.bytesStart, pageField.bytesEnd)
+                val uri = trackFields
+                    .lastOrNull { it.fieldNumber == 1 && it.wireType == WIRE_LENGTH_DELIMITED }
+                    ?.sliceString(bytes)
+                    ?.trim()
+                if (uri != null && uri.startsWith("spotify:track:", ignoreCase = true)) {
+                    singleTrackUri = uri
+                }
+            }
+        }
+        return if (trackCount == 1) singleTrackUri else null
+    }
+
     private fun rewritePreparePlayRequest(
         source: ByteArray,
         start: Int,

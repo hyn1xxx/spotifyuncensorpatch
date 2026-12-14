@@ -39,6 +39,7 @@ class SyncController(
     private val scope: CoroutineScope,
     private val eventListener: OverlayEventListener? = null,
     private val pollIntervalMs: Long = POLL_INTERVAL_MS,
+    private val clockMs: () -> Long = { System.nanoTime() / 1_000_000L },
 ) {
     private data class PendingL0Redirect(
         val sourceTrackId: String,
@@ -64,6 +65,12 @@ class SyncController(
     @Volatile
     private var isNativeMuted: Boolean = false
     private var isOverlayPaused: Boolean = false
+    private var isPlayerReady: Boolean = false
+    private var isPlayerBuffering: Boolean = false
+    private var currentPlaybackSpeed: Float = SPEED_NORMAL
+    private var lastDriftSeekClockMs: Long = Long.MIN_VALUE
+    private var lastSeekEventClockMs: Long = Long.MIN_VALUE
+    private var lastSeekTargetMs: Long = Long.MIN_VALUE
     private var awaitingInternalPauseEcho: Boolean = false
     private var tailPollsAwaitingPauseEcho: Int = 0
     private var currentObservedTrackId: String? = null
@@ -72,6 +79,18 @@ class SyncController(
     private var lastPrefetchedCacheKey: String? = null
 
     private val playerListener = object : OverlayPlayerListener {
+        override fun onPlaybackReady(spotifyId: String) {
+            scope.launch {
+                handlePlaybackReady(spotifyId)
+            }
+        }
+
+        override fun onBufferingChanged(isBuffering: Boolean) {
+            scope.launch {
+                handleBufferingChanged(isBuffering)
+            }
+        }
+
         override fun onPlaybackEnded(spotifyId: String) {
             scope.launch {
                 handlePlaybackEnded(spotifyId)
@@ -180,6 +199,57 @@ class SyncController(
         }
     }
 
+    suspend fun handlePlaybackReady(spotifyId: String) {
+        stateMutex.withLock {
+            if (spotifyId != activeTrackId || _state.value !is OverlayState.Active) return@withLock
+            isPlayerReady = true
+            isPlayerBuffering = false
+            if (isOverlayPaused) return@withLock
+
+            val latest = bridge.getCurrentSnapshot() ?: return@withLock
+            if (latest.trackId == activeTrackId && latest.isPlaying && !latest.isBuffering) {
+                val expectedExoPos = (latest.positionMs + activeOffsetMs).coerceAtLeast(0L)
+                val exoPos = player.getCurrentPositionMs()
+                if (abs(expectedExoPos - exoPos) > READY_REALIGN_THRESHOLD_MS) {
+                    lastDriftSeekClockMs = clockMs()
+                    setPlaybackSpeedIfNeededLocked(SPEED_NORMAL)
+                    player.seekTo(expectedExoPos)
+                }
+            }
+        }
+    }
+
+    suspend fun handleBufferingChanged(isBuffering: Boolean) {
+        stateMutex.withLock {
+            if (_state.value is OverlayState.Active) {
+                isPlayerBuffering = isBuffering
+                if (isBuffering) {
+                    setPlaybackSpeedIfNeededLocked(SPEED_NORMAL)
+                }
+            }
+        }
+    }
+
+    fun preMuteIfL1Track(trackId: String, isLocalDevice: Boolean): Boolean {
+        val normalizedId = trackId.trim()
+        if (normalizedId.isEmpty() || !isLocalDevice) return false
+        val action = trackResolver.resolve(
+            TrackContext(
+                spotifyId = normalizedId,
+                isLocalDevice = true,
+                isNetworkAvailable = networkStatusProvider.isNetworkAvailable(),
+            ),
+        )
+        if (action !is ResolveAction.StreamOverlay) return false
+        if (!stateMutex.tryLock()) return false
+        return try {
+            muteNativeIfNeededLocked()
+            true
+        } finally {
+            stateMutex.unlock()
+        }
+    }
+
     private suspend fun processSnapshotLocked(snapshot: PlayerSnapshot) {
         evaluatePendingL0RedirectLocked(snapshot)
 
@@ -232,12 +302,7 @@ class SyncController(
             trackId != activeTrackId ||
             snapshot.eventType == SnapshotEventType.TRACK_CHANGE
         ) {
-            val previousTrackId = activeTrackId
-            abortOverlayToPassThroughLocked()
-            if (!trackId.isNullOrBlank() && trackId != previousTrackId) {
-                failedTrackInstanceId = null
-                handlePassThroughLocked(snapshot)
-            }
+            handleTrackChangeFromOverlayLocked(snapshot)
             return
         }
 
@@ -294,14 +359,7 @@ class SyncController(
             trackId != activeTrackId ||
             snapshot.eventType == SnapshotEventType.TRACK_CHANGE
         ) {
-            val previousTrackId = activeTrackId
-            abortOverlayToPassThroughLocked()
-            failedTrackInstanceId = null
-            if (!trackId.isNullOrBlank() &&
-                (trackId != previousTrackId || snapshot.eventType == SnapshotEventType.TRACK_CHANGE)
-            ) {
-                handlePassThroughLocked(snapshot)
-            }
+            handleTrackChangeFromOverlayLocked(snapshot)
             return
         }
 
@@ -313,12 +371,12 @@ class SyncController(
         if (!snapshot.isPlaying || snapshot.eventType == SnapshotEventType.USER_PAUSE) {
             if (!isOverlayPaused) {
                 isOverlayPaused = true
+                setPlaybackSpeedIfNeededLocked(SPEED_NORMAL)
                 player.pause()
-                unmuteNativeIfNeededLocked()
             }
             if (snapshot.eventType == SnapshotEventType.SEEK) {
                 val expectedExoPos = (snapshot.positionMs + activeOffsetMs).coerceAtLeast(0L)
-                player.seekTo(expectedExoPos)
+                seekOverlayDeduplicatedLocked(expectedExoPos)
             }
             maybePrefetchNextLocked(snapshot)
             return
@@ -332,12 +390,39 @@ class SyncController(
 
         val expectedExoPos = (snapshot.positionMs + activeOffsetMs).coerceAtLeast(0L)
         if (snapshot.eventType == SnapshotEventType.SEEK) {
-            player.seekTo(expectedExoPos)
-        } else {
+            seekOverlayDeduplicatedLocked(expectedExoPos)
+        } else if (isPlayerReady && !isPlayerBuffering && !snapshot.isBuffering) {
             val exoPos = player.getCurrentPositionMs()
-            if (abs(expectedExoPos - exoPos) > DRIFT_THRESHOLD_MS) {
-                player.seekTo(expectedExoPos)
+            val driftMs = expectedExoPos - exoPos
+            val absDrift = abs(driftMs)
+            val now = clockMs()
+            when {
+                absDrift > HARD_DRIFT_THRESHOLD_MS -> {
+                    if (lastDriftSeekClockMs == Long.MIN_VALUE ||
+                        (now - lastDriftSeekClockMs) >= DRIFT_SEEK_COOLDOWN_MS
+                    ) {
+                        setPlaybackSpeedIfNeededLocked(SPEED_NORMAL)
+                        lastDriftSeekClockMs = now
+                        player.seekTo(expectedExoPos)
+                    } else {
+                        setPlaybackSpeedIfNeededLocked(
+                            if (driftMs > 0L) SPEED_NUDGE_FAST else SPEED_NUDGE_SLOW,
+                        )
+                    }
+                }
+
+                absDrift > SOFT_DRIFT_THRESHOLD_MS -> {
+                    setPlaybackSpeedIfNeededLocked(
+                        if (driftMs > 0L) SPEED_NUDGE_FAST else SPEED_NUDGE_SLOW,
+                    )
+                }
+
+                absDrift <= SPEED_DEADBAND_MS -> {
+                    setPlaybackSpeedIfNeededLocked(SPEED_NORMAL)
+                }
             }
+        } else {
+            setPlaybackSpeedIfNeededLocked(SPEED_NORMAL)
         }
 
         if (snapshot.durationMs > 0L &&
@@ -453,6 +538,12 @@ class SyncController(
         activeOffsetMs = action.offsetMs
         activeOriginalDurationMs = action.originalDurationMs
         isOverlayPaused = false
+        isPlayerReady = false
+        isPlayerBuffering = true
+        currentPlaybackSpeed = SPEED_NORMAL
+        lastDriftSeekClockMs = Long.MIN_VALUE
+        lastSeekEventClockMs = Long.MIN_VALUE
+        lastSeekTargetMs = Long.MIN_VALUE
         awaitingInternalPauseEcho = false
         tailPollsAwaitingPauseEcho = 0
 
@@ -509,14 +600,66 @@ class SyncController(
         player.prefetchNext(urls, cacheKey)
     }
 
-    private fun abortOverlayToPassThroughLocked() {
+    private fun handleTrackChangeFromOverlayLocked(snapshot: PlayerSnapshot) {
+        val previousTrackId = activeTrackId
+        val trackId = snapshot.trackId
+        resetActiveOverlayPlaybackLocked()
+        failedTrackInstanceId = null
+        if (!trackId.isNullOrBlank() &&
+            (trackId != previousTrackId || snapshot.eventType == SnapshotEventType.TRACK_CHANGE)
+        ) {
+            handlePassThroughLocked(snapshot)
+        } else if (trackId.isNullOrBlank()) {
+            currentObservedTrackId = null
+        }
+        if (activeTrackId == null) {
+            unmuteNativeIfNeededLocked()
+            if (_state.value != OverlayState.PassThrough) {
+                transitionStateLocked(OverlayState.PassThrough)
+            }
+        }
+    }
+
+    private fun seekOverlayDeduplicatedLocked(targetPosMs: Long) {
+        val now = clockMs()
+        if (lastSeekEventClockMs != Long.MIN_VALUE &&
+            (now - lastSeekEventClockMs) <= SEEK_DEDUP_WINDOW_MS &&
+            abs(targetPosMs - lastSeekTargetMs) <= SEEK_DEDUP_TOLERANCE_MS
+        ) {
+            return
+        }
+        lastSeekEventClockMs = now
+        lastSeekTargetMs = targetPosMs
+        lastDriftSeekClockMs = now
+        setPlaybackSpeedIfNeededLocked(SPEED_NORMAL)
+        player.seekTo(targetPosMs)
+    }
+
+    private fun setPlaybackSpeedIfNeededLocked(speed: Float) {
+        if (currentPlaybackSpeed != speed) {
+            currentPlaybackSpeed = speed
+            player.setPlaybackSpeed(speed)
+        }
+    }
+
+    private fun resetActiveOverlayPlaybackLocked() {
         awaitingInternalPauseEcho = false
         tailPollsAwaitingPauseEcho = 0
         isOverlayPaused = false
+        isPlayerReady = false
+        isPlayerBuffering = false
+        lastDriftSeekClockMs = Long.MIN_VALUE
+        lastSeekEventClockMs = Long.MIN_VALUE
+        lastSeekTargetMs = Long.MIN_VALUE
         activeTrackId = null
         activeOffsetMs = 0L
         activeOriginalDurationMs = 0L
+        setPlaybackSpeedIfNeededLocked(SPEED_NORMAL)
         player.stop()
+    }
+
+    private fun abortOverlayToPassThroughLocked() {
+        resetActiveOverlayPlaybackLocked()
         unmuteNativeIfNeededLocked()
         if (_state.value != OverlayState.PassThrough) {
             transitionStateLocked(OverlayState.PassThrough)
@@ -544,7 +687,17 @@ class SyncController(
 
     companion object {
         const val POLL_INTERVAL_MS: Long = 450L
-        const val DRIFT_THRESHOLD_MS: Long = 200L
+        const val SOFT_DRIFT_THRESHOLD_MS: Long = 350L
+        const val SPEED_DEADBAND_MS: Long = 120L
+        const val HARD_DRIFT_THRESHOLD_MS: Long = 1800L
+        const val DRIFT_THRESHOLD_MS: Long = HARD_DRIFT_THRESHOLD_MS
+        const val READY_REALIGN_THRESHOLD_MS: Long = 350L
+        const val DRIFT_SEEK_COOLDOWN_MS: Long = 3000L
+        const val SEEK_DEDUP_WINDOW_MS: Long = 300L
+        const val SEEK_DEDUP_TOLERANCE_MS: Long = 250L
+        const val SPEED_NORMAL: Float = 1.0f
+        const val SPEED_NUDGE_FAST: Float = 1.03f
+        const val SPEED_NUDGE_SLOW: Float = 0.97f
         const val UNMUTE_FADE_MS: Long = 180L
         const val MUTE_FADE_MS: Long = 0L
         const val TAIL_WINDOW_MS: Long = 500L

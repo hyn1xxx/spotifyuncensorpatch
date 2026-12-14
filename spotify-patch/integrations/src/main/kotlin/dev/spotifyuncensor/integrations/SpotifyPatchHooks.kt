@@ -23,7 +23,8 @@ import kotlin.math.abs
 object SpotifyPatchHooks {
 
     private const val SPOTIFY_TRACK_URI_PREFIX = "spotify:track:"
-    private const val TIMESTAMP_CLOCK_TOLERANCE_MS = 60_000L
+    private const val TIMESTAMP_CLOCK_TOLERANCE_MS = 2_000L
+    private const val MAX_PACKET_AGE_MS = 1_500L
     private const val DUPLICATE_STATE_WINDOW_MS = 250L
     private const val COSMOS_ESPERANTO_PREFIX = "sp://esperanto/"
     private const val RX_OBSERVABLE_EMITTER_CLASS = "io.reactivex.rxjava3.core.ObservableEmitter"
@@ -52,9 +53,11 @@ object SpotifyPatchHooks {
         val nextArtists: List<String> = emptyList(),
         val isExplicit: Boolean? = null,
         val basePositionMs: Long,
+        val basePositionAtReceiptMs: Long = basePositionMs,
         val durationMs: Long,
         val stateTimestampMs: Long,
         val receivedAtMs: Long,
+        val receivedMonotonicMs: Long = receivedAtMs,
         val isPlaying: Boolean,
         val isPaused: Boolean,
         val isBuffering: Boolean,
@@ -94,7 +97,16 @@ object SpotifyPatchHooks {
     private var currentIsLocalDevice: Boolean = true
 
     @Volatile
-    internal var clockMs: () -> Long = { System.currentTimeMillis() }
+    private var customClockMs: (() -> Long)? = null
+
+    internal var clockMs: () -> Long
+        get() = customClockMs ?: { System.currentTimeMillis() }
+        set(value) {
+            customClockMs = value
+        }
+
+    private fun monotonicNowMs(): Long =
+        customClockMs?.invoke() ?: (System.nanoTime() / 1_000_000L)
 
     @Volatile
     private var lastPlayOrigin: EsperantoProtoCodec.PlayOriginData? = null
@@ -198,6 +210,21 @@ object SpotifyPatchHooks {
                 if (result.rewritten) {
                     OverlayRuntime.logInfo("L0 Play rewrite applied on $service.$method")
                     return result.bytes
+                }
+                val targetUri = EsperantoProtoCodec.extractTargetPlayTrackUri(
+                    bytes = payload,
+                    isPreparePlayOnly = isPreparePlayOnly,
+                )
+                val targetTrackId = extractTrackId(targetUri)
+                if (targetTrackId != null) {
+                    val isLocal = synchronized(liveStateLock) { currentIsLocalDevice }
+                    val preMuted = OverlayRuntime.getSyncControllerOrNull()
+                        ?.preMuteIfL1Track(targetTrackId, isLocal) == true
+                    if (preMuted) {
+                        OverlayRuntime.logInfo(
+                            "Pre-muted L1 target track=$targetTrackId on $service.$method",
+                        )
+                    }
                 }
             }
 
@@ -409,10 +436,31 @@ object SpotifyPatchHooks {
         try {
             val parsed = EsperantoProtoCodec.decodeContextPlayerState(bytes)
             val now = clockMs()
+            val monoNow = monotonicNowMs()
             val trackId = extractTrackId(parsed.trackUri)
             val nextTrackId = extractTrackId(parsed.nextTrackUri)
             val clampedPos = parsed.positionAsOfTimestampMs.coerceAtLeast(0L)
             val clampedDur = parsed.durationMs.coerceAtLeast(0L)
+            val effectiveIsPlaying = parsed.isPlaying && !parsed.isPaused
+            val packetAgeMs = if (effectiveIsPlaying &&
+                !parsed.isBuffering &&
+                parsed.timestampMs > 0L &&
+                abs(now - parsed.timestampMs) < TIMESTAMP_CLOCK_TOLERANCE_MS
+            ) {
+                (now - parsed.timestampMs).coerceIn(0L, MAX_PACKET_AGE_MS)
+            } else {
+                0L
+            }
+            val rawBaseAtReceipt = if (effectiveIsPlaying && !parsed.isBuffering) {
+                clampedPos + packetAgeMs
+            } else {
+                clampedPos
+            }
+            val baseAtReceipt = if (clampedDur > 0L) {
+                rawBaseAtReceipt.coerceAtMost(clampedDur)
+            } else {
+                rawBaseAtReceipt
+            }
 
             val updatedLiveState = synchronized(liveStateLock) {
                 val isLocal = currentIsLocalDevice
@@ -454,9 +502,11 @@ object SpotifyPatchHooks {
                     nextArtists = parsed.nextArtists,
                     isExplicit = parsed.isExplicit,
                     basePositionMs = clampedPos,
+                    basePositionAtReceiptMs = baseAtReceipt,
                     durationMs = clampedDur,
                     stateTimestampMs = parsed.timestampMs,
                     receivedAtMs = now,
+                    receivedMonotonicMs = monoNow,
                     isPlaying = parsed.isPlaying,
                     isPaused = parsed.isPaused,
                     isBuffering = parsed.isBuffering,
@@ -469,7 +519,7 @@ object SpotifyPatchHooks {
             val bridge = OverlayRuntime.getBridgeOrNull()
             bridge?.registerSnapshotSupplier { buildCurrentLiveSnapshotOrNull() }
 
-            val livePos = computeExtrapolatedPositionMs(updatedLiveState, now)
+            val livePos = computeExtrapolatedPositionMs(updatedLiveState, monoNow)
             var metadataHydrated = false
             val snapshot = synchronized(snapshotDiffLock) {
                 val previous = lastSnapshotForDiff
@@ -479,7 +529,7 @@ object SpotifyPatchHooks {
                     prevLive = prevLive,
                     current = updatedLiveState,
                     currentPos = livePos,
-                    nowMs = now,
+                    nowMs = monoNow,
                 )
                 val created = PlayerSnapshot(
                     trackId = updatedLiveState.trackId,
@@ -496,6 +546,7 @@ object SpotifyPatchHooks {
                     nextTitle = updatedLiveState.nextTitle,
                     nextArtists = updatedLiveState.nextArtists,
                     isExplicit = updatedLiveState.isExplicit,
+                    isBuffering = updatedLiveState.isBuffering,
                 )
                 metadataHydrated = previous?.trackId == created.trackId &&
                     previous?.title.isNullOrBlank() &&
@@ -533,6 +584,7 @@ object SpotifyPatchHooks {
             val parsed = EsperantoProtoCodec.decodeConnectState(bytes)
             val isLocal = parsed.shouldUseLocalPlayback || !parsed.isActive || parsed.isActiveOnSameDevice
             val now = clockMs()
+            val monoNow = monotonicNowMs()
 
             val updatedLiveState = synchronized(liveStateLock) {
                 val changed = currentIsLocalDevice != isLocal
@@ -541,11 +593,13 @@ object SpotifyPatchHooks {
                 if (!changed || existing == null) {
                     return
                 }
-                val currentPos = computeExtrapolatedPositionMs(existing, now)
+                val currentPos = computeExtrapolatedPositionMs(existing, monoNow)
                 val updated = existing.copy(
                     basePositionMs = currentPos,
+                    basePositionAtReceiptMs = currentPos,
                     stateTimestampMs = now,
                     receivedAtMs = now,
+                    receivedMonotonicMs = monoNow,
                     isLocalDevice = isLocal,
                 )
                 liveState = updated
@@ -554,7 +608,7 @@ object SpotifyPatchHooks {
 
             val bridge = OverlayRuntime.getBridgeOrNull()
             val snapshot = synchronized(snapshotDiffLock) {
-                val currentPos = computeExtrapolatedPositionMs(updatedLiveState, now)
+                val currentPos = computeExtrapolatedPositionMs(updatedLiveState, monoNow)
                 val created = PlayerSnapshot(
                     trackId = updatedLiveState.trackId,
                     isrc = updatedLiveState.isrc,
@@ -570,6 +624,7 @@ object SpotifyPatchHooks {
                     nextTitle = updatedLiveState.nextTitle,
                     nextArtists = updatedLiveState.nextArtists,
                     isExplicit = updatedLiveState.isExplicit,
+                    isBuffering = updatedLiveState.isBuffering,
                 )
                 lastSnapshotForDiff = created
                 lastLiveSnapshotForDiff = updatedLiveState
@@ -776,7 +831,7 @@ object SpotifyPatchHooks {
             lastPacketSignature = null
             currentIsLocalDevice = true
         }
-        clockMs = { System.currentTimeMillis() }
+        customClockMs = null
         lastPlayOrigin = null
         nativeTransportRef = null
         nativeCoroutineTransportRef = null
@@ -805,7 +860,7 @@ object SpotifyPatchHooks {
 
     private fun buildCurrentLiveSnapshotOrNull(): PlayerSnapshot? {
         val state = synchronized(liveStateLock) { liveState } ?: return null
-        val pos = computeExtrapolatedPositionMs(state, clockMs())
+        val pos = computeExtrapolatedPositionMs(state, monotonicNowMs())
         return PlayerSnapshot(
             trackId = state.trackId,
             isrc = state.isrc,
@@ -821,26 +876,20 @@ object SpotifyPatchHooks {
             nextTitle = state.nextTitle,
             nextArtists = state.nextArtists,
             isExplicit = state.isExplicit,
+            isBuffering = state.isBuffering,
         )
     }
 
     private fun computeExtrapolatedPositionMs(
         state: LivePlaybackState,
-        nowMs: Long,
+        monotonicNowMs: Long,
     ): Long {
         val base = state.basePositionMs.coerceAtLeast(0L)
         if (!state.effectiveIsPlaying || state.isBuffering) {
             return if (state.durationMs > 0L) base.coerceAtMost(state.durationMs) else base
         }
-        val anchorMs = if (state.stateTimestampMs > 0L &&
-            abs(state.receivedAtMs - state.stateTimestampMs) < TIMESTAMP_CLOCK_TOLERANCE_MS
-        ) {
-            state.stateTimestampMs
-        } else {
-            state.receivedAtMs
-        }
-        val elapsed = (nowMs - anchorMs).coerceAtLeast(0L)
-        val raw = (base + elapsed).coerceAtLeast(0L)
+        val elapsed = (monotonicNowMs - state.receivedMonotonicMs).coerceAtLeast(0L)
+        val raw = (state.basePositionAtReceiptMs + elapsed).coerceAtLeast(0L)
         return if (state.durationMs > 0L) raw.coerceAtMost(state.durationMs) else raw
     }
 
@@ -1652,5 +1701,5 @@ object SpotifyPatchHooks {
     const val EVENT_USER_PAUSE: Int = 4
     const val EVENT_TRACK_CHANGE: Int = 5
     const val EVENT_DEVICE_CHANGE: Int = 6
-    private const val SEEK_JUMP_INFER_THRESHOLD_MS: Long = 2000L
+    private const val SEEK_JUMP_INFER_THRESHOLD_MS: Long = 1200L
 }

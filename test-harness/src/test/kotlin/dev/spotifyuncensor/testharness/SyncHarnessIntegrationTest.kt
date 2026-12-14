@@ -80,6 +80,7 @@ class SyncHarnessIntegrationTest {
             networkStatusProvider = bridge,
             scope = this,
             eventListener = bridge,
+            clockMs = clock,
         )
         bridge.setSnapshotListener { snapshot ->
             controller.onBridgeEvent(snapshot)
@@ -341,7 +342,7 @@ class SyncHarnessIntegrationTest {
     }
 
     @Test
-    fun `L1 non-zero offsetMs applies start offset corrects drift over 200ms and offsets manual seek`() = runTest {
+    fun `L1 non-zero offsetMs applies start offset nudges medium drift and hard-seeks large drift and manual seek`() = runTest {
         val f = createFixture()
         f.controller.start()
 
@@ -351,13 +352,21 @@ class SyncHarnessIntegrationTest {
         assertTrue(f.controller.currentState is OverlayState.Active)
         assertEquals(3_250L, f.player.prepareCalls.single().startPositionMs)
 
-        // Inject -500ms drift in overlay player so next poll detects >200ms drift and corrects it.
+        // Inject -500ms drift -> smooth speed nudge (1.03f) without hard seek.
         f.player.injectDrift(-500L)
+        advanceTimeBy(SyncController.POLL_INTERVAL_MS)
+        runCurrent()
+        assertTrue(f.player.seekHistory.isEmpty())
+        assertEquals(SyncController.SPEED_NUDGE_FAST, f.player.currentPlaybackSpeed)
+
+        // Inject -2500ms drift (> 1800ms) -> hard seek back to expected position & reset speed to 1.0f.
+        f.player.injectDrift(-2_500L)
         advanceTimeBy(SyncController.POLL_INTERVAL_MS)
         runCurrent()
 
         val expectedAfterPoll = f.bridge.getCurrentSnapshot()!!.positionMs + 1_250L
         assertEquals(expectedAfterPoll, f.player.currentPositionSnapshotMs())
+        assertEquals(SyncController.SPEED_NORMAL, f.player.currentPlaybackSpeed)
 
         // Manual seek to 50_000ms -> overlay player immediately seeks to 51_250ms.
         f.bridge.seekTo(50_000L)
