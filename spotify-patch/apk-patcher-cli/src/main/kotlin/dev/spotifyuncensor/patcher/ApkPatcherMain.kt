@@ -408,9 +408,11 @@ object ApkPatcher {
 
         val expectedHooks = mapOf(
             "onApplicationCreate(Landroid/content/Context;)V" to 1,
-            "onEsperantoCallSingle(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)[B" to 2,
+            "onEsperantoCallSingle(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)[B" to 5,
             "startWrappedRxStream(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)V" to 1,
             "startWrappedCoroutineStream(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/Object;)V" to 1,
+            "onCosmosResponse(Ljava/lang/Object;Ljava/lang/Object;)V" to 1,
+            "startWrappedCosmosCoroutineStream(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;" to 1,
         )
         for ((sig, expectedMin) in expectedHooks) {
             val actual = hookCounts[sig] ?: 0

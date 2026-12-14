@@ -1,6 +1,11 @@
 package dev.spotifyuncensor.integrations
 
 import android.content.Context
+import com.spotify.cosmos.cosmos.Lifetime
+import com.spotify.cosmos.cosmos.Request
+import com.spotify.cosmos.cosmos.ResolveCallback
+import com.spotify.cosmos.cosmos.Response
+import com.spotify.esperanto.esperantocosmos.EsperantoCallbackRouter
 import com.spotify.esperanto.esperantoimpl.SingleCallback
 import com.spotify.esperanto.esperantoimpl.StreamCallback
 import dev.spotifyuncensor.overlay.bridge.NetworkStatusProvider
@@ -1073,6 +1078,227 @@ class SpotifyPatchIntegrationsTest {
                 playWhenReady = true,
             )
         }
+    }
+
+    @Test
+    fun `CosmosTransport onCosmosResponse and CosmosCoroutineTransport streams activate L1 and dispatch RPCs`() = runTest {
+        val repo = ManifestRepository(
+            cacheDir = File(tempDir, "manifest_cosmos"),
+            manifestUrl = "https://example.invalid/manifest.json",
+            httpClient = OkHttpClient(),
+        )
+        repo.updateIndex(
+            ManifestIndex.fromManifest(
+                OverlayManifest(
+                    version = 1,
+                    mirrors = listOf("https://mirror0.example/"),
+                    tracks = listOf(
+                        TrackMapping(
+                            id = "ym:125980128",
+                            mirrorIndices = listOf(0),
+                            file = "tracks/125980128",
+                            offsetMs = 0L,
+                            durationMs = 140_000L,
+                            needsOffsetReview = true,
+                            title = "больно (prod. by cl6udly)",
+                            artists = listOf("fleurnothappy"),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        val bridge = SpotifyPatchBridge(fadeScope = this)
+        val player = mockk<OverlayAudioPlayer>(relaxed = true)
+        val resolver = TrackResolver(repo, bridge) { false }
+        val syncController = SyncController(
+            bridge = bridge,
+            player = player,
+            trackResolver = resolver,
+            manifestRepository = repo,
+            networkStatusProvider = NetworkStatusProvider { true },
+            scope = this,
+        )
+        OverlayRuntime.initForTesting(
+            bridge = bridge,
+            trackResolver = resolver,
+            syncController = syncController,
+            manifestRepository = repo,
+            scope = this,
+        )
+        SpotifyPatchHooks.attachRuntimeBridge(bridge)
+
+        val cosmosRxDispatches = CopyOnWriteArrayList<Triple<String, String, ByteArray>>()
+        class FakeRxSingle(
+            private val service: String,
+            private val method: String,
+            private val payload: ByteArray,
+        ) {
+            fun subscribe(onSuccess: Consumer, @Suppress("UNUSED_PARAMETER") onError: Consumer): Any {
+                cosmosRxDispatches.add(Triple(service, method, payload))
+                onSuccess.accept(ByteArray(0))
+                return "disp"
+            }
+        }
+
+        class FakeCosmosTransport {
+            @Suppress("unused")
+            fun callSingle(service: String, method: String, payload: ByteArray): Any {
+                val filtered = SpotifyPatchHooks.onEsperantoCallSingle(this, service, method, payload)!!
+                return FakeRxSingle(service, method, filtered)
+            }
+
+            @Suppress("unused")
+            private fun call(service: String, method: String, payload: ByteArray, @Suppress("UNUSED_PARAMETER") action: String): Any {
+                SpotifyPatchHooks.onEsperantoCallSingle(this, service, method, payload)
+                return Any()
+            }
+        }
+
+        class FakeCosmosMapFunc(@Suppress("unused") private val `$uri`: String)
+
+        val cosmosRxTransport = FakeCosmosTransport()
+        // Record CosmosTransport observing ContextPlayer.GetState subscription & PlaybackService.Duck
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            cosmosRxTransport,
+            EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+            EsperantoProtoCodec.METHOD_GET_STATE,
+            ByteArray(0),
+        )
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            cosmosRxTransport,
+            EsperantoProtoCodec.SERVICE_PLAYBACK,
+            EsperantoProtoCodec.METHOD_DUCK,
+            ByteArray(0),
+        )
+
+        var fakeClockMs = 3_000_000_000L
+        SpotifyPatchHooks.clockMs = { fakeClockMs }
+
+        val stateBytes = buildContextPlayerStateBytes(
+            timestampMs = fakeClockMs,
+            trackUri = "spotify:track:liveCosmosFleur1",
+            isrc = null,
+            nextTrackUri = null,
+            positionMs = 500L,
+            durationMs = 140_000L,
+            isPlaying = true,
+            isPaused = false,
+            isBuffering = false,
+            metadata = mapOf(
+                "title" to "больно",
+                "artist_name" to "fleurnothappy",
+                "is_explicit" to "true",
+            ),
+        )
+
+        // Non-200 status and unrelated service URIs must be ignored
+        SpotifyPatchHooks.onCosmosResponse(
+            FakeCosmosMapFunc("sp://esperanto/spotify.other/Ping"),
+            Response(200, "sp://esperanto/spotify.other/Ping", stateBytes),
+        )
+        SpotifyPatchHooks.onCosmosResponse(
+            FakeCosmosMapFunc("sp://esperanto/${EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER}/${EsperantoProtoCodec.METHOD_GET_STATE}"),
+            Response(500, "", stateBytes),
+        )
+        advanceUntilIdle()
+        verify(exactly = 0) { player.prepareAndPlay(any(), any(), any(), any(), any()) }
+
+        // Valid 200 ContextPlayer.GetState response triggers L1 overlay + Cosmos Rx Duck(START, 0.0, 0)
+        SpotifyPatchHooks.onCosmosResponse(
+            FakeCosmosMapFunc("sp://esperanto/${EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER}/${EsperantoProtoCodec.METHOD_GET_STATE}"),
+            Response(200, "", stateBytes),
+        )
+        advanceUntilIdle()
+
+        assertEquals(1, cosmosRxDispatches.count {
+            it.first == EsperantoProtoCodec.SERVICE_PLAYBACK && it.second == EsperantoProtoCodec.METHOD_DUCK
+        })
+        verify(exactly = 1) {
+            player.prepareAndPlay(
+                spotifyId = "liveCosmosFleur1",
+                candidateUrls = listOf("https://mirror0.example/tracks/125980128"),
+                cacheKey = "uncensor:ym:125980128:tracks/125980128",
+                startPositionMs = 500L,
+                playWhenReady = true,
+            )
+        }
+
+        // Now test CosmosCoroutineTransport stream callback interception & RPC dispatch via EsperantoCallbackRouter
+        val resolvedRequests = CopyOnWriteArrayList<Request>()
+        var released = false
+        val fakeRouter = object : EsperantoCallbackRouter {
+            var lastStreamCallback: ResolveCallback? = null
+            override fun resolve(request: Request, callback: ResolveCallback): Lifetime {
+                resolvedRequests.add(request)
+                if (request.action == "SUB") {
+                    lastStreamCallback = callback
+                } else {
+                    callback.onResolved(Response(200, request.uri, ByteArray(0)))
+                }
+                return object : Lifetime {
+                    override fun release() {
+                        released = true
+                    }
+                }
+            }
+        }
+
+        class FakeCosmosCoroutineTransport(private val router: EsperantoCallbackRouter) {
+            @Suppress("unused")
+            private fun createRequest(service: String, method: String, payload: ByteArray, action: String): Request =
+                Request(action, "sp://esperanto/$service/$method", payload)
+        }
+
+        val deliveredConnect = mutableListOf<Response>()
+        val lifetime = SpotifyPatchHooks.startWrappedCosmosCoroutineStream(
+            router = fakeRouter,
+            request = Request("SUB", "sp://esperanto/${EsperantoProtoCodec.SERVICE_CONNECT}/${EsperantoProtoCodec.METHOD_STATE}", ByteArray(0)),
+            callback = object : ResolveCallback {
+                override fun onResolved(response: Response) {
+                    deliveredConnect.add(response)
+                }
+                override fun onError(error: Throwable) = Unit
+            },
+        ) as Lifetime
+        assertNotNull(fakeRouter.lastStreamCallback)
+
+        val remoteConnect = buildConnectStateBytes(
+            shouldUseLocalPlayback = false,
+            isActive = true,
+            isActiveOnSameDevice = false,
+        )
+        fakeRouter.lastStreamCallback!!.onResolved(Response(200, "", remoteConnect))
+        advanceUntilIdle()
+
+        assertEquals(1, deliveredConnect.size)
+        assertFalse(bridge.getCurrentSnapshot()!!.isLocalDevice)
+        lifetime.release()
+        assertTrue(released)
+
+        val coroCosmosTransport = FakeCosmosCoroutineTransport(fakeRouter)
+        SpotifyPatchHooks.resetForTesting()
+        OverlayRuntime.initForTesting(
+            bridge = bridge,
+            trackResolver = resolver,
+            syncController = syncController,
+            manifestRepository = repo,
+            scope = this,
+        )
+        SpotifyPatchHooks.attachRuntimeBridge(bridge)
+        SpotifyPatchHooks.onEsperantoCallSingle(
+            coroCosmosTransport,
+            EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
+            "Subscribe",
+            ByteArray(0),
+        )
+        bridge.pauseNative()
+        assertTrue(
+            resolvedRequests.any {
+                it.action == "POST" &&
+                    it.uri == "sp://esperanto/${EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER}/${EsperantoProtoCodec.METHOD_PAUSE}"
+            },
+        )
     }
 
     private fun buildContextPlayerStateBytes(

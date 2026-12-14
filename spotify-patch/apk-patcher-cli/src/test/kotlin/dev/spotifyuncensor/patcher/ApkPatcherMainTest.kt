@@ -71,6 +71,10 @@ class ApkPatcherMainTest {
                 buildCoroutineCallSingleClass(),
                 buildRxStreamClass(),
                 buildCoroutineStreamClass(),
+                buildCosmosTransportClass(),
+                buildCosmosMapFuncClass(),
+                buildCosmosCoroutineTransportClass(),
+                buildCosmosCoroutineStreamResolveClass(),
             ),
         )
         val dex2Bytes = buildDexBytes(
@@ -119,9 +123,11 @@ class ApkPatcherMainTest {
         assertTrue(report.resourcesArscStored)
         assertEquals(listOf("classes9.dex"), report.rveEntries)
         assertEquals(1, report.hookCounts["onApplicationCreate(Landroid/content/Context;)V"])
-        assertEquals(2, report.hookCounts["onEsperantoCallSingle(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)[B"])
+        assertEquals(5, report.hookCounts["onEsperantoCallSingle(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)[B"])
         assertEquals(1, report.hookCounts["startWrappedRxStream(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)V"])
         assertEquals(1, report.hookCounts["startWrappedCoroutineStream(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/Object;)V"])
+        assertEquals(1, report.hookCounts["onCosmosResponse(Ljava/lang/Object;Ljava/lang/Object;)V"])
+        assertEquals(1, report.hookCounts["startWrappedCosmosCoroutineStream(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"])
 
         ZipFile(outApk).use { zf ->
             assertEquals(ZipEntry.STORED, zf.getEntry("resources.arsc").method)
@@ -142,6 +148,10 @@ class ApkPatcherMainTest {
                 buildCoroutineCallSingleClass(),
                 buildRxStreamClass(),
                 buildCoroutineStreamClass(),
+                buildCosmosTransportClass(),
+                buildCosmosMapFuncClass(),
+                buildCosmosCoroutineTransportClass(),
+                buildCosmosCoroutineStreamResolveClass(),
             ),
         )
         val inputApk = File(tempDir, "base.apk")
@@ -362,6 +372,121 @@ class ApkPatcherMainTest {
             listOf(
                 simpleMethod(
                     "Lcom/spotify/esperanto/esperantoimpl/NativeCoroutineTransport\$callStream\$1;",
+                    "invokeSuspend",
+                    listOf("Ljava/lang/Object;"),
+                    "Ljava/lang/Object;",
+                    AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
+                    impl,
+                ),
+            ),
+        )
+    }
+
+    private fun buildCosmosTransportClass(): ClassDef {
+        val impl = MutableMethodImplementation(7).apply {
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 0, ImmutableStringReference("sp://esperanto/")))
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 1, ImmutableStringReference("/")))
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+        }
+        return simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/CosmosTransport;",
+            "Ljava/lang/Object;",
+            listOf(
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosTransport;",
+                    "call",
+                    listOf("Ljava/lang/String;", "Ljava/lang/String;", "[B", "Ljava/lang/String;"),
+                    "Lio/reactivex/rxjava3/core/Observable;",
+                    AccessFlags.PRIVATE.value or AccessFlags.FINAL.value,
+                    impl,
+                ),
+            ),
+        )
+    }
+
+    private fun buildCosmosMapFuncClass(): ClassDef {
+        val impl = MutableMethodImplementation(6).apply {
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 0, ImmutableStringReference("Response for [")))
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 1, ImmutableStringReference("] returned with status code ")))
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+        }
+        return simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/CosmosTransport\$call\$mapFunc\$1;",
+            "Lp/m4e0;",
+            listOf(
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosTransport\$call\$mapFunc\$1;",
+                    "invoke",
+                    listOf("Lcom/spotify/cosmos/cosmos/Response;"),
+                    "[B",
+                    AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
+                    impl,
+                ),
+            ),
+        )
+    }
+
+    private fun buildCosmosCoroutineTransportClass(): ClassDef {
+        val singleImpl = MutableMethodImplementation(7).apply {
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 0, ImmutableStringReference("POST")))
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+        }
+        val streamImpl = MutableMethodImplementation(10).apply {
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+        }
+        return simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport;",
+            "Ljava/lang/Object;",
+            listOf(
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport;",
+                    "callSingle",
+                    listOf("Ljava/lang/String;", "Ljava/lang/String;", "[B", "Lp/g5o;"),
+                    "Ljava/lang/Object;",
+                    AccessFlags.PUBLIC.value,
+                    singleImpl,
+                ),
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport;",
+                    "callStream",
+                    listOf("Ljava/lang/String;", "Ljava/lang/String;", "[B"),
+                    "Lp/ee50;",
+                    AccessFlags.PUBLIC.value,
+                    streamImpl,
+                ),
+            ),
+        )
+    }
+
+    private fun buildCosmosCoroutineStreamResolveClass(): ClassDef {
+        val impl = MutableMethodImplementation(9).apply {
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 6, ImmutableStringReference("SUB")))
+            addInstruction(
+                BuilderInstruction35c(
+                    Opcode.INVOKE_INTERFACE,
+                    3,
+                    4,
+                    8,
+                    1,
+                    0,
+                    0,
+                    dummyMethodRef(
+                        "Lcom/spotify/esperanto/esperantocosmos/EsperantoCallbackRouter;",
+                        "resolve",
+                        "Lcom/spotify/cosmos/cosmos/Lifetime;",
+                        listOf("Lcom/spotify/cosmos/cosmos/Request;", "Lcom/spotify/cosmos/cosmos/ResolveCallback;"),
+                    ),
+                ),
+            )
+            addInstruction(BuilderInstruction11x(Opcode.MOVE_RESULT_OBJECT, 8))
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 8))
+        }
+        return simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport\$callStream\$1;",
+            "Lp/y3j1;",
+            listOf(
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport\$callStream\$1;",
                     "invokeSuspend",
                     listOf("Ljava/lang/Object;"),
                     "Ljava/lang/Object;",

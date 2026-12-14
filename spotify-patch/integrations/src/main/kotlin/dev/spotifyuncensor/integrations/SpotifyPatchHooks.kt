@@ -25,10 +25,15 @@ object SpotifyPatchHooks {
     private const val SPOTIFY_TRACK_URI_PREFIX = "spotify:track:"
     private const val TIMESTAMP_CLOCK_TOLERANCE_MS = 60_000L
     private const val DUPLICATE_STATE_WINDOW_MS = 250L
+    private const val COSMOS_ESPERANTO_PREFIX = "sp://esperanto/"
     private const val RX_OBSERVABLE_EMITTER_CLASS = "io.reactivex.rxjava3.core.ObservableEmitter"
     private const val RX_CONSUMER_CLASS = "io.reactivex.rxjava3.functions.Consumer"
     private const val ESPERANTO_SINGLE_CALLBACK_CLASS = "com.spotify.esperanto.esperantoimpl.SingleCallback"
     private const val ESPERANTO_STREAM_CALLBACK_CLASS = "com.spotify.esperanto.esperantoimpl.StreamCallback"
+    private const val COSMOS_CALLBACK_ROUTER_CLASS = "com.spotify.esperanto.esperantocosmos.EsperantoCallbackRouter"
+    private const val COSMOS_RESOLVE_CALLBACK_CLASS = "com.spotify.cosmos.cosmos.ResolveCallback"
+    private const val COSMOS_REQUEST_CLASS = "com.spotify.cosmos.cosmos.Request"
+    private const val COSMOS_HTTP_OK = 200
 
     private enum class InterceptedStream {
         NONE,
@@ -100,7 +105,15 @@ object SpotifyPatchHooks {
     @Volatile
     private var nativeCoroutineTransportRef: WeakReference<Any>? = null
 
+    @Volatile
+    private var cosmosTransportRef: WeakReference<Any>? = null
+
+    @Volatile
+    private var cosmosCoroutineTransportRef: WeakReference<Any>? = null
+
     private val serviceTransports = ConcurrentHashMap<String, WeakReference<Any>>()
+    private val loggedServiceTransports = ConcurrentHashMap.newKeySet<String>()
+    private val loggedCosmosStreams = ConcurrentHashMap.newKeySet<String>()
 
     @Volatile
     private var boundGainControllerRef: WeakReference<Any>? = null
@@ -125,8 +138,9 @@ object SpotifyPatchHooks {
     }
 
     /**
-     * Hooks 2 & 3 (`PlayUriRedirectFingerprint` on `NativeTransport.callSingle` and
-     * `NativeAudioGainFingerprint` on `NativeCoroutineTransport.callSingle`).
+     * Hooks 2, 3, 6, 7 & 8: invoked at entry of `NativeTransport.callSingle`,
+     * `NativeCoroutineTransport.callSingle`, `CosmosTransport.call`,
+     * `CosmosCoroutineTransport.callSingle`, and `CosmosCoroutineTransport.callStream`.
      */
     @JvmStatic
     fun onEsperantoCallSingle(
@@ -136,7 +150,7 @@ object SpotifyPatchHooks {
         payload: ByteArray?,
     ): ByteArray? {
         return try {
-            recordTransport(transport, service = service, isCoroutineHint = false)
+            recordTransport(transport, service = service, methodHint = method, isCoroutineHint = false)
             if (internalDispatchGuard.get() == true) {
                 return payload
             }
@@ -208,7 +222,7 @@ object SpotifyPatchHooks {
         payload: ByteArray?,
     ) {
         try {
-            recordTransport(transport, service = service, isCoroutineHint = false)
+            recordTransport(transport, service = service, methodHint = method, isCoroutineHint = false)
             if (transport == null) return
 
             val streamKind = classifyInterceptedStream(service, method)
@@ -255,7 +269,7 @@ object SpotifyPatchHooks {
         callback: Any?,
     ) {
         try {
-            recordTransport(transport, service = service, isCoroutineHint = true)
+            recordTransport(transport, service = service, methodHint = method, isCoroutineHint = true)
             if (transport == null) return
 
             val streamKind = classifyInterceptedStream(service, method)
@@ -283,6 +297,79 @@ object SpotifyPatchHooks {
                 }
             } catch (_: Throwable) {
                 // Swallow to preserve host stability.
+            }
+        }
+    }
+
+    /**
+     * Hook 9 (`CosmosRxResponseFingerprint`): invoked at entry of
+     * `CosmosTransport$call$mapFunc$1.invoke(Response)` to observe Rx Cosmos Esperanto responses
+     * (`ContextPlayer.GetState`, `ConnectService.State`).
+     */
+    @JvmStatic
+    fun onCosmosResponse(holder: Any?, response: Any?) {
+        try {
+            if (response == null) return
+            val uri = readStringField(holder, "\$uri")
+                ?: invokeNoArgString(response, "getUri")
+                ?: return
+            val (service, method) = parseCosmosEsperantoUri(uri) ?: return
+            val streamKind = classifyInterceptedStream(service, method)
+            if (streamKind == InterceptedStream.NONE) return
+
+            val status = invokeNoArgInt(response, "getStatus") ?: return
+            if (status != COSMOS_HTTP_OK) return
+
+            val body = invokeNoArgBytes(response, "getBody") ?: return
+            if (loggedCosmosStreams.add("$service.$method")) {
+                OverlayRuntime.logInfo("Observed Cosmos Rx stream emission: $service.$method (bytes=${body.size})")
+            }
+            handleInterceptedStreamBytes(streamKind, body)
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("onCosmosResponse failed: ${t.message}", t)
+        }
+    }
+
+    /**
+     * Hook 10 (`CosmosCoroutineStreamResolveFingerprint`): replaces
+     * `EsperantoCallbackRouter.resolve(Request, ResolveCallback)` inside
+     * `CosmosCoroutineTransport$callStream$1.invokeSuspend` to inspect `ContextPlayer.GetState`
+     * and `ConnectService.State` emissions on coroutine Cosmos streams.
+     */
+    @JvmStatic
+    fun startWrappedCosmosCoroutineStream(
+        router: Any?,
+        request: Any?,
+        callback: Any?,
+    ): Any? {
+        return try {
+            if (router == null) return null
+            val uri = invokeNoArgString(request, "getUri")
+            val parsed = parseCosmosEsperantoUri(uri)
+            val streamKind = if (parsed != null) {
+                classifyInterceptedStream(parsed.first, parsed.second)
+            } else {
+                InterceptedStream.NONE
+            }
+            val targetCallback = if (streamKind != InterceptedStream.NONE && callback != null) {
+                if (parsed != null && loggedCosmosStreams.add("coro:${parsed.first}.${parsed.second}")) {
+                    OverlayRuntime.logInfo("Subscribed Cosmos Coroutine stream: ${parsed.first}.${parsed.second}")
+                }
+                wrapCosmosResolveCallback(callback, streamKind) ?: callback
+            } else {
+                callback
+            }
+            invokeCosmosRouterResolve(router, request, targetCallback)
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("startWrappedCosmosCoroutineStream failed: ${t.message}", t)
+            try {
+                if (router != null) {
+                    invokeCosmosRouterResolve(router, request, callback)
+                } else {
+                    null
+                }
+            } catch (_: Throwable) {
+                null
             }
         }
     }
@@ -693,7 +780,11 @@ object SpotifyPatchHooks {
         lastPlayOrigin = null
         nativeTransportRef = null
         nativeCoroutineTransportRef = null
+        cosmosTransportRef = null
+        cosmosCoroutineTransportRef = null
         serviceTransports.clear()
+        loggedServiceTransports.clear()
+        loggedCosmosStreams.clear()
         boundGainControllerRef = null
         boundGainMethodName = null
         internalDispatchGuard.remove()
@@ -808,22 +899,46 @@ object SpotifyPatchHooks {
             hasMethodNamed(transport.javaClass, "access\$startNativeStream")
     }
 
+    private fun isCosmosCoroutineTransport(transport: Any): Boolean {
+        val simpleName = transport.javaClass.simpleName
+        return simpleName.contains("CosmosCoroutineTransport") ||
+            hasMethodNamed(transport.javaClass, "createRequest") ||
+            hasMethodNamed(transport.javaClass, "access\$createRequest")
+    }
+
     private fun recordTransport(
         transport: Any?,
         service: String? = null,
+        methodHint: String? = null,
         isCoroutineHint: Boolean,
     ) {
         if (transport == null) return
+        val simpleName = transport.javaClass.simpleName
         if (!service.isNullOrBlank()) {
             serviceTransports[service] = WeakReference(transport)
+            if ((service == EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER ||
+                    service == EsperantoProtoCodec.SERVICE_PLAYBACK ||
+                    service == EsperantoProtoCodec.SERVICE_CONNECT) &&
+                loggedServiceTransports.add("$service:$simpleName")
+            ) {
+                OverlayRuntime.logInfo("Observed Esperanto transport for $service: $simpleName (method=$methodHint)")
+            }
         }
-        val simpleName = transport.javaClass.simpleName
         when {
+            simpleName.contains("CosmosCoroutineTransport") -> {
+                cosmosCoroutineTransportRef = WeakReference(transport)
+            }
+            simpleName.contains("CosmosTransport") -> {
+                cosmosTransportRef = WeakReference(transport)
+            }
             simpleName.contains("NativeCoroutineTransport") -> {
                 nativeCoroutineTransportRef = WeakReference(transport)
             }
             simpleName.contains("NativeTransport") -> {
                 nativeTransportRef = WeakReference(transport)
+            }
+            isCosmosCoroutineTransport(transport) -> {
+                cosmosCoroutineTransportRef = WeakReference(transport)
             }
             isCoroutineHint || isCoroutineTransport(transport) -> {
                 nativeCoroutineTransportRef = WeakReference(transport)
@@ -847,12 +962,14 @@ object SpotifyPatchHooks {
             volume = volume,
             fadeDurationMs = fadeDurationMs,
         )
-        val ok = dispatchEsperantoSingle(
+        val transportName = dispatchEsperantoSingleWithName(
             service = EsperantoProtoCodec.SERVICE_PLAYBACK,
             method = EsperantoProtoCodec.METHOD_DUCK,
             payload = payload,
         )
-        OverlayRuntime.logInfo("dispatchDuck(muted=$muted, fadeMs=$fadeDurationMs) -> dispatched=$ok")
+        OverlayRuntime.logInfo(
+            "dispatchDuck(muted=$muted, fadeMs=$fadeDurationMs) -> dispatched=${transportName != null} (transport=$transportName)",
+        )
     }
 
     private fun dispatchPlayUri(uri: String) {
@@ -865,38 +982,50 @@ object SpotifyPatchHooks {
                 featureVersion = "1.0",
             ),
         )
-        val ok = dispatchEsperantoSingle(
+        val transportName = dispatchEsperantoSingleWithName(
             service = EsperantoProtoCodec.SERVICE_CONTEXT_PLAYER,
             method = EsperantoProtoCodec.METHOD_PLAY,
             payload = payload,
         )
-        OverlayRuntime.logInfo("dispatchPlayUri($trimmed) -> dispatched=$ok")
+        OverlayRuntime.logInfo(
+            "dispatchPlayUri($trimmed) -> dispatched=${transportName != null} (transport=$transportName)",
+        )
     }
 
     internal fun dispatchEsperantoSingle(
         service: String,
         method: String,
         payload: ByteArray,
-    ): Boolean {
-        val serviceTransport = serviceTransports[service]?.get()?.takeUnless { isTransportInvalidated(it) }
-        if (serviceTransport != null && dispatchOnTransport(serviceTransport, service, method, payload)) {
-            return true
+    ): Boolean = dispatchEsperantoSingleWithName(service, method, payload) != null
+
+    private fun dispatchEsperantoSingleWithName(
+        service: String,
+        method: String,
+        payload: ByteArray,
+    ): String? {
+        val fallbackOrder = if (service == EsperantoProtoCodec.SERVICE_PLAYBACK) {
+            listOf(cosmosTransportRef, cosmosCoroutineTransportRef, nativeCoroutineTransportRef, nativeTransportRef)
+        } else {
+            listOf(cosmosTransportRef, nativeTransportRef, cosmosCoroutineTransportRef, nativeCoroutineTransportRef)
         }
 
-        val preferCoroutine = service == EsperantoProtoCodec.SERVICE_PLAYBACK
-        val firstRef = if (preferCoroutine) nativeCoroutineTransportRef else nativeTransportRef
-        val secondRef = if (preferCoroutine) nativeTransportRef else nativeCoroutineTransportRef
-
-        val first = firstRef?.get()?.takeUnless { it === serviceTransport || isTransportInvalidated(it) }
-        if (first != null && dispatchOnTransport(first, service, method, payload)) {
-            return true
+        val candidates = ArrayList<Any>(fallbackOrder.size + 1)
+        serviceTransports[service]?.get()?.let { candidates.add(it) }
+        for (ref in fallbackOrder) {
+            val candidate = ref?.get() ?: continue
+            if (candidates.none { it === candidate }) {
+                candidates.add(candidate)
+            }
         }
-        val second = secondRef?.get()?.takeUnless { it === serviceTransport || it === first || isTransportInvalidated(it) }
-        if (second != null && dispatchOnTransport(second, service, method, payload)) {
-            return true
+
+        for (candidate in candidates) {
+            if (isTransportInvalidated(candidate)) continue
+            if (dispatchOnTransport(candidate, service, method, payload)) {
+                return candidate.javaClass.simpleName
+            }
         }
         OverlayRuntime.logWarn("No live Esperanto transport available for $service.$method")
-        return false
+        return null
     }
 
     private fun dispatchOnTransport(
@@ -905,10 +1034,10 @@ object SpotifyPatchHooks {
         method: String,
         payload: ByteArray,
     ): Boolean {
-        return if (isCoroutineTransport(transport)) {
-            dispatchViaCoroutineTransport(transport, service, method, payload)
-        } else {
-            dispatchViaRxTransport(transport, service, method, payload)
+        return when {
+            isCosmosCoroutineTransport(transport) -> dispatchViaCosmosCoroutineTransport(transport, service, method, payload)
+            isCoroutineTransport(transport) -> dispatchViaCoroutineTransport(transport, service, method, payload)
+            else -> dispatchViaRxTransport(transport, service, method, payload)
         }
     }
 
@@ -1012,6 +1141,194 @@ object SpotifyPatchHooks {
             }
         } catch (_: Throwable) {
             false
+        }
+    }
+
+    private fun dispatchViaCosmosCoroutineTransport(
+        transport: Any,
+        service: String,
+        method: String,
+        payload: ByteArray,
+    ): Boolean {
+        return try {
+            val clazz = transport.javaClass
+            val loader = clazz.classLoader
+            val router = readDeclaredField(transport, "router")
+                ?: findMethod(clazz, "access\$getRouter\$p", clazz)?.invoke(null, transport)
+                ?: return false
+
+            val createMethod = findMethod(
+                clazz,
+                "createRequest",
+                String::class.java,
+                String::class.java,
+                ByteArray::class.java,
+                String::class.java,
+            )
+            val request = if (createMethod != null) {
+                createMethod.invoke(transport, service, method, payload, "POST")
+            } else {
+                findMethod(
+                    clazz,
+                    "access\$createRequest",
+                    clazz,
+                    String::class.java,
+                    String::class.java,
+                    ByteArray::class.java,
+                    String::class.java,
+                )?.invoke(null, transport, service, method, payload, "POST")
+            } ?: return false
+
+            val resolveCallbackClass = tryLoadClass(loader, COSMOS_RESOLVE_CALLBACK_CLASS)
+                ?: return false
+            val callbackProxy = createCosmosResolveCallbackProxy(loader, resolveCallbackClass, service, method)
+
+            internalDispatchGuard.set(true)
+            val result = try {
+                invokeCosmosRouterResolve(router, request, callbackProxy)
+            } finally {
+                internalDispatchGuard.remove()
+            }
+            result != null
+        } catch (t: Throwable) {
+            OverlayRuntime.logWarn("dispatchViaCosmosCoroutineTransport($service.$method) failed: ${t.message}", t)
+            false
+        }
+    }
+
+    private fun invokeCosmosRouterResolve(
+        router: Any,
+        request: Any?,
+        callback: Any?,
+    ): Any? {
+        val loader = router.javaClass.classLoader
+            ?: request?.javaClass?.classLoader
+            ?: callback?.javaClass?.classLoader
+        val requestClass = tryLoadClass(loader, COSMOS_REQUEST_CLASS)
+        val callbackClass = tryLoadClass(loader, COSMOS_RESOLVE_CALLBACK_CLASS)
+        val routerInterface = tryLoadClass(loader, COSMOS_CALLBACK_ROUTER_CLASS)
+
+        val resolveMethod = if (requestClass != null && callbackClass != null) {
+            routerInterface?.let { findMethod(it, "resolve", requestClass, callbackClass) }
+                ?: findMethod(router.javaClass, "resolve", requestClass, callbackClass)
+        } else {
+            null
+        } ?: findCompatibleInstanceMethod(router.javaClass, "resolve", 2)
+            ?: return null
+
+        return resolveMethod.invoke(router, request, callback)
+    }
+
+    private fun wrapCosmosResolveCallback(callback: Any, streamKind: InterceptedStream): Any? {
+        val loader = callback.javaClass.classLoader ?: return null
+        val resolveCallbackInterface = tryLoadClass(loader, COSMOS_RESOLVE_CALLBACK_CLASS)
+            ?: callback.javaClass.interfaces.firstOrNull { it.name.endsWith("ResolveCallback") }
+            ?: return null
+
+        val handler = InvocationHandler { proxy, calledMethod, args ->
+            when (calledMethod.name) {
+                "toString" -> if (calledMethod.parameterCount == 0) return@InvocationHandler "WrappedResolveCallback($callback)"
+                "hashCode" -> if (calledMethod.parameterCount == 0) return@InvocationHandler System.identityHashCode(proxy)
+                "equals" -> if (calledMethod.parameterCount == 1) return@InvocationHandler proxy === args?.getOrNull(0)
+                "onResolved" -> {
+                    val response = args?.firstOrNull()
+                    if (response != null && invokeNoArgInt(response, "getStatus") == COSMOS_HTTP_OK) {
+                        val body = invokeNoArgBytes(response, "getBody")
+                        if (body != null) {
+                            try {
+                                handleInterceptedStreamBytes(streamKind, body)
+                            } catch (_: Throwable) {
+                                // Never let hook parsing break Cosmos stream delivery.
+                            }
+                        }
+                    }
+                }
+            }
+            invokeUnwrapped(calledMethod, callback, args)
+        }
+        return Proxy.newProxyInstance(loader, arrayOf(resolveCallbackInterface), handler)
+    }
+
+    private fun createCosmosResolveCallbackProxy(
+        loader: ClassLoader?,
+        resolveCallbackInterface: Class<*>,
+        service: String,
+        method: String,
+    ): Any {
+        val handler = InvocationHandler { proxy, calledMethod, args ->
+            when (calledMethod.name) {
+                "toString" -> if (calledMethod.parameterCount == 0) "SpotifyPatchResolveCallback($service.$method)" else null
+                "hashCode" -> if (calledMethod.parameterCount == 0) System.identityHashCode(proxy) else 0
+                "equals" -> if (calledMethod.parameterCount == 1) proxy === args?.getOrNull(0) else false
+                "onResolved" -> {
+                    val response = args?.firstOrNull()
+                    val status = invokeNoArgInt(response, "getStatus")
+                    if (status != null && status != COSMOS_HTTP_OK) {
+                        OverlayRuntime.logWarn("Cosmos Coroutine $service.$method status=$status")
+                    }
+                    Unit
+                }
+                "onError" -> {
+                    val err = args?.firstOrNull()
+                    if (err is Throwable) {
+                        OverlayRuntime.logWarn("Cosmos Coroutine $service.$method error: ${err.message}", err)
+                    } else if (err != null) {
+                        OverlayRuntime.logWarn("Cosmos Coroutine $service.$method error: $err")
+                    }
+                    Unit
+                }
+                else -> Unit
+            }
+        }
+        return Proxy.newProxyInstance(loader ?: resolveCallbackInterface.classLoader, arrayOf(resolveCallbackInterface), handler)
+    }
+
+    internal fun parseCosmosEsperantoUri(uri: String?): Pair<String, String>? {
+        val raw = uri?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (!raw.startsWith(COSMOS_ESPERANTO_PREFIX, ignoreCase = true)) return null
+        val remainder = raw.substring(COSMOS_ESPERANTO_PREFIX.length).substringBefore('?')
+        val slashIdx = remainder.indexOf('/')
+        if (slashIdx <= 0 || slashIdx >= remainder.length - 1) return null
+        return remainder.substring(0, slashIdx) to remainder.substring(slashIdx + 1)
+    }
+
+    private fun readStringField(target: Any?, fieldName: String): String? =
+        (readDeclaredField(target, fieldName) as? String)?.takeIf { it.isNotBlank() }
+
+    private fun readDeclaredField(target: Any?, fieldName: String): Any? {
+        if (target == null) return null
+        return try {
+            var current: Class<*>? = target.javaClass
+            while (current != null) {
+                try {
+                    val field = current.getDeclaredField(fieldName)
+                    field.isAccessible = true
+                    return field.get(target)
+                } catch (_: NoSuchFieldException) {
+                    current = current.superclass
+                }
+            }
+            null
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun invokeNoArgString(target: Any?, methodName: String): String? =
+        (invokeNoArgMethod(target, methodName) as? String)?.takeIf { it.isNotBlank() }
+
+    private fun invokeNoArgInt(target: Any?, methodName: String): Int? =
+        invokeNoArgMethod(target, methodName) as? Int
+
+    private fun invokeNoArgBytes(target: Any?, methodName: String): ByteArray? =
+        invokeNoArgMethod(target, methodName) as? ByteArray
+
+    private fun invokeNoArgMethod(target: Any?, methodName: String): Any? {
+        if (target == null) return null
+        return try {
+            findMethod(target.javaClass, methodName)?.invoke(target)
+        } catch (_: Throwable) {
+            null
         }
     }
 

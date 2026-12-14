@@ -3,9 +3,16 @@ package app.revanced.patches.spotify.uncensor
 import app.revanced.patcher.patch.PatchExecutionException
 import app.revanced.patches.spotify.uncensor.fingerprints.AppInitFingerprint
 import app.revanced.patches.spotify.uncensor.fingerprints.ConnectAndCoroutineStreamFingerprint
+import app.revanced.patches.spotify.uncensor.fingerprints.CosmosCoroutineSingleFingerprint
+import app.revanced.patches.spotify.uncensor.fingerprints.CosmosCoroutineStreamFingerprint
+import app.revanced.patches.spotify.uncensor.fingerprints.CosmosCoroutineStreamResolveFingerprint
+import app.revanced.patches.spotify.uncensor.fingerprints.CosmosRxCallFingerprint
+import app.revanced.patches.spotify.uncensor.fingerprints.CosmosRxResponseFingerprint
 import app.revanced.patches.spotify.uncensor.fingerprints.NativeAudioGainFingerprint
 import app.revanced.patches.spotify.uncensor.fingerprints.PlayUriRedirectFingerprint
 import app.revanced.patches.spotify.uncensor.fingerprints.PlayerStateStreamFingerprint
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.HiddenApiRestriction
 import com.android.tools.smali.dexlib2.Opcode
@@ -239,7 +246,40 @@ class UncensorSpotifyPatchTest {
     }
 
     @Test
-    fun `uncensorSpotifyPatch emits all 5 hook points with exact register preservation and StrictMode placement`() {
+    fun `Cosmos fingerprints match CosmosTransport and CosmosCoroutineTransport classes and reject wrong signatures`() {
+        val cosmosRx = buildCosmosTransportClass()
+        assertNotNull(CosmosRxCallFingerprint.match(listOf(cosmosRx)))
+
+        val cosmosMapFunc = buildCosmosMapFuncClass()
+        assertNotNull(CosmosRxResponseFingerprint.match(listOf(cosmosMapFunc)))
+
+        val cosmosCoro = buildCosmosCoroutineTransportClass()
+        assertNotNull(CosmosCoroutineSingleFingerprint.match(listOf(cosmosCoro)))
+        assertNotNull(CosmosCoroutineStreamFingerprint.match(listOf(cosmosCoro)))
+
+        val cosmosCoroResolve = buildCosmosCoroutineStreamResolveClass()
+        assertNotNull(CosmosCoroutineStreamResolveFingerprint.match(listOf(cosmosCoroResolve)))
+
+        // Negative: CosmosRxCallFingerprint rejects CosmosTransport$other
+        val wrongClass = simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/OtherTransport;",
+            "Ljava/lang/Object;",
+            cosmosRx.methods.map {
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/OtherTransport;",
+                    it.name,
+                    it.parameterTypes.map { p -> p.toString() },
+                    it.returnType,
+                    it.accessFlags,
+                    it.implementation,
+                )
+            },
+        )
+        assertNull(CosmosRxCallFingerprint.match(listOf(wrongClass)))
+    }
+
+    @Test
+    fun `uncensorSpotifyPatch emits all 10 hook points with exact register preservation and check-cast placement`() {
         assertEquals("Uncensor Spotify", uncensorSpotifyPatch.name)
         assertTrue(
             uncensorSpotifyPatch.compatiblePackages.any {
@@ -254,6 +294,10 @@ class UncensorSpotifyPatchTest {
             buildCoroutineCallSingleClass(),
             buildRxStreamClass(),
             buildCoroutineStreamClass(),
+            buildCosmosTransportClass(),
+            buildCosmosMapFuncClass(),
+            buildCosmosCoroutineTransportClass(),
+            buildCosmosCoroutineStreamResolveClass(),
         )
         val context = uncensorSpotifyPatch.execute(classes)
 
@@ -265,9 +309,11 @@ class UncensorSpotifyPatchTest {
             .map { "${it.definingClass}->${it.name}(${it.parameterTypes.joinToString("")})${it.returnType}" }
 
         assertEquals(1, hookRefs.count { it == "Ldev/spotifyuncensor/integrations/SpotifyPatchHooks;->onApplicationCreate(Landroid/content/Context;)V" })
-        assertEquals(2, hookRefs.count { it == "Ldev/spotifyuncensor/integrations/SpotifyPatchHooks;->onEsperantoCallSingle(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)[B" })
+        assertEquals(5, hookRefs.count { it == "Ldev/spotifyuncensor/integrations/SpotifyPatchHooks;->onEsperantoCallSingle(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)[B" })
         assertEquals(1, hookRefs.count { it == "Ldev/spotifyuncensor/integrations/SpotifyPatchHooks;->startWrappedRxStream(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[B)V" })
         assertEquals(1, hookRefs.count { it == "Ldev/spotifyuncensor/integrations/SpotifyPatchHooks;->startWrappedCoroutineStream(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/Object;)V" })
+        assertEquals(1, hookRefs.count { it == "Ldev/spotifyuncensor/integrations/SpotifyPatchHooks;->onCosmosResponse(Ljava/lang/Object;Ljava/lang/Object;)V" })
+        assertEquals(1, hookRefs.count { it == "Ldev/spotifyuncensor/integrations/SpotifyPatchHooks;->startWrappedCosmosCoroutineStream(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;" })
 
         // Verify AppInit hook is placed immediately after StrictMode;->setThreadPolicy
         val appMethod = context.classBy { it.type == "Lp/uqg1;" }!!.methods.first { it.name == "onCreate" }
@@ -293,6 +339,24 @@ class UncensorSpotifyPatchTest {
             .filterIsInstance<FiveRegisterInstruction>()
             .first { ((it as ReferenceInstruction).reference as MethodReference).name == "startWrappedCoroutineStream" }
         assertEquals(listOf(2, 5, 6, 7, 11), listOf(coroHookInsn.registerC, coroHookInsn.registerD, coroHookInsn.registerE, coroHookInsn.registerF, coroHookInsn.registerG))
+
+        // Verify Hook 10 register preservation ({4, 8, 1}) and check-cast v8, Lcom/spotify/cosmos/cosmos/Lifetime;
+        val cosmosResolveMethod = context.classBy {
+            it.type == "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport\$callStream\$1;"
+        }!!.methods.first { it.name == "invokeSuspend" }
+        val cosmosInsns = cosmosResolveMethod.implementation!!.instructions.toList()
+        val cosmosHookIdx = cosmosInsns.indexOfFirst {
+            ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "startWrappedCosmosCoroutineStream"
+        }
+        val cosmosHookInsn = cosmosInsns[cosmosHookIdx] as FiveRegisterInstruction
+        assertEquals(listOf(4, 8, 1), listOf(cosmosHookInsn.registerC, cosmosHookInsn.registerD, cosmosHookInsn.registerE))
+        val moveInsn = cosmosInsns[cosmosHookIdx + 1] as OneRegisterInstruction
+        assertEquals(Opcode.MOVE_RESULT_OBJECT, moveInsn.opcode)
+        assertEquals(8, moveInsn.registerA)
+        val checkCastInsn = cosmosInsns[cosmosHookIdx + 2]
+        assertEquals(Opcode.CHECK_CAST, checkCastInsn.opcode)
+        assertEquals(8, (checkCastInsn as OneRegisterInstruction).registerA)
+        assertEquals("Lcom/spotify/cosmos/cosmos/Lifetime;", ((checkCastInsn as ReferenceInstruction).reference as TypeReference).type)
     }
 
     @Test
@@ -460,6 +524,121 @@ class UncensorSpotifyPatchTest {
             listOf(
                 simpleMethod(
                     "Lcom/spotify/esperanto/esperantoimpl/NativeCoroutineTransport\$callStream\$1;",
+                    "invokeSuspend",
+                    listOf("Ljava/lang/Object;"),
+                    "Ljava/lang/Object;",
+                    AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
+                    impl,
+                ),
+            ),
+        )
+    }
+
+    private fun buildCosmosTransportClass(): ClassDef {
+        val impl = MutableMethodImplementation(7).apply {
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 0, ImmutableStringReference("sp://esperanto/")))
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 1, ImmutableStringReference("/")))
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+        }
+        return simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/CosmosTransport;",
+            "Ljava/lang/Object;",
+            listOf(
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosTransport;",
+                    "call",
+                    listOf("Ljava/lang/String;", "Ljava/lang/String;", "[B", "Ljava/lang/String;"),
+                    "Lio/reactivex/rxjava3/core/Observable;",
+                    AccessFlags.PRIVATE.value or AccessFlags.FINAL.value,
+                    impl,
+                ),
+            ),
+        )
+    }
+
+    private fun buildCosmosMapFuncClass(): ClassDef {
+        val impl = MutableMethodImplementation(6).apply {
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 0, ImmutableStringReference("Response for [")))
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 1, ImmutableStringReference("] returned with status code ")))
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+        }
+        return simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/CosmosTransport\$call\$mapFunc\$1;",
+            "Lp/m4e0;",
+            listOf(
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosTransport\$call\$mapFunc\$1;",
+                    "invoke",
+                    listOf("Lcom/spotify/cosmos/cosmos/Response;"),
+                    "[B",
+                    AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
+                    impl,
+                ),
+            ),
+        )
+    }
+
+    private fun buildCosmosCoroutineTransportClass(): ClassDef {
+        val singleImpl = MutableMethodImplementation(7).apply {
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 0, ImmutableStringReference("POST")))
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+        }
+        val streamImpl = MutableMethodImplementation(10).apply {
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 0))
+        }
+        return simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport;",
+            "Ljava/lang/Object;",
+            listOf(
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport;",
+                    "callSingle",
+                    listOf("Ljava/lang/String;", "Ljava/lang/String;", "[B", "Lp/g5o;"),
+                    "Ljava/lang/Object;",
+                    AccessFlags.PUBLIC.value,
+                    singleImpl,
+                ),
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport;",
+                    "callStream",
+                    listOf("Ljava/lang/String;", "Ljava/lang/String;", "[B"),
+                    "Lp/ee50;",
+                    AccessFlags.PUBLIC.value,
+                    streamImpl,
+                ),
+            ),
+        )
+    }
+
+    private fun buildCosmosCoroutineStreamResolveClass(): ClassDef {
+        val impl = MutableMethodImplementation(9).apply {
+            addInstruction(BuilderInstruction21c(Opcode.CONST_STRING, 6, ImmutableStringReference("SUB")))
+            addInstruction(
+                BuilderInstruction35c(
+                    Opcode.INVOKE_INTERFACE,
+                    3,
+                    4,
+                    8,
+                    1,
+                    0,
+                    0,
+                    dummyMethodRef(
+                        "Lcom/spotify/esperanto/esperantocosmos/EsperantoCallbackRouter;",
+                        "resolve",
+                        "Lcom/spotify/cosmos/cosmos/Lifetime;",
+                        listOf("Lcom/spotify/cosmos/cosmos/Request;", "Lcom/spotify/cosmos/cosmos/ResolveCallback;"),
+                    ),
+                ),
+            )
+            addInstruction(BuilderInstruction11x(Opcode.MOVE_RESULT_OBJECT, 8))
+            addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, 8))
+        }
+        return simpleClass(
+            "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport\$callStream\$1;",
+            "Lp/y3j1;",
+            listOf(
+                simpleMethod(
+                    "Lcom/spotify/esperanto/esperantocosmos/CosmosCoroutineTransport\$callStream\$1;",
                     "invokeSuspend",
                     listOf("Ljava/lang/Object;"),
                     "Ljava/lang/Object;",
