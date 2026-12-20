@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-19T08:55:16Z",
+  "generated_at": "2026-12-20T09:00:35Z",
   "mirrors": [
     "https://raw.githubusercontent.com/fcensor-data/FkCensorData_22/main/",
     "https://cdn.jsdelivr.net/gh/fcensor-data/FkCensorData_22@main/",
@@ -50,6 +50,23 @@
     "https://cdn.jsdelivr.net/gh/fcensor-data/FkCensorData_23@main/"
   ],
   "tracks": [
+    {
+      "id": "01P7GTzOxpjtNwSLYTaMDW",
+      "isrc": "RUA012100355",
+      "explicit_id": null,
+      "mirror_indices": [
+        30,
+        31
+      ],
+      "file": "tracks/81936382",
+      "offset_ms": 0,
+      "duration_ms": 117029,
+      "needs_offset_review": true,
+      "title": "Интро",
+      "artists": [
+        "OG Buda"
+      ]
+    },
     {
       "id": "01aTsQoKoeXofSTvKuunzv",
       "isrc": "QMUY41500008",
@@ -263,6 +280,23 @@
       ]
     },
     {
+      "id": "08j9F2ZiVrZ82TyaZh8VOx",
+      "isrc": "RUUM72101057",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/95699208",
+      "offset_ms": 0,
+      "duration_ms": 132260,
+      "needs_offset_review": true,
+      "title": "Пластиковые воспоминания",
+      "artists": [
+        "Sqwore"
+      ]
+    },
+    {
       "id": "08sS7YX2CH24wcGCpaDDaX",
       "isrc": "RUA582001782",
       "explicit_id": null,
@@ -441,6 +475,24 @@
       ]
     },
     {
+      "id": "0AZipk5RErjEcDCbCmdfuf",
+      "isrc": "RUA012100965",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/93556488",
+      "offset_ms": 0,
+      "duration_ms": 153480,
+      "needs_offset_review": true,
+      "title": "So Icy Nihao",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
       "id": "0AebUaGvtsAQTMkPzNpRi9",
       "isrc": "RUA011900849",
       "explicit_id": null,
@@ -526,6 +578,23 @@
       "title": "Не пыли",
       "artists": [
         "рэ.прэса"
+      ]
+    },
+    {
+      "id": "0DrXAGDjEUo8ZOT9ac0Cnw",
+      "isrc": "RUA012100363",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/81936401",
+      "offset_ms": 0,
+      "duration_ms": 98483,
+      "needs_offset_review": true,
+      "title": "Грусть",
+      "artists": [
+        "OG Buda"
       ]
     },
     {
@@ -668,6 +737,23 @@
       ]
     },
     {
+      "id": "0IaWYTFIHIu1iHytmq3gup",
+      "isrc": "RUA582101156",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/83371039",
+      "offset_ms": 0,
+      "duration_ms": 167285,
+      "needs_offset_review": true,
+      "title": "РЕТРО РЕЙВ",
+      "artists": [
+        "MORGENSHTERN"
+      ]
+    },
+    {
       "id": "0IdAE8Z6rYnLYgPRG6UfNy",
       "isrc": "FR59R1783857",
       "explicit_id": null,
@@ -682,6 +768,24 @@
       "title": "Burnout",
       "artists": [
         "Boulevard Depo"
+      ]
+    },
+    {
+      "id": "0IeO0hSoqfGxQpEB8XjvUN",
+      "isrc": "FR59R2122386",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/81747372",
+      "offset_ms": 0,
+      "duration_ms": 290274,
+      "needs_offset_review": true,
+      "title": "Рамок нет",
+      "artists": [
+        "Скриптонит",
+        "FEDUK"
       ]
     },
     {
@@ -946,6 +1050,23 @@
       ]
     },
     {
+      "id": "0PswO8Ku4Ze5J0lvtRIKKz",
+      "isrc": "BGA472102511",
+      "explicit_id": null,
+      "mirror_indices": [
+        10,
+        11
+      ],
+      "file": "tracks/77232310",
+      "offset_ms": 0,
+      "duration_ms": 149185,
+      "needs_offset_review": true,
+      "title": "вера",
+      "artists": [
+        "валюта скуратов"
+      ]
+    },
+    {
       "id": "0PxfO6D2BYt863L1ZHRgst",
       "isrc": "US7VG1580937",
       "explicit_id": null,
@@ -980,6 +1101,41 @@
       "artists": [
         "Boulevard Depo",
         "JEEMBO"
+      ]
+    },
+    {
+      "id": "0RM0FZ6jKfJcVt6A12dEwF",
+      "isrc": "RUA012100936",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/92607040",
+      "offset_ms": 0,
+      "duration_ms": 139000,
+      "needs_offset_review": true,
+      "title": "Слеза Бандита",
+      "artists": [
+        "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "0RNjG1X0BMUJch9QknxiCD",
+      "isrc": "RUB422101115",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/81549433",
+      "offset_ms": 0,
+      "duration_ms": 186387,
+      "needs_offset_review": true,
+      "title": "КАЗАНТИП",
+      "artists": [
+        "SODA LUV",
+        "SQWOZ BAB"
       ]
     },
     {
@@ -1049,6 +1205,23 @@
       "artists": [
         "Ноггано",
         "Софи"
+      ]
+    },
+    {
+      "id": "0Tg9xspQgawohRwwH20L0z",
+      "isrc": "RUA3R1826085",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/90199334",
+      "offset_ms": 0,
+      "duration_ms": 193359,
+      "needs_offset_review": true,
+      "title": "No Pasarán  Pt. 2",
+      "artists": [
+        "Santiz"
       ]
     },
     {
@@ -1137,6 +1310,23 @@
       ]
     },
     {
+      "id": "0ZAbwjMoRSTkPzTamn0e3o",
+      "isrc": "RUUM72101055",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/95699206",
+      "offset_ms": 0,
+      "duration_ms": 76125,
+      "needs_offset_review": true,
+      "title": "Ненавижу порядок",
+      "artists": [
+        "Sqwore"
+      ]
+    },
+    {
       "id": "0Zyx0y1H62QislRXtcmovN",
       "isrc": "RUA1D2029314",
       "explicit_id": null,
@@ -1185,6 +1375,23 @@
       "title": "SOULCALIBUR LUV",
       "artists": [
         "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "0aoNzXxle3U3NT4sGU9WNE",
+      "isrc": "RUA012101020",
+      "explicit_id": null,
+      "mirror_indices": [
+        42,
+        43
+      ],
+      "file": "tracks/93012505",
+      "offset_ms": 0,
+      "duration_ms": 130115,
+      "needs_offset_review": true,
+      "title": "Нонсенс",
+      "artists": [
+        "Кишлак"
       ]
     },
     {
@@ -1307,6 +1514,58 @@
       "artists": [
         "УННВ",
         "Guzik"
+      ]
+    },
+    {
+      "id": "0fA8U7PDrqDugpji59ty2A",
+      "isrc": "TCACE1539094",
+      "explicit_id": null,
+      "mirror_indices": [
+        8,
+        9
+      ],
+      "file": "tracks/81874006",
+      "offset_ms": 0,
+      "duration_ms": 243685,
+      "needs_offset_review": true,
+      "title": "Мёртвые президенты",
+      "artists": [
+        "Yanix",
+        "ЛСП"
+      ]
+    },
+    {
+      "id": "0fLampmh4qsOLGitXM171a",
+      "isrc": "FRX282154361",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/88273925",
+      "offset_ms": 0,
+      "duration_ms": 89838,
+      "needs_offset_review": true,
+      "title": "Таблетка",
+      "artists": [
+        "PLOHOYPAREN"
+      ]
+    },
+    {
+      "id": "0gBENVRtP2xAYt3JcXQ55t",
+      "isrc": "RUA1D2161549",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/94958183",
+      "offset_ms": 0,
+      "duration_ms": 120937,
+      "needs_offset_review": true,
+      "title": "Беспорядок",
+      "artists": [
+        "uglystephan"
       ]
     },
     {
@@ -1484,6 +1743,23 @@
       "artists": [
         "Crash",
         "УННВ"
+      ]
+    },
+    {
+      "id": "0lf6oQTdJJtblbRyA18R7T",
+      "isrc": "QM4TW2125821",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/76780022",
+      "offset_ms": 0,
+      "duration_ms": 144000,
+      "needs_offset_review": true,
+      "title": "gotika interlude",
+      "artists": [
+        "zavet"
       ]
     },
     {
@@ -1714,6 +1990,57 @@
       ]
     },
     {
+      "id": "0olubSy8HbZBrCJlSHV7ex",
+      "isrc": "RUA012100907",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/91715693",
+      "offset_ms": 0,
+      "duration_ms": 146567,
+      "needs_offset_review": true,
+      "title": "Я уёбываю в джаз",
+      "artists": [
+        "Кишлак"
+      ]
+    },
+    {
+      "id": "0otN6Vy4KSQGGiAdv3gZoP",
+      "isrc": "QM4TW2125817",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/76780018",
+      "offset_ms": 0,
+      "duration_ms": 122105,
+      "needs_offset_review": true,
+      "title": "96 слёз",
+      "artists": [
+        "zavet"
+      ]
+    },
+    {
+      "id": "0oxhq6OjWhyurf60QFKEfZ",
+      "isrc": "RUA1D2113414",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80585513",
+      "offset_ms": 0,
+      "duration_ms": 138684,
+      "needs_offset_review": true,
+      "title": "Трупак",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "0p09Zg6QrEe1CnTkYE8YMV",
       "isrc": "FR96X2004468",
       "explicit_id": null,
@@ -1729,6 +2056,24 @@
       "artists": [
         "Yanix",
         "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "0pmGUN0rZ9f41v3BKjlsZC",
+      "isrc": "RUA012100367",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/81936409",
+      "offset_ms": 0,
+      "duration_ms": 100750,
+      "needs_offset_review": true,
+      "title": "Попки (feat. MAYOT)",
+      "artists": [
+        "OG Buda",
+        "MAYOT"
       ]
     },
     {
@@ -1764,6 +2109,26 @@
       "title": "КУБИК ЛЬДА",
       "artists": [
         "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "0sHf3PZKQtM5VXPADezTQF",
+      "isrc": "RUB422102977",
+      "explicit_id": null,
+      "mirror_indices": [
+        44,
+        45
+      ],
+      "file": "tracks/91224325",
+      "offset_ms": 0,
+      "duration_ms": 192099,
+      "needs_offset_review": true,
+      "title": "БИЗНЕС",
+      "artists": [
+        "VisaGangBeatz",
+        "MAYOT",
+        "SEEMEE",
+        "163ONMYNECK"
       ]
     },
     {
@@ -1943,6 +2308,41 @@
       ]
     },
     {
+      "id": "0yqmimutrE1nahs5SeFPIh",
+      "isrc": "RUA012101027",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/93012513",
+      "offset_ms": 0,
+      "duration_ms": 73038,
+      "needs_offset_review": true,
+      "title": "Я никогда не",
+      "artists": [
+        "Кишлак"
+      ]
+    },
+    {
+      "id": "0zDC1lKLt0a228JNthyNor",
+      "isrc": "RUA012100370",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/81936417",
+      "offset_ms": 0,
+      "duration_ms": 241250,
+      "needs_offset_review": true,
+      "title": "Бонус Трэк (Грясссь) (feat. SODA LUV)",
+      "artists": [
+        "OG Buda",
+        "SODA LUV"
+      ]
+    },
+    {
       "id": "10EdfwW2FDCp4I9kyy52YB",
       "isrc": "RUA582104346",
       "explicit_id": null,
@@ -2100,6 +2500,25 @@
       ]
     },
     {
+      "id": "12fesH0q1KEBKyg0G9Yi2E",
+      "isrc": "RUA582105532",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/89382788",
+      "offset_ms": 0,
+      "duration_ms": 192000,
+      "needs_offset_review": true,
+      "title": "Она тебя любит",
+      "artists": [
+        "SLAVA MARLOW",
+        "The Limba",
+        "Элджей"
+      ]
+    },
+    {
       "id": "12gnkxdaXZGqbGSZHasTZO",
       "isrc": "TCADF1702360",
       "explicit_id": null,
@@ -2174,6 +2593,23 @@
       ]
     },
     {
+      "id": "14Vr39daGWxqBY3qEDvYsF",
+      "isrc": "RUA1D2113402",
+      "explicit_id": null,
+      "mirror_indices": [
+        2,
+        3
+      ],
+      "file": "tracks/80585495",
+      "offset_ms": 0,
+      "duration_ms": 180820,
+      "needs_offset_review": true,
+      "title": "Ожирение",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "14pSvksZYvPgkwgFdXNqlK",
       "isrc": "FRX281919758",
       "explicit_id": null,
@@ -2222,6 +2658,23 @@
       "title": "Trap Luv",
       "artists": [
         "Big Baby Tape"
+      ]
+    },
+    {
+      "id": "15gSAI7Km7jQqiBr0YwMYf",
+      "isrc": "USHM22125467",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/83405024",
+      "offset_ms": 0,
+      "duration_ms": 217433,
+      "needs_offset_review": true,
+      "title": "Консьюмеризм",
+      "artists": [
+        "The Вепри"
       ]
     },
     {
@@ -2277,6 +2730,23 @@
         "GONE.Fludd",
         "M00NCHILD",
         "TVETH"
+      ]
+    },
+    {
+      "id": "1856gutP3PwtgqG4R0LxaD",
+      "isrc": "RUUM72101020",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/95699210",
+      "offset_ms": 0,
+      "duration_ms": 107131,
+      "needs_offset_review": true,
+      "title": "Аквариум",
+      "artists": [
+        "Sqwore"
       ]
     },
     {
@@ -2488,6 +2958,23 @@
       ]
     },
     {
+      "id": "1BXPogWDVAYnHmTpCu4PxB",
+      "isrc": "RUA582101149",
+      "explicit_id": null,
+      "mirror_indices": [
+        42,
+        43
+      ],
+      "file": "tracks/83371036",
+      "offset_ms": 0,
+      "duration_ms": 127562,
+      "needs_offset_review": true,
+      "title": "БЕБЕБЕ",
+      "artists": [
+        "MORGENSHTERN"
+      ]
+    },
+    {
       "id": "1CVbkv01xQ9azfR1NLsfyz",
       "isrc": "FR10S1846729",
       "explicit_id": null,
@@ -2503,6 +2990,58 @@
       "artists": [
         "VELIAL SQUAD",
         "Boulevard Depo"
+      ]
+    },
+    {
+      "id": "1ChhR2PXLSHpeIqFJddF8k",
+      "isrc": "RUA012100964",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/93556487",
+      "offset_ms": 0,
+      "duration_ms": 159100,
+      "needs_offset_review": true,
+      "title": "99 Problems",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
+      "id": "1H3XxeAvpviR53EvbF5e4E",
+      "isrc": "RUA012101418",
+      "explicit_id": null,
+      "mirror_indices": [
+        6,
+        7
+      ],
+      "file": "tracks/96311469",
+      "offset_ms": 0,
+      "duration_ms": 147618,
+      "needs_offset_review": true,
+      "title": "Лоялти",
+      "artists": [
+        "LOVV66"
+      ]
+    },
+    {
+      "id": "1I9ifsOzyYGoyKh3o5MG5F",
+      "isrc": "RUA1D2113424",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80585540",
+      "offset_ms": 0,
+      "duration_ms": 213640,
+      "needs_offset_review": true,
+      "title": "В палисадник со свечой",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -2555,6 +3094,41 @@
       "title": "Pink Phloyd",
       "artists": [
         "PHARAOH"
+      ]
+    },
+    {
+      "id": "1KRhBZmANPChl9GtmZPLWH",
+      "isrc": "RUA1D2113405",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/80585502",
+      "offset_ms": 0,
+      "duration_ms": 177894,
+      "needs_offset_review": true,
+      "title": "Объедки",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
+      "id": "1Kb7obMqEf8I0S84zwOl7C",
+      "isrc": "FRX452105536",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/89575171",
+      "offset_ms": 0,
+      "duration_ms": 158016,
+      "needs_offset_review": true,
+      "title": "HELLA PLAYERS",
+      "artists": [
+        "OBLADAET",
+        "JEEMBO"
       ]
     },
     {
@@ -2668,6 +3242,24 @@
       ]
     },
     {
+      "id": "1NE7dhyWbJdWNvGv8u38de",
+      "isrc": "RUA012100967",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/93556499",
+      "offset_ms": 0,
+      "duration_ms": 192004,
+      "needs_offset_review": true,
+      "title": "Andrew Story",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
       "id": "1NdpoFCQVPkK4c9WHadAG1",
       "isrc": "RUA1D1709311",
       "explicit_id": null,
@@ -2751,6 +3343,40 @@
       "title": "Качели",
       "artists": [
         "CENTR"
+      ]
+    },
+    {
+      "id": "1PwyXroSUCPzzjgqTYH1wd",
+      "isrc": "RUA012101028",
+      "explicit_id": null,
+      "mirror_indices": [
+        42,
+        43
+      ],
+      "file": "tracks/93012514",
+      "offset_ms": 0,
+      "duration_ms": 190153,
+      "needs_offset_review": true,
+      "title": "Угу",
+      "artists": [
+        "Кишлак"
+      ]
+    },
+    {
+      "id": "1RDazrbCYBErhuNFsKIEDy",
+      "isrc": "RUA1D2113419",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80585532",
+      "offset_ms": 0,
+      "duration_ms": 258247,
+      "needs_offset_review": true,
+      "title": "Станция бульвар малина",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -2856,6 +3482,24 @@
       "artists": [
         "GONE.Fludd",
         "Lottery Billz"
+      ]
+    },
+    {
+      "id": "1UvlAaKmrpPzEcMwh7Cbo2",
+      "isrc": "RUA012100368",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/81936412",
+      "offset_ms": 0,
+      "duration_ms": 146838,
+      "needs_offset_review": true,
+      "title": "Винрар (feat. 163ONMYNECK)",
+      "artists": [
+        "OG Buda",
+        "163ONMYNECK"
       ]
     },
     {
@@ -2966,6 +3610,24 @@
       ]
     },
     {
+      "id": "1YZoR1GDYGSLVFaVEJmQXU",
+      "isrc": "RUA012100976",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/93556496",
+      "offset_ms": 0,
+      "duration_ms": 172787,
+      "needs_offset_review": true,
+      "title": "Mama Makusa",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
       "id": "1Z2JrxLItpup4TyLdlB55D",
       "isrc": "FR10S2014369",
       "explicit_id": null,
@@ -3014,6 +3676,40 @@
       "title": "Loot (Prod. by Pretty Scream)",
       "artists": [
         "Boulevard Depo"
+      ]
+    },
+    {
+      "id": "1b2xJdMbX4iPYAsGodovto",
+      "isrc": "RUA1D2113401",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80585492",
+      "offset_ms": 0,
+      "duration_ms": 202513,
+      "needs_offset_review": true,
+      "title": "Нутро",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
+      "id": "1bgkr531XPJ0gEcUPDzZNG",
+      "isrc": "FRX872135911",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/94832019",
+      "offset_ms": 0,
+      "duration_ms": 176727,
+      "needs_offset_review": true,
+      "title": "в небо коза ёмоё",
+      "artists": [
+        "pyrokinesis"
       ]
     },
     {
@@ -3138,6 +3834,74 @@
       ]
     },
     {
+      "id": "1e4MHab937XEWvzEYhVgy1",
+      "isrc": "QZNJV2178101",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/90172225",
+      "offset_ms": 0,
+      "duration_ms": 149333,
+      "needs_offset_review": true,
+      "title": "Not Alone",
+      "artists": [
+        "pyatno"
+      ]
+    },
+    {
+      "id": "1eAtFtPqF2xEsjGS0hLhbi",
+      "isrc": "FRX282178018",
+      "explicit_id": null,
+      "mirror_indices": [
+        30,
+        31
+      ],
+      "file": "tracks/88076486",
+      "offset_ms": 0,
+      "duration_ms": 87040,
+      "needs_offset_review": true,
+      "title": "Loyalty Above Money",
+      "artists": [
+        "FRIENDLY THUG 52 NGG"
+      ]
+    },
+    {
+      "id": "1f4YmYv9OBvestdB9mXt23",
+      "isrc": "RUA012101440",
+      "explicit_id": null,
+      "mirror_indices": [
+        24,
+        25
+      ],
+      "file": "tracks/96311544",
+      "offset_ms": 0,
+      "duration_ms": 154353,
+      "needs_offset_review": true,
+      "title": "Скинни",
+      "artists": [
+        "LOVV66"
+      ]
+    },
+    {
+      "id": "1fGYuRvrcChO1gnVgCulmi",
+      "isrc": "QZTPX2132886",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/95082606",
+      "offset_ms": 0,
+      "duration_ms": 254003,
+      "needs_offset_review": true,
+      "title": "Бросай табак",
+      "artists": [
+        "Антоха МС"
+      ]
+    },
+    {
       "id": "1fHsc1tzzCtGRrNSbOllnK",
       "isrc": "FRX452009378",
       "explicit_id": null,
@@ -3186,6 +3950,23 @@
       "title": "Кен Блок (prod. by DooMee)",
       "artists": [
         "MAYOT"
+      ]
+    },
+    {
+      "id": "1feEXJPCrhS0OaZyxZ929l",
+      "isrc": "RUUM72100837",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/93570845",
+      "offset_ms": 0,
+      "duration_ms": 157818,
+      "needs_offset_review": true,
+      "title": "ЛИЛОВЫЕ ГЛАЗА",
+      "artists": [
+        "zavet"
       ]
     },
     {
@@ -3255,6 +4036,23 @@
       "artists": [
         "VibeTGK",
         "Jahmal TGK"
+      ]
+    },
+    {
+      "id": "1h4miYchNLktu4nwbTZoj1",
+      "isrc": "RUA1D2113409",
+      "explicit_id": null,
+      "mirror_indices": [
+        14,
+        15
+      ],
+      "file": "tracks/80585507",
+      "offset_ms": 0,
+      "duration_ms": 209711,
+      "needs_offset_review": true,
+      "title": "Заруби на носу",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -3378,6 +4176,43 @@
       ]
     },
     {
+      "id": "1jUyPMO9igiWBu5OogFneC",
+      "isrc": "RUB422104032",
+      "explicit_id": null,
+      "mirror_indices": [
+        6,
+        7
+      ],
+      "file": "tracks/96030475",
+      "offset_ms": 0,
+      "duration_ms": 133251,
+      "needs_offset_review": true,
+      "title": "Призраки (prod. by ayy global x tray flocka)",
+      "artists": [
+        "YUNGWAY",
+        "DooMee"
+      ]
+    },
+    {
+      "id": "1k18FXhUdOxiFmu4upYZ2Y",
+      "isrc": "FR96X2131193",
+      "explicit_id": null,
+      "mirror_indices": [
+        10,
+        11
+      ],
+      "file": "tracks/83285306",
+      "offset_ms": 0,
+      "duration_ms": 128692,
+      "needs_offset_review": true,
+      "title": "Noir",
+      "artists": [
+        "Aarne",
+        "The Limba",
+        "Markul"
+      ]
+    },
+    {
       "id": "1kmBfOmbkdqL4yn3ku21ET",
       "isrc": "RUA591902057",
       "explicit_id": null,
@@ -3464,6 +4299,40 @@
       ]
     },
     {
+      "id": "1lkMKXP8Y8BI4plES5ezD0",
+      "isrc": "RUA012100126",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/78121932",
+      "offset_ms": 0,
+      "duration_ms": 126923,
+      "needs_offset_review": true,
+      "title": "CHILL",
+      "artists": [
+        "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "1mWZhFLZ1ozihNDngkznyq",
+      "isrc": "RUA1D2113404",
+      "explicit_id": null,
+      "mirror_indices": [
+        28,
+        29
+      ],
+      "file": "tracks/80585501",
+      "offset_ms": 0,
+      "duration_ms": 179540,
+      "needs_offset_review": true,
+      "title": "Пиздатые педали",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "1mu3WnDwwK8ywCIW5yAGIN",
       "isrc": "FR59R1630669",
       "explicit_id": null,
@@ -3497,6 +4366,23 @@
       "artists": [
         "Баста",
         "CENTR"
+      ]
+    },
+    {
+      "id": "1n9fveTs7z4Sxqst8aRdKj",
+      "isrc": "RUACR2100016",
+      "explicit_id": null,
+      "mirror_indices": [
+        2,
+        3
+      ],
+      "file": "tracks/77226183",
+      "offset_ms": 0,
+      "duration_ms": 135327,
+      "needs_offset_review": true,
+      "title": "Разная дрянь",
+      "artists": [
+        "CAPTOWN"
       ]
     },
     {
@@ -3621,6 +4507,23 @@
       ]
     },
     {
+      "id": "1sYXMGo8IOBe0Wgw5HIrlw",
+      "isrc": "FR10S2149903",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/77152618",
+      "offset_ms": 0,
+      "duration_ms": 202449,
+      "needs_offset_review": true,
+      "title": "Поле чудес",
+      "artists": [
+        "GSPD"
+      ]
+    },
+    {
       "id": "1tW6qUKIYsbEG35nrn8aAn",
       "isrc": "RUA012000358",
       "explicit_id": null,
@@ -3722,6 +4625,23 @@
       "title": "Просто верь",
       "artists": [
         "Бразилец"
+      ]
+    },
+    {
+      "id": "1wNtu7OVccoVmI2CCojnBc",
+      "isrc": "RUA1D2113430",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80585546",
+      "offset_ms": 0,
+      "duration_ms": 160988,
+      "needs_offset_review": true,
+      "title": "Выпук",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -3883,6 +4803,23 @@
       ]
     },
     {
+      "id": "20wcjqaeZpNQJVVJ1PhZJI",
+      "isrc": "RUUM72100026",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/77009791",
+      "offset_ms": 0,
+      "duration_ms": 146250,
+      "needs_offset_review": true,
+      "title": "Выходной",
+      "artists": [
+        "LILDRUGHILL"
+      ]
+    },
+    {
       "id": "2173ojZDtbRY3y5Y9Z1a0M",
       "isrc": "FRX452009379",
       "explicit_id": null,
@@ -3901,6 +4838,24 @@
       ]
     },
     {
+      "id": "21BrQW6GdRcMxvrwhIHqzR",
+      "isrc": "FRX282185520",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/89116734",
+      "offset_ms": 0,
+      "duration_ms": 176746,
+      "needs_offset_review": true,
+      "title": "Веном",
+      "artists": [
+        "Платина",
+        "Big Baby Tape"
+      ]
+    },
+    {
       "id": "21f42164wTCOj3NTL8x0lh",
       "isrc": "RUA1D1903320",
       "explicit_id": null,
@@ -3915,6 +4870,23 @@
       "title": "Поэзия фольги",
       "artists": [
         "УННВ"
+      ]
+    },
+    {
+      "id": "229wDppvSlp3SjHedxJBLC",
+      "isrc": "RUA012100952",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/92193257",
+      "offset_ms": 0,
+      "duration_ms": 104210,
+      "needs_offset_review": true,
+      "title": "балкон",
+      "artists": [
+        "семьсот семь"
       ]
     },
     {
@@ -3985,6 +4957,23 @@
       "artists": [
         "Yanix",
         "Obe 1 Kanobe"
+      ]
+    },
+    {
+      "id": "25Uu2bSSRsXZM4pNNIwzZF",
+      "isrc": "RUA012100938",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/92607045",
+      "offset_ms": 0,
+      "duration_ms": 125632,
+      "needs_offset_review": true,
+      "title": "Баланс",
+      "artists": [
+        "GONE.Fludd"
       ]
     },
     {
@@ -4177,6 +5166,24 @@
       ]
     },
     {
+      "id": "2DCyQNqO8iwdyBiYpRDyoZ",
+      "isrc": "UKEX32120279",
+      "explicit_id": null,
+      "mirror_indices": [
+        24,
+        25
+      ],
+      "file": "tracks/79454404",
+      "offset_ms": 0,
+      "duration_ms": 169535,
+      "needs_offset_review": true,
+      "title": "Крем",
+      "artists": [
+        "3TERNITY",
+        "хочуспать"
+      ]
+    },
+    {
       "id": "2DxOr4az9rThz3Di2kxy16",
       "isrc": "FR96X1912442",
       "explicit_id": null,
@@ -4191,6 +5198,58 @@
       "title": "Водный (Poppy Remix)",
       "artists": [
         "HOFMANNITA"
+      ]
+    },
+    {
+      "id": "2EJI2LDgzk1xLFbFqCowYZ",
+      "isrc": "QZNJY2168636",
+      "explicit_id": null,
+      "mirror_indices": [
+        24,
+        25
+      ],
+      "file": "tracks/95330966",
+      "offset_ms": 0,
+      "duration_ms": 115853,
+      "needs_offset_review": true,
+      "title": "ЛЕТНИЙ ВЕЧЕР",
+      "artists": [
+        "ТЯЖЁЛАЯ АТЛЕТИКА"
+      ]
+    },
+    {
+      "id": "2EaVZIdOo45BXmVrAXe2ep",
+      "isrc": "RUA012100977",
+      "explicit_id": null,
+      "mirror_indices": [
+        42,
+        43
+      ],
+      "file": "tracks/93556501",
+      "offset_ms": 0,
+      "duration_ms": 183960,
+      "needs_offset_review": true,
+      "title": "Ride Or Die",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
+      "id": "2FHUAJBuoyW50O65wxxPKh",
+      "isrc": "FRX202127093",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/85327088",
+      "offset_ms": 0,
+      "duration_ms": 142500,
+      "needs_offset_review": true,
+      "title": "Балаклава",
+      "artists": [
+        "Scally Milano"
       ]
     },
     {
@@ -4209,6 +5268,40 @@
       "artists": [
         "Big Baby Tape",
         "Loco OG Rocka"
+      ]
+    },
+    {
+      "id": "2FcKU2QV7UDG5FRh1Iynha",
+      "isrc": "RUUM72101058",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/95699209",
+      "offset_ms": 0,
+      "duration_ms": 100804,
+      "needs_offset_review": true,
+      "title": "Тут кто-нибудь есть?",
+      "artists": [
+        "Sqwore"
+      ]
+    },
+    {
+      "id": "2Fm3hhBk8sB3wtSupWGlna",
+      "isrc": "RUA3R2117892",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/89680487",
+      "offset_ms": 0,
+      "duration_ms": 105325,
+      "needs_offset_review": true,
+      "title": "Dieforthis",
+      "artists": [
+        "LAZZY2WICE"
       ]
     },
     {
@@ -4279,6 +5372,24 @@
       "artists": [
         "ЛСП",
         "Oxxxymiron"
+      ]
+    },
+    {
+      "id": "2HFcWS79lLyoeg4l69P4w7",
+      "isrc": "RUA012100970",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/93556489",
+      "offset_ms": 0,
+      "duration_ms": 191288,
+      "needs_offset_review": true,
+      "title": "Big Tymers",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
       ]
     },
     {
@@ -4354,6 +5465,24 @@
       ]
     },
     {
+      "id": "2L9wC2iWVnIWZKj2Lc4qKw",
+      "isrc": "RUA012100972",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/93556498",
+      "offset_ms": 0,
+      "duration_ms": 114509,
+      "needs_offset_review": true,
+      "title": "Slip & Slide",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
       "id": "2Lwy5x78uQLpndcCXBVnxw",
       "isrc": "QM6P42054906",
       "explicit_id": null,
@@ -4421,6 +5550,24 @@
       "title": "Flip Phone Twerk",
       "artists": [
         "Big Baby Tape"
+      ]
+    },
+    {
+      "id": "2OIR3gmM0hpqip3a7k4e7m",
+      "isrc": "FRX872132016",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/95011123",
+      "offset_ms": 0,
+      "duration_ms": 122593,
+      "needs_offset_review": true,
+      "title": "FACETIME",
+      "artists": [
+        "INSTASAMKA",
+        "MONEYKEN"
       ]
     },
     {
@@ -4511,6 +5658,60 @@
       ]
     },
     {
+      "id": "2QCRzimz7ebJUQ6xYyTHMZ",
+      "isrc": "FR2X42123587",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/79405443",
+      "offset_ms": 0,
+      "duration_ms": 162203,
+      "needs_offset_review": true,
+      "title": "ДНМП",
+      "artists": [
+        "PHARAOH"
+      ]
+    },
+    {
+      "id": "2QL4sI1EJYa8q5CMYtJKb6",
+      "isrc": "RUA012100365",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/81936404",
+      "offset_ms": 0,
+      "duration_ms": 158468,
+      "needs_offset_review": true,
+      "title": "Сайфер (feat. Егор Крид, SODA LUV & MAYOT)",
+      "artists": [
+        "OG Buda",
+        "SODA LUV",
+        "MAYOT",
+        "ЕГОР КРИД"
+      ]
+    },
+    {
+      "id": "2Qdu24xoL2uj9nhLbVOda7",
+      "isrc": "RUA1D2113432",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80585548",
+      "offset_ms": 0,
+      "duration_ms": 156669,
+      "needs_offset_review": true,
+      "title": "Бас и ганджубас",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "2Qpa7msx9qem48qSlUTxag",
       "isrc": "RUA011900445",
       "explicit_id": null,
@@ -4568,6 +5769,24 @@
       ]
     },
     {
+      "id": "2SKuXXJwxCOMUQAbFdO4QE",
+      "isrc": "RUB422101749",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/85971535",
+      "offset_ms": 0,
+      "duration_ms": 126548,
+      "needs_offset_review": true,
+      "title": "Битбокс (prod. by chronic)",
+      "artists": [
+        "SEEMEE",
+        "OG Buda"
+      ]
+    },
+    {
       "id": "2SeNTdk9e7dwiFZlA3GO3X",
       "isrc": "RUAJF2660853",
       "explicit_id": null,
@@ -4601,6 +5820,59 @@
       "artists": [
         "Anacondaz",
         "Тони Вечер"
+      ]
+    },
+    {
+      "id": "2TjRTrWL7xZFdSicQuSGmD",
+      "isrc": "RUA012100973",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/93556490",
+      "offset_ms": 0,
+      "duration_ms": 161605,
+      "needs_offset_review": true,
+      "title": "Dirrt",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
+      "id": "2UDGt63fvCPp69E6EZIWND",
+      "isrc": "FRX202150127",
+      "explicit_id": null,
+      "mirror_indices": [
+        2,
+        3
+      ],
+      "file": "tracks/84980694",
+      "offset_ms": 0,
+      "duration_ms": 114547,
+      "needs_offset_review": true,
+      "title": "Липтон Айс",
+      "artists": [
+        "badCurt"
+      ]
+    },
+    {
+      "id": "2UQWPQFPX81yINJVKv4Jc2",
+      "isrc": "FRX282187044",
+      "explicit_id": null,
+      "mirror_indices": [
+        10,
+        11
+      ],
+      "file": "tracks/88492850",
+      "offset_ms": 0,
+      "duration_ms": 120869,
+      "needs_offset_review": true,
+      "title": "Kebab Boy",
+      "artists": [
+        "Aarne",
+        "LIL KRYSTALLL"
       ]
     },
     {
@@ -4710,6 +5982,23 @@
       ]
     },
     {
+      "id": "2W4sycIsrqYM7OBr1ZUisa",
+      "isrc": "RUA012100937",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/92607047",
+      "offset_ms": 0,
+      "duration_ms": 136402,
+      "needs_offset_review": true,
+      "title": "Большая Мама",
+      "artists": [
+        "GONE.Fludd"
+      ]
+    },
+    {
       "id": "2WCh9HVIeD5EC2zf2jIQPG",
       "isrc": "FR6V82363188",
       "explicit_id": null,
@@ -4725,6 +6014,23 @@
       "artists": [
         "Баста",
         "GUF"
+      ]
+    },
+    {
+      "id": "2WFffffysarSndrbJHDLul",
+      "isrc": "RUUM72100836",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/93570844",
+      "offset_ms": 0,
+      "duration_ms": 135584,
+      "needs_offset_review": true,
+      "title": "SALEM FLOW",
+      "artists": [
+        "zavet"
       ]
     },
     {
@@ -4746,6 +6052,23 @@
       ]
     },
     {
+      "id": "2XDqQ7yaI22nFqQnztHgMQ",
+      "isrc": "RUA3R1835472",
+      "explicit_id": null,
+      "mirror_indices": [
+        24,
+        25
+      ],
+      "file": "tracks/90199336",
+      "offset_ms": 0,
+      "duration_ms": 209929,
+      "needs_offset_review": true,
+      "title": "TGG",
+      "artists": [
+        "Santiz"
+      ]
+    },
+    {
       "id": "2XOmvCOWAHsKTEAXVkVMje",
       "isrc": "FR59R1886241",
       "explicit_id": null,
@@ -4761,6 +6084,24 @@
       "artists": [
         "ТЯЖЁЛАЯ АТЛЕТИКА",
         "OBREZZ"
+      ]
+    },
+    {
+      "id": "2XPtqUS1Apx1ln320umKDn",
+      "isrc": "RUA012100968",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/93556495",
+      "offset_ms": 0,
+      "duration_ms": 163693,
+      "needs_offset_review": true,
+      "title": "Errbody Sleeping",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
       ]
     },
     {
@@ -4955,6 +6296,23 @@
       ]
     },
     {
+      "id": "2cgnWKF3ymtz2FbEGlkxqZ",
+      "isrc": "RUA012100123",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/78121929",
+      "offset_ms": 0,
+      "duration_ms": 132609,
+      "needs_offset_review": true,
+      "title": "СОК",
+      "artists": [
+        "GONE.Fludd"
+      ]
+    },
+    {
       "id": "2d20UI8sdPdFxKtWFmNPuM",
       "isrc": "FR6V82381325",
       "explicit_id": null,
@@ -5111,6 +6469,23 @@
       ]
     },
     {
+      "id": "2gBpbE0zFIR4Rj84hGkVJU",
+      "isrc": "QM4TX2133165",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/78608850",
+      "offset_ms": 0,
+      "duration_ms": 184812,
+      "needs_offset_review": true,
+      "title": "Нету интереса",
+      "artists": [
+        "10AGE"
+      ]
+    },
+    {
       "id": "2gTqXCOd4UPC2xrHvPvVyL",
       "isrc": "RUA1D1903306",
       "explicit_id": null,
@@ -5182,6 +6557,24 @@
       ]
     },
     {
+      "id": "2hE7WiiFtkTGnr14dz3Udh",
+      "isrc": "RUA012100974",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/93556491",
+      "offset_ms": 0,
+      "duration_ms": 120860,
+      "needs_offset_review": true,
+      "title": "Ladidadida",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
       "id": "2iSFkbjUUrTipmAseXm2CW",
       "isrc": "FRX762023070",
       "explicit_id": null,
@@ -5213,6 +6606,40 @@
       "title": "20 августа",
       "artists": [
         "SLIMUS"
+      ]
+    },
+    {
+      "id": "2jPbdTo3fHf7MDsB8OdQ8s",
+      "isrc": "RUB422100093",
+      "explicit_id": null,
+      "mirror_indices": [
+        28,
+        29
+      ],
+      "file": "tracks/77031721",
+      "offset_ms": 0,
+      "duration_ms": 112083,
+      "needs_offset_review": true,
+      "title": "Дерьмо (prod. by TonySouljah)",
+      "artists": [
+        "SEEMEE"
+      ]
+    },
+    {
+      "id": "2jaj32b3itkBko52TxPcje",
+      "isrc": "FRX762153088",
+      "explicit_id": null,
+      "mirror_indices": [
+        30,
+        31
+      ],
+      "file": "tracks/92592756",
+      "offset_ms": 0,
+      "duration_ms": 105927,
+      "needs_offset_review": true,
+      "title": "Two Thousand Nineteen",
+      "artists": [
+        "FRIENDLY THUG 52 NGG"
       ]
     },
     {
@@ -5282,6 +6709,23 @@
       "artists": [
         "GONE.Fludd",
         "IROH"
+      ]
+    },
+    {
+      "id": "2lrYBhkHNlTgZh4Ga9hTGw",
+      "isrc": "FR59R2143076",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/80305534",
+      "offset_ms": 0,
+      "duration_ms": 169411,
+      "needs_offset_review": true,
+      "title": "Когда еду на бабках",
+      "artists": [
+        "Metox"
       ]
     },
     {
@@ -5548,6 +6992,40 @@
       ]
     },
     {
+      "id": "2tVTLX8BsfwlE1Awlvi3MK",
+      "isrc": "RUUM72100845",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/93570866",
+      "offset_ms": 0,
+      "duration_ms": 142702,
+      "needs_offset_review": true,
+      "title": "AOT",
+      "artists": [
+        "zavet"
+      ]
+    },
+    {
+      "id": "2tXrCbOeJvVHvUvLFzxYh1",
+      "isrc": "USCGJ2199342",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/79932386",
+      "offset_ms": 0,
+      "duration_ms": 163711,
+      "needs_offset_review": true,
+      "title": "Почему ты еще не фанат?",
+      "artists": [
+        "Серега Пират"
+      ]
+    },
+    {
       "id": "2uEGTXuAHW6TatyGUooK2H",
       "isrc": "RUA591900248",
       "explicit_id": null,
@@ -5562,6 +7040,24 @@
       "title": "Должен (Prod. by SP4K)",
       "artists": [
         "Boulevard Depo"
+      ]
+    },
+    {
+      "id": "2vVKC7to0DnRoWKcBUg7y7",
+      "isrc": "FRX872165185",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/95505944",
+      "offset_ms": 0,
+      "duration_ms": 146054,
+      "needs_offset_review": true,
+      "title": "La Vida Loca",
+      "artists": [
+        "Тони Раут",
+        "Yltramarine"
       ]
     },
     {
@@ -5686,6 +7182,23 @@
       ]
     },
     {
+      "id": "2xtSXmF1wB4g5whpTamrWJ",
+      "isrc": "RUUM72100704",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/89274168",
+      "offset_ms": 0,
+      "duration_ms": 152741,
+      "needs_offset_review": true,
+      "title": "Конфетка",
+      "artists": [
+        "17 SEVENTEEN"
+      ]
+    },
+    {
       "id": "2xveNL6UYB0RSppv9kKAYI",
       "isrc": "QM4TW2072443",
       "explicit_id": null,
@@ -5737,6 +7250,24 @@
       "artists": [
         "May Wave$",
         "Ameriqa"
+      ]
+    },
+    {
+      "id": "2z9XGbHSrOKbRCLkABJwZO",
+      "isrc": "QM4TW2119891",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/76788657",
+      "offset_ms": 0,
+      "duration_ms": 144225,
+      "needs_offset_review": true,
+      "title": "Пули",
+      "artists": [
+        "ЛАУД",
+        "GONE.Fludd"
       ]
     },
     {
@@ -5829,6 +7360,23 @@
       ]
     },
     {
+      "id": "30tZpP7UMqdxa4qmKituq1",
+      "isrc": "RUA1D2135667",
+      "explicit_id": null,
+      "mirror_indices": [
+        10,
+        11
+      ],
+      "file": "tracks/87834364",
+      "offset_ms": 0,
+      "duration_ms": 188918,
+      "needs_offset_review": true,
+      "title": "Slime Love",
+      "artists": [
+        "uglystephan archive"
+      ]
+    },
+    {
       "id": "30zL6NYGPqIY4H25OHkoyq",
       "isrc": "RUA011800258",
       "explicit_id": null,
@@ -5860,6 +7408,23 @@
       "title": "На работе",
       "artists": [
         "kizaru"
+      ]
+    },
+    {
+      "id": "32FLB7ljvSaygh3x1XZh8w",
+      "isrc": "RUA012101012",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/93012495",
+      "offset_ms": 0,
+      "duration_ms": 106961,
+      "needs_offset_review": true,
+      "title": "Сборник хуйни и картинки",
+      "artists": [
+        "Кишлак"
       ]
     },
     {
@@ -5928,6 +7493,24 @@
       "title": "Делюга",
       "artists": [
         "N1NT3ND0"
+      ]
+    },
+    {
+      "id": "33OCMBzyKH1hOz6QikVZbx",
+      "isrc": "RUA012100446",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/83215345",
+      "offset_ms": 0,
+      "duration_ms": 134100,
+      "needs_offset_review": true,
+      "title": "Холодное оружие",
+      "artists": [
+        "Sqwore",
+        "rizza"
       ]
     },
     {
@@ -6019,6 +7602,24 @@
       ]
     },
     {
+      "id": "36F6W10EagLjGXcGFcqiWV",
+      "isrc": "FR59R2069909",
+      "explicit_id": null,
+      "mirror_indices": [
+        8,
+        9
+      ],
+      "file": "tracks/82915538",
+      "offset_ms": 0,
+      "duration_ms": 261303,
+      "needs_offset_review": true,
+      "title": "Будильник",
+      "artists": [
+        "Саша Скул",
+        "Олег Харитонов"
+      ]
+    },
+    {
       "id": "38pO4fZQBWcJ5lzryQrmB6",
       "isrc": "FR59R1940403",
       "explicit_id": null,
@@ -6035,6 +7636,40 @@
         "Jubilee",
         "Эмелевская",
         "Masha Hima"
+      ]
+    },
+    {
+      "id": "39BpMvqkLqxy8BOeQCwNnB",
+      "isrc": "DEFR11500011",
+      "explicit_id": null,
+      "mirror_indices": [
+        6,
+        7
+      ],
+      "file": "tracks/81856960",
+      "offset_ms": 0,
+      "duration_ms": 321306,
+      "needs_offset_review": true,
+      "title": "Two Princes (Live; Remastered)",
+      "artists": [
+        "Spin Doctors"
+      ]
+    },
+    {
+      "id": "39nBpZgm4YywF1wcU9vVry",
+      "isrc": "SMRUS0069423",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/91779143",
+      "offset_ms": 0,
+      "duration_ms": 143267,
+      "needs_offset_review": true,
+      "title": "Самолет",
+      "artists": [
+        "Jamik"
       ]
     },
     {
@@ -6090,6 +7725,23 @@
       ]
     },
     {
+      "id": "3BSThA8gm6ip4G9nxRezOs",
+      "isrc": "RUA012100366",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/81936407",
+      "offset_ms": 0,
+      "duration_ms": 121200,
+      "needs_offset_review": true,
+      "title": "Дзагоев",
+      "artists": [
+        "OG Buda"
+      ]
+    },
+    {
       "id": "3BXpdscjZzU3cyJ3LB5IgI",
       "isrc": "FR59R1815732",
       "explicit_id": null,
@@ -6125,6 +7777,41 @@
       ]
     },
     {
+      "id": "3CNUMCHGGFF5H4x4WE6if5",
+      "isrc": "FRX872152007",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/95040555",
+      "offset_ms": 0,
+      "duration_ms": 115854,
+      "needs_offset_review": true,
+      "title": "RADAR",
+      "artists": [
+        "i61",
+        "ЛАУД"
+      ]
+    },
+    {
+      "id": "3ClfMx9qsP451ax6IZE46h",
+      "isrc": "RUA1D2113412",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/80585510",
+      "offset_ms": 0,
+      "duration_ms": 277002,
+      "needs_offset_review": true,
+      "title": "Свобода",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "3CrRRaF49ViSmtRIq7Gbyc",
       "isrc": "RUB421901124",
       "explicit_id": null,
@@ -6140,6 +7827,23 @@
       "artists": [
         "Элджей",
         "Era Istrefi"
+      ]
+    },
+    {
+      "id": "3Cuh3D0OIcW287hh38qSay",
+      "isrc": "RUA1D2113433",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80585549",
+      "offset_ms": 0,
+      "duration_ms": 39539,
+      "needs_offset_review": true,
+      "title": "ЧСВНП",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -6175,6 +7879,41 @@
       "title": "Матовый",
       "artists": [
         "4К"
+      ]
+    },
+    {
+      "id": "3Eb1hUNG5e1gF7OkftH9Hg",
+      "isrc": "RUA582101210",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/83836709",
+      "offset_ms": 0,
+      "duration_ms": 120000,
+      "needs_offset_review": true,
+      "title": "МАНИЯ",
+      "artists": [
+        "MORGENSHTERN"
+      ]
+    },
+    {
+      "id": "3F3AMqRdIfP7jEJm8S3JpW",
+      "isrc": "RUA012100971",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/93556500",
+      "offset_ms": 0,
+      "duration_ms": 134957,
+      "needs_offset_review": true,
+      "title": "Bon Voyage",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
       ]
     },
     {
@@ -6247,6 +7986,23 @@
       ]
     },
     {
+      "id": "3Hrhnhw7XO4RSw2CAeQun9",
+      "isrc": "US7VG2168458",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/78745768",
+      "offset_ms": 0,
+      "duration_ms": 105607,
+      "needs_offset_review": true,
+      "title": "Foncé",
+      "artists": [
+        "rizza"
+      ]
+    },
+    {
       "id": "3HtNLdOJZ0NNoICWv6ZY8R",
       "isrc": "RUA011900397",
       "explicit_id": null,
@@ -6278,6 +8034,23 @@
       "title": "Лучший друг",
       "artists": [
         "rizza"
+      ]
+    },
+    {
+      "id": "3JgsA3Vt8GFplHNrMK0QJU",
+      "isrc": "FR2X42123579",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/79405420",
+      "offset_ms": 0,
+      "duration_ms": 186620,
+      "needs_offset_review": true,
+      "title": "Нет Сердца",
+      "artists": [
+        "PHARAOH"
       ]
     },
     {
@@ -6363,6 +8136,24 @@
       "title": "СКВАД",
       "artists": [
         "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "3O1UAssUsEY2TsvDURb2YF",
+      "isrc": "RUA012101272",
+      "explicit_id": null,
+      "mirror_indices": [
+        10,
+        11
+      ],
+      "file": "tracks/95412918",
+      "offset_ms": 0,
+      "duration_ms": 165228,
+      "needs_offset_review": true,
+      "title": "МЫ ЕДЕМ В КЛУБ",
+      "artists": [
+        "SQWOZ BAB",
+        "GOODY"
       ]
     },
     {
@@ -6540,6 +8331,24 @@
       ]
     },
     {
+      "id": "3UFVGoe3GJSH49DsLRyQcp",
+      "isrc": "RUA012100966",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/93556494",
+      "offset_ms": 0,
+      "duration_ms": 139460,
+      "needs_offset_review": true,
+      "title": "5 Nights Crazy",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
       "id": "3UOsA0SjX0JDI4oQICNZk6",
       "isrc": "FR10S2037342",
       "explicit_id": null,
@@ -6589,6 +8398,23 @@
       "title": "404",
       "artists": [
         "PHARAOH"
+      ]
+    },
+    {
+      "id": "3V1iYEqnrnA3YF0KtGy6sm",
+      "isrc": "RUA1D2113415",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/80585517",
+      "offset_ms": 0,
+      "duration_ms": 245499,
+      "needs_offset_review": true,
+      "title": "Секрет или тайна",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -6676,6 +8502,23 @@
       "artists": [
         "Boulevard Depo",
         "DopeVvs"
+      ]
+    },
+    {
+      "id": "3XGfWk4zFDvFZn54Q2aRZ4",
+      "isrc": "RUA1D2113407",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/80585504",
+      "offset_ms": 0,
+      "duration_ms": 288235,
+      "needs_offset_review": true,
+      "title": "Фрэш",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -6782,6 +8625,23 @@
       ]
     },
     {
+      "id": "3aUMC1eHvzCpfNQuNaOtAI",
+      "isrc": "RUUM72100844",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/93570865",
+      "offset_ms": 0,
+      "duration_ms": 140515,
+      "needs_offset_review": true,
+      "title": "FLUFFY BISCUITS WITH VANILLA KISSES",
+      "artists": [
+        "zavet"
+      ]
+    },
+    {
       "id": "3ai7OG2WOuAnc8PVBqrMpu",
       "isrc": "RUA1D1903321",
       "explicit_id": null,
@@ -6814,6 +8674,24 @@
       "artists": [
         "PHARAOH",
         "Boulevard Depo"
+      ]
+    },
+    {
+      "id": "3auzaPW4fXa8oI4KbTalAU",
+      "isrc": "SMRUS0069693",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/92075105",
+      "offset_ms": 0,
+      "duration_ms": 131708,
+      "needs_offset_review": true,
+      "title": "psiblades",
+      "artists": [
+        "shadowraze",
+        "babyswishh1"
       ]
     },
     {
@@ -7026,6 +8904,40 @@
       ]
     },
     {
+      "id": "3f1GtErAL9kICaHSrl75Sl",
+      "isrc": "RUUM72100784",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/91519009",
+      "offset_ms": 0,
+      "duration_ms": 135319,
+      "needs_offset_review": true,
+      "title": "CARPE DIEM",
+      "artists": [
+        "STED.D"
+      ]
+    },
+    {
+      "id": "3f7AaMUN3cP6IyRpDitkM4",
+      "isrc": "FRX282166847",
+      "explicit_id": null,
+      "mirror_indices": [
+        2,
+        3
+      ],
+      "file": "tracks/87609595",
+      "offset_ms": 0,
+      "duration_ms": 136856,
+      "needs_offset_review": true,
+      "title": "ДЖИВАНШИ",
+      "artists": [
+        "STUFF"
+      ]
+    },
+    {
       "id": "3fPdriXwVVzlR7RIFU6i6d",
       "isrc": "RUA1D1705017",
       "explicit_id": null,
@@ -7095,6 +9007,23 @@
       ]
     },
     {
+      "id": "3hWMgs0Dpw8MxZYvYB2G9r",
+      "isrc": "RUA1D2113426",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80585542",
+      "offset_ms": 0,
+      "duration_ms": 141573,
+      "needs_offset_review": true,
+      "title": "Зуд",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "3hkI0pnCQrtQjytqaS7Xqr",
       "isrc": "FR10S1879075",
       "explicit_id": null,
@@ -7110,6 +9039,42 @@
       "artists": [
         "STED.D",
         "playingtheangel"
+      ]
+    },
+    {
+      "id": "3iZPV8vkQibqQuToMV4aZs",
+      "isrc": "RUA012100358",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/81936387",
+      "offset_ms": 0,
+      "duration_ms": 188235,
+      "needs_offset_review": true,
+      "title": "Старшие (feat. Polyana)",
+      "artists": [
+        "OG Buda",
+        "Polyana"
+      ]
+    },
+    {
+      "id": "3iasNONThay5T8MQN3k1To",
+      "isrc": "RUB422100752",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/80159693",
+      "offset_ms": 0,
+      "duration_ms": 139200,
+      "needs_offset_review": true,
+      "title": "ГЕРМАФРОДИТ [Prod. by gob wants nothing, Wex]",
+      "artists": [
+        "SODA LUV",
+        "Scally Milano"
       ]
     },
     {
@@ -7144,6 +9109,40 @@
       "title": "Распорядок дня",
       "artists": [
         "GUF"
+      ]
+    },
+    {
+      "id": "3jApq33cDRD143lANOyJtV",
+      "isrc": "RUA1D2113431",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80585547",
+      "offset_ms": 0,
+      "duration_ms": 216207,
+      "needs_offset_review": true,
+      "title": "Лирика двух негодяев",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
+      "id": "3jdPpbQPxHGrdxaAruc3i7",
+      "isrc": "RUA1D2131609",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/86503869",
+      "offset_ms": 0,
+      "duration_ms": 134246,
+      "needs_offset_review": true,
+      "title": "В моих мыслях",
+      "artists": [
+        "MAYOT"
       ]
     },
     {
@@ -7271,6 +9270,24 @@
       ]
     },
     {
+      "id": "3pMnxbAe7WSuQqW3hiqKZK",
+      "isrc": "RUA012101443",
+      "explicit_id": null,
+      "mirror_indices": [
+        14,
+        15
+      ],
+      "file": "tracks/96311482",
+      "offset_ms": 0,
+      "duration_ms": 153840,
+      "needs_offset_review": true,
+      "title": "Ловв и Майот",
+      "artists": [
+        "MAYOT",
+        "LOVV66"
+      ]
+    },
+    {
       "id": "3pztC6gcnQiDvHgSrDPApz",
       "isrc": "FR2X41786035",
       "explicit_id": null,
@@ -7322,6 +9339,24 @@
         "Саша Скул",
         "HORUS",
         "Луперкаль"
+      ]
+    },
+    {
+      "id": "3qUkNn1wMlyGTik6iEoemT",
+      "isrc": "RUB422101233",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/81772338",
+      "offset_ms": 0,
+      "duration_ms": 109200,
+      "needs_offset_review": true,
+      "title": "Добро Пожаловать (Prod. by wex & treepside)",
+      "artists": [
+        "OG Buda",
+        "MAYOT"
       ]
     },
     {
@@ -7392,6 +9427,23 @@
       "title": "Мэйд ин Чайна",
       "artists": [
         "Anbu 42 x Весна"
+      ]
+    },
+    {
+      "id": "3tkpkaaFVRNqsjuKxxY4wX",
+      "isrc": "RUA012100578",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/85095956",
+      "offset_ms": 0,
+      "duration_ms": 127853,
+      "needs_offset_review": true,
+      "title": "тачки четыре",
+      "artists": [
+        "плм"
       ]
     },
     {
@@ -7610,6 +9662,23 @@
       ]
     },
     {
+      "id": "41iqNrsbihIYwIq4JKRPaX",
+      "isrc": "FRX282196036",
+      "explicit_id": null,
+      "mirror_indices": [
+        24,
+        25
+      ],
+      "file": "tracks/89284583",
+      "offset_ms": 0,
+      "duration_ms": 169691,
+      "needs_offset_review": true,
+      "title": "ПОЦЕЛОВАЛ",
+      "artists": [
+        "ЕГОР НАТС"
+      ]
+    },
+    {
       "id": "41qN0szIARoCzIqNbR0vku",
       "isrc": "FR2X41933399",
       "explicit_id": null,
@@ -7769,6 +9838,23 @@
       ]
     },
     {
+      "id": "43Oq5OhbjFpIWtnEiYC2zj",
+      "isrc": "RUA1D2113423",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80585539",
+      "offset_ms": 0,
+      "duration_ms": 154697,
+      "needs_offset_review": true,
+      "title": "Бахвальство",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "43RNYoUK2FpAnCQ81y5yJb",
       "isrc": "RUA591801611",
       "explicit_id": null,
@@ -7787,6 +9873,23 @@
       ]
     },
     {
+      "id": "43e8hB4i6hJMYpni8CWUo3",
+      "isrc": "RUA012101029",
+      "explicit_id": null,
+      "mirror_indices": [
+        28,
+        29
+      ],
+      "file": "tracks/93012515",
+      "offset_ms": 0,
+      "duration_ms": 106527,
+      "needs_offset_review": true,
+      "title": "Толер",
+      "artists": [
+        "Кишлак"
+      ]
+    },
+    {
       "id": "43fgjPzURFKMMnCppAyEOL",
       "isrc": "FR59R1905343",
       "explicit_id": null,
@@ -7801,6 +9904,25 @@
       "title": "Естественный отбор",
       "artists": [
         "YUNG TRAPPA"
+      ]
+    },
+    {
+      "id": "43oN1zAy2AJwVRPXOROe6O",
+      "isrc": "RUB732057448",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/79173108",
+      "offset_ms": 0,
+      "duration_ms": 147148,
+      "needs_offset_review": true,
+      "title": "Виктория сикрет",
+      "artists": [
+        "163ONMYNECK",
+        "OG Buda",
+        "THRILL PILL"
       ]
     },
     {
@@ -8116,6 +10238,23 @@
       ]
     },
     {
+      "id": "4BqBEF8YEDorbfFm5s1vzM",
+      "isrc": "QM4TW2147480",
+      "explicit_id": null,
+      "mirror_indices": [
+        18,
+        19
+      ],
+      "file": "tracks/77054879",
+      "offset_ms": 0,
+      "duration_ms": 146800,
+      "needs_offset_review": true,
+      "title": "Бумеранг",
+      "artists": [
+        "Markul"
+      ]
+    },
+    {
       "id": "4C4EjlwuKSOvMBMSHfi3rx",
       "isrc": "RUA590900824",
       "explicit_id": null,
@@ -8220,6 +10359,23 @@
       ]
     },
     {
+      "id": "4Ft9USn7HYIEpBXi7tSUIA",
+      "isrc": "RUA582101213",
+      "explicit_id": null,
+      "mirror_indices": [
+        42,
+        43
+      ],
+      "file": "tracks/83836721",
+      "offset_ms": 0,
+      "duration_ms": 132296,
+      "needs_offset_review": true,
+      "title": "PULL UP",
+      "artists": [
+        "MORGENSHTERN"
+      ]
+    },
+    {
       "id": "4H15QMzixtVgXvaLPzXN3V",
       "isrc": "FR10S2014364",
       "explicit_id": null,
@@ -8234,6 +10390,24 @@
       "title": "Демоны",
       "artists": [
         "Три дня дождя"
+      ]
+    },
+    {
+      "id": "4H2nqjhovduh6MJCAgkQcb",
+      "isrc": "FR59R2112354",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/79980729",
+      "offset_ms": 0,
+      "duration_ms": 170269,
+      "needs_offset_review": true,
+      "title": "Кислотный сет",
+      "artists": [
+        "playingtheangel",
+        "RORY"
       ]
     },
     {
@@ -8291,6 +10465,23 @@
       ]
     },
     {
+      "id": "4Hp7ZA1yl4v9Mg69Syjl5P",
+      "isrc": "RUA012101420",
+      "explicit_id": null,
+      "mirror_indices": [
+        14,
+        15
+      ],
+      "file": "tracks/96311478",
+      "offset_ms": 0,
+      "duration_ms": 138958,
+      "needs_offset_review": true,
+      "title": "50к в сумке у папы",
+      "artists": [
+        "LOVV66"
+      ]
+    },
+    {
       "id": "4I34DLuCuuUzSUnRywmCWt",
       "isrc": "RUA011800247",
       "explicit_id": null,
@@ -8305,6 +10496,24 @@
       "title": "Ballin",
       "artists": [
         "kizaru"
+      ]
+    },
+    {
+      "id": "4IPzDpap6fkPnuSgemNvfe",
+      "isrc": "QMDA72144466",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/96453942",
+      "offset_ms": 0,
+      "duration_ms": 124813,
+      "needs_offset_review": true,
+      "title": "яма серотонина",
+      "artists": [
+        "cold carti",
+        "lowlife"
       ]
     },
     {
@@ -8430,6 +10639,25 @@
       ]
     },
     {
+      "id": "4N9OqVvhMroM1c9ZiDtlte",
+      "isrc": "FRX202101563",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/84894428",
+      "offset_ms": 0,
+      "duration_ms": 212571,
+      "needs_offset_review": true,
+      "title": "Стейк",
+      "artists": [
+        "Yanix",
+        "OG Buda",
+        "163ONMYNECK"
+      ]
+    },
+    {
       "id": "4NEuNLjHpy2Ukm5A5EreYW",
       "isrc": "RUA1D2041375",
       "explicit_id": null,
@@ -8501,6 +10729,23 @@
       ]
     },
     {
+      "id": "4PpK1n3sLTmm7jjTXZ52Rs",
+      "isrc": "QMDA62101787",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/90841991",
+      "offset_ms": 0,
+      "duration_ms": 227200,
+      "needs_offset_review": true,
+      "title": "Jump! (стадионная)",
+      "artists": [
+        "Lida"
+      ]
+    },
+    {
       "id": "4QGvm0S7yHPsr4GhXaYJZA",
       "isrc": "RUA591200268",
       "explicit_id": null,
@@ -8532,6 +10777,24 @@
       "title": "По старинке",
       "artists": [
         "рэ.прэса"
+      ]
+    },
+    {
+      "id": "4RYeKuHPrVGkHfUNAScI5x",
+      "isrc": "FRX282165445",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/87557147",
+      "offset_ms": 0,
+      "duration_ms": 160026,
+      "needs_offset_review": true,
+      "title": "Не выводи меня",
+      "artists": [
+        "МУККА",
+        "Три дня дождя"
       ]
     },
     {
@@ -8622,6 +10885,24 @@
       ]
     },
     {
+      "id": "4T7qUySzFPVXFRAyEaVvGS",
+      "isrc": "RUA582100580",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/81537221",
+      "offset_ms": 0,
+      "duration_ms": 145975,
+      "needs_offset_review": true,
+      "title": "FULL TIME",
+      "artists": [
+        "SALUKI",
+        "104"
+      ]
+    },
+    {
       "id": "4TJgZnQjRClGrZMiii2s9m",
       "isrc": "RUA1D1808320",
       "explicit_id": null,
@@ -8692,6 +10973,23 @@
       ]
     },
     {
+      "id": "4U7JJGWzfpmcahTDzuoJbL",
+      "isrc": "FRX202127092",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/85327086",
+      "offset_ms": 0,
+      "duration_ms": 154096,
+      "needs_offset_review": true,
+      "title": "Скам",
+      "artists": [
+        "Scally Milano"
+      ]
+    },
+    {
       "id": "4UQPP1Qxpoj8BePrq3yYIC",
       "isrc": "RUA1D1709261",
       "explicit_id": null,
@@ -8740,6 +11038,24 @@
       "title": "Братц",
       "artists": [
         "АК-47"
+      ]
+    },
+    {
+      "id": "4WK8Rnu4d2vyNj3GFy7LTX",
+      "isrc": "FRX282186256",
+      "explicit_id": null,
+      "mirror_indices": [
+        28,
+        29
+      ],
+      "file": "tracks/89100330",
+      "offset_ms": 0,
+      "duration_ms": 168512,
+      "needs_offset_review": true,
+      "title": "Мне по*уй",
+      "artists": [
+        "LOVV66",
+        "Скриптонит"
       ]
     },
     {
@@ -8797,6 +11113,25 @@
       ]
     },
     {
+      "id": "4XUhsqifdpxpH1xApDrdpx",
+      "isrc": "RUA582100571",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/80998638",
+      "offset_ms": 0,
+      "duration_ms": 242965,
+      "needs_offset_review": true,
+      "title": "XXX",
+      "artists": [
+        "SALUKI",
+        "104",
+        "J. ROUH"
+      ]
+    },
+    {
       "id": "4XlmmnKNLUr0aRu1tAhckX",
       "isrc": "RUA011700183",
       "explicit_id": null,
@@ -8848,6 +11183,23 @@
       ]
     },
     {
+      "id": "4YME8qSVaJF6DYVeWiKY62",
+      "isrc": "QM4TW2180271",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/77714318",
+      "offset_ms": 0,
+      "duration_ms": 171847,
+      "needs_offset_review": true,
+      "title": "BANDEMIC",
+      "artists": [
+        "TELLY GRAVE"
+      ]
+    },
+    {
       "id": "4YMv7VY9rMjPo6YZWoZZiF",
       "isrc": "RUA582001674",
       "explicit_id": null,
@@ -8882,6 +11234,23 @@
         "COLD$IEMENS",
         "i61",
         "TVETH"
+      ]
+    },
+    {
+      "id": "4YigzcQjSi7WPgJ34W8orv",
+      "isrc": "RUA582101211",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/83836715",
+      "offset_ms": 0,
+      "duration_ms": 145777,
+      "needs_offset_review": true,
+      "title": "У МЕНЯ НЕ ВСТАЛ",
+      "artists": [
+        "MORGENSHTERN"
       ]
     },
     {
@@ -8975,6 +11344,23 @@
       "artists": [
         "OG Buda",
         "Polyana"
+      ]
+    },
+    {
+      "id": "4bcevhszFAQT7cMhT5kWY7",
+      "isrc": "FR2X42123581",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/78871330",
+      "offset_ms": 0,
+      "duration_ms": 205560,
+      "needs_offset_review": true,
+      "title": "Эми",
+      "artists": [
+        "PHARAOH"
       ]
     },
     {
@@ -9081,6 +11467,24 @@
       ]
     },
     {
+      "id": "4eldXrHCWI5DZTCOJ76Amr",
+      "isrc": "FRX452133361",
+      "explicit_id": "3yCKABoZU3FVFuyVBc5VlM",
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/90237981",
+      "offset_ms": 0,
+      "duration_ms": 116403,
+      "needs_offset_review": true,
+      "title": "плачь",
+      "artists": [
+        "rizza",
+        "Sqwore"
+      ]
+    },
+    {
       "id": "4f8HUdVz5oEbtW8ucCrt20",
       "isrc": "FR59R2049257",
       "explicit_id": null,
@@ -9150,6 +11554,23 @@
       ]
     },
     {
+      "id": "4h9MKFVn1G35LCVER3oSyh",
+      "isrc": "FR96X2113521",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/81750768",
+      "offset_ms": 0,
+      "duration_ms": 153473,
+      "needs_offset_review": true,
+      "title": "Лирика",
+      "artists": [
+        "Xassa"
+      ]
+    },
+    {
       "id": "4iKSBlpuJnUBEmSBh2wIWl",
       "isrc": "RUA591801762",
       "explicit_id": null,
@@ -9182,6 +11603,23 @@
       "title": "Выдох-вдох",
       "artists": [
         "GUF"
+      ]
+    },
+    {
+      "id": "4jYfi9JoxYRAhId4qKHILC",
+      "isrc": "QZHZ42171213",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/83782742",
+      "offset_ms": 0,
+      "duration_ms": 121678,
+      "needs_offset_review": true,
+      "title": "Quinn",
+      "artists": [
+        "rizza"
       ]
     },
     {
@@ -9237,6 +11675,23 @@
       ]
     },
     {
+      "id": "4kQGs4J1mZpf3HC2BhNB8o",
+      "isrc": "QMDA62115119",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/91220968",
+      "offset_ms": 0,
+      "duration_ms": 180506,
+      "needs_offset_review": true,
+      "title": "Зоопарк",
+      "artists": [
+        "10AGE"
+      ]
+    },
+    {
       "id": "4kUj0uCMWUrSEl0J0LwMMj",
       "isrc": "RUA012100037",
       "explicit_id": null,
@@ -9252,6 +11707,40 @@
       "artists": [
         "GONE.Fludd",
         "Lottery Billz"
+      ]
+    },
+    {
+      "id": "4klJJkTO9FPSKeVCy9XrcG",
+      "isrc": "RUA1D2113399",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/80585489",
+      "offset_ms": 0,
+      "duration_ms": 216033,
+      "needs_offset_review": true,
+      "title": "Целлофановая весна",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
+      "id": "4lJCx6yZ105S67FOrdDKsR",
+      "isrc": "RUA1D2113427",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80585543",
+      "offset_ms": 0,
+      "duration_ms": 194100,
+      "needs_offset_review": true,
+      "title": "ХОПИЦЬХАПОК",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -9378,6 +11867,24 @@
       "artists": [
         "Boulevard Depo",
         "Artur Kreem"
+      ]
+    },
+    {
+      "id": "4oS6FdPHC5XkwIts9DiGt1",
+      "isrc": "RUB422101741",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/85971524",
+      "offset_ms": 0,
+      "duration_ms": 100310,
+      "needs_offset_review": true,
+      "title": "WINDOWS (prod. by DooMee, TonySouljah & VisaGangBeatz)",
+      "artists": [
+        "SEEMEE",
+        "MAYOT"
       ]
     },
     {
@@ -9590,6 +12097,23 @@
       ]
     },
     {
+      "id": "4sdsmzJBjsDzwkJjX3Q4lQ",
+      "isrc": "RUA1D2113417",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/80585525",
+      "offset_ms": 0,
+      "duration_ms": 258429,
+      "needs_offset_review": true,
+      "title": "Правдивая",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "4u4XodAshIZCf4L64UL1JF",
       "isrc": "FRX281570822",
       "explicit_id": null,
@@ -9744,6 +12268,25 @@
       "artists": [
         "SLIMUS",
         "Константа"
+      ]
+    },
+    {
+      "id": "4yghe6We6ZAy77gluduBMf",
+      "isrc": "RUA582100582",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/81537223",
+      "offset_ms": 0,
+      "duration_ms": 168699,
+      "needs_offset_review": true,
+      "title": "ДОСКИ",
+      "artists": [
+        "SALUKI",
+        "104",
+        "OSA"
       ]
     },
     {
@@ -9955,6 +12498,23 @@
       ]
     },
     {
+      "id": "53C2QcID1jLlnouPdU9yBh",
+      "isrc": "FR96X2152293",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/82790447",
+      "offset_ms": 0,
+      "duration_ms": 131553,
+      "needs_offset_review": true,
+      "title": "Дела восток",
+      "artists": [
+        "VTORNIK"
+      ]
+    },
+    {
       "id": "54bm2e3tk8cliUz3VSdCPZ",
       "isrc": "QMKHM1600219",
       "explicit_id": null,
@@ -10024,6 +12584,24 @@
       ]
     },
     {
+      "id": "56oCqAlqxfRNMBDDtq395J",
+      "isrc": "RUA582101662",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/87117636",
+      "offset_ms": 0,
+      "duration_ms": 126444,
+      "needs_offset_review": true,
+      "title": "PUFF",
+      "artists": [
+        "ЕГОР КРИД",
+        "MAYOT"
+      ]
+    },
+    {
       "id": "572WMZCh8T3Szjd02EjKJC",
       "isrc": "TCADJ1721416",
       "explicit_id": null,
@@ -10038,6 +12616,25 @@
       "title": "Спрут",
       "artists": [
         "Markul"
+      ]
+    },
+    {
+      "id": "57XUVtZyO5wU8m0YTDL95R",
+      "isrc": "FRX202127091",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/85327084",
+      "offset_ms": 0,
+      "duration_ms": 176000,
+      "needs_offset_review": true,
+      "title": "Кид Кади",
+      "artists": [
+        "Scally Milano",
+        "163ONMYNECK",
+        "FEARMUCH"
       ]
     },
     {
@@ -10092,6 +12689,41 @@
       "artists": [
         "Yanix",
         "HIRO"
+      ]
+    },
+    {
+      "id": "58yBK0x9uz1dpM10Ss5CTN",
+      "isrc": "QZHZ52148499",
+      "explicit_id": null,
+      "mirror_indices": [
+        24,
+        25
+      ],
+      "file": "tracks/84612897",
+      "offset_ms": 0,
+      "duration_ms": 142890,
+      "needs_offset_review": true,
+      "title": "Тебе нужна любовь",
+      "artists": [
+        "ZEMA"
+      ]
+    },
+    {
+      "id": "59WYaWHdQA743grwfIqipL",
+      "isrc": "RUA012100362",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/81936397",
+      "offset_ms": 0,
+      "duration_ms": 139507,
+      "needs_offset_review": true,
+      "title": "САМП (feat. Bushido Zho)",
+      "artists": [
+        "OG Buda",
+        "BUSHIDO ZHO"
       ]
     },
     {
@@ -10179,6 +12811,24 @@
         "PHARAOH",
         "Boulevard Depo",
         "JEEMBO"
+      ]
+    },
+    {
+      "id": "5Di52kpwlY3DSht7GKMNWD",
+      "isrc": "RUB422100750",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80159691",
+      "offset_ms": 0,
+      "duration_ms": 185600,
+      "needs_offset_review": true,
+      "title": "G-SHOKK [Prod. by gob wants nothing, audiodealers]",
+      "artists": [
+        "SODA LUV",
+        "OG Buda"
       ]
     },
     {
@@ -10343,6 +12993,24 @@
       ]
     },
     {
+      "id": "5GBH3zfuxFmOuZ2mf1IXos",
+      "isrc": "FR96X2123940",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/82790080",
+      "offset_ms": 0,
+      "duration_ms": 196558,
+      "needs_offset_review": true,
+      "title": "Трап-дом",
+      "artists": [
+        "THRILL PILL",
+        "SODA LUV"
+      ]
+    },
+    {
       "id": "5GQViVq4ZvQ0ifnvttLJJt",
       "isrc": "DGA0R2457315",
       "explicit_id": null,
@@ -10411,6 +13079,23 @@
         "SALUKI",
         "Синекдоха Монток",
         "CREAM SODA"
+      ]
+    },
+    {
+      "id": "5H4gHz16ELn3tFgvVIfApZ",
+      "isrc": "FR59R2120327",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/79841359",
+      "offset_ms": 0,
+      "duration_ms": 139624,
+      "needs_offset_review": true,
+      "title": "BOMB",
+      "artists": [
+        "ROCKET"
       ]
     },
     {
@@ -10536,6 +13221,27 @@
       ]
     },
     {
+      "id": "5MAQgObkQo8YHICDRqdYcg",
+      "isrc": "RUA582101117",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/82890465",
+      "offset_ms": 0,
+      "duration_ms": 219428,
+      "needs_offset_review": true,
+      "title": "Cristal & МОЁТ (Remix)",
+      "artists": [
+        "MORGENSHTERN",
+        "SODA LUV",
+        "blago white",
+        "OG Buda",
+        "MAYOT"
+      ]
+    },
+    {
       "id": "5MVJ9nB3gmViQC8XansKp9",
       "isrc": "RUA1D1903318",
       "explicit_id": null,
@@ -10553,6 +13259,24 @@
       ]
     },
     {
+      "id": "5Mjs9cXxatpOtfZrom03Bh",
+      "isrc": "RUA012100364",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/81936402",
+      "offset_ms": 0,
+      "duration_ms": 136800,
+      "needs_offset_review": true,
+      "title": "Дабстэп (feat. Scally Milano)",
+      "artists": [
+        "OG Buda",
+        "Scally Milano"
+      ]
+    },
+    {
       "id": "5NTC5B2WKNNfhUr39oSE5V",
       "isrc": "FR59R1903432",
       "explicit_id": null,
@@ -10567,6 +13291,23 @@
       "title": "GoIn",
       "artists": [
         "YUNG TRAPPA"
+      ]
+    },
+    {
+      "id": "5NXn6wdIJb5TFC9rsqlz9d",
+      "isrc": "FR2X42123584",
+      "explicit_id": null,
+      "mirror_indices": [
+        10,
+        11
+      ],
+      "file": "tracks/79405433",
+      "offset_ms": 0,
+      "duration_ms": 167915,
+      "needs_offset_review": true,
+      "title": "1 из Легенд",
+      "artists": [
+        "PHARAOH"
       ]
     },
     {
@@ -10830,6 +13571,24 @@
       ]
     },
     {
+      "id": "5S1THqT5tiHvtjV0upzOK1",
+      "isrc": "RUA012100356",
+      "explicit_id": null,
+      "mirror_indices": [
+        14,
+        15
+      ],
+      "file": "tracks/81936383",
+      "offset_ms": 0,
+      "duration_ms": 142687,
+      "needs_offset_review": true,
+      "title": "Спиттин (feat. MAYOT)",
+      "artists": [
+        "OG Buda",
+        "MAYOT"
+      ]
+    },
+    {
       "id": "5SBJ4zf6RhRSBXXUHZXu2K",
       "isrc": "FRX762018583",
       "explicit_id": null,
@@ -10878,6 +13637,23 @@
       "title": "Splinter Cell",
       "artists": [
         "YUNG TRAPPA"
+      ]
+    },
+    {
+      "id": "5SqWIPYUFoRyNqGdETmtJ7",
+      "isrc": "RUA012100939",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/92607043",
+      "offset_ms": 0,
+      "duration_ms": 115966,
+      "needs_offset_review": true,
+      "title": "TRAXXXMANIA",
+      "artists": [
+        "GONE.Fludd"
       ]
     },
     {
@@ -10932,6 +13708,23 @@
       ]
     },
     {
+      "id": "5U3NcrdPNeml6Jx8PDdUv4",
+      "isrc": "RUA1D2113418",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80585529",
+      "offset_ms": 0,
+      "duration_ms": 176434,
+      "needs_offset_review": true,
+      "title": "В путь",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "5UbyaMrzvv64DuTTeT6HeF",
       "isrc": "RUA1D1903066",
       "explicit_id": null,
@@ -10944,6 +13737,23 @@
       "duration_ms": 181029,
       "needs_offset_review": true,
       "title": "Под землёй",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
+      "id": "5V8tpjIaZVKcHTXLyHg5r7",
+      "isrc": "RUA1D2113429",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80585545",
+      "offset_ms": 0,
+      "duration_ms": 165347,
+      "needs_offset_review": true,
+      "title": "Разглагольствуем",
       "artists": [
         "УННВ"
       ]
@@ -11121,6 +13931,42 @@
       ]
     },
     {
+      "id": "5Z8YDahqRCzMQRwKZPk5dC",
+      "isrc": "RUA012100969",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/93556493",
+      "offset_ms": 0,
+      "duration_ms": 134723,
+      "needs_offset_review": true,
+      "title": "Million",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
+      ]
+    },
+    {
+      "id": "5ZIwBYmJy1a2M2ilWK1ha7",
+      "isrc": "RUB422100751",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/80159692",
+      "offset_ms": 0,
+      "duration_ms": 144042,
+      "needs_offset_review": true,
+      "title": "КОТЬ КОТЬ [Prod. by swaggo, Juvy Cather, 22Cartel, Neet.ro]",
+      "artists": [
+        "SODA LUV",
+        "163ONMYNECK"
+      ]
+    },
+    {
       "id": "5ZWXwsRN29N15TkUAFwOfi",
       "isrc": "RUA1D1903325",
       "explicit_id": null,
@@ -11153,6 +13999,24 @@
       "artists": [
         "Big Baby Tape",
         "Boulevard Depo"
+      ]
+    },
+    {
+      "id": "5aqxtkbO1odHKAfU6R6GQK",
+      "isrc": "RUUM72100021",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/77009786",
+      "offset_ms": 0,
+      "duration_ms": 161499,
+      "needs_offset_review": true,
+      "title": "Терминал",
+      "artists": [
+        "LILDRUGHILL",
+        "ROCKET"
       ]
     },
     {
@@ -11333,6 +14197,24 @@
       ]
     },
     {
+      "id": "5gQD3Ufkq8z6GulmREOh9O",
+      "isrc": "RUB422100753",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/80159694",
+      "offset_ms": 0,
+      "duration_ms": 119886,
+      "needs_offset_review": true,
+      "title": "ОСУЖДАЮ [Prod. by Heronwater]",
+      "artists": [
+        "SODA LUV",
+        "BUSTER"
+      ]
+    },
+    {
       "id": "5hDph8fquHyv2Vd4Ys3i2z",
       "isrc": "FR2X41787602",
       "explicit_id": null,
@@ -11384,6 +14266,24 @@
       "title": "Кайф",
       "artists": [
         "YUNG TRAPPA"
+      ]
+    },
+    {
+      "id": "5htjYEycQE5QWoPXXmX0gE",
+      "isrc": "FRX282165443",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/87557146",
+      "offset_ms": 0,
+      "duration_ms": 202292,
+      "needs_offset_review": true,
+      "title": "Весна",
+      "artists": [
+        "МУККА",
+        "Три дня дождя"
       ]
     },
     {
@@ -11635,6 +14535,42 @@
       ]
     },
     {
+      "id": "5nsQRw5SHKMex2BVHXRKHV",
+      "isrc": "FR59R2144881",
+      "explicit_id": null,
+      "mirror_indices": [
+        0,
+        1
+      ],
+      "file": "tracks/80200514",
+      "offset_ms": 0,
+      "duration_ms": 209058,
+      "needs_offset_review": true,
+      "title": "Грув",
+      "artists": [
+        "BANYA/ВГРЯЗЬ",
+        "Фаст Альберто"
+      ]
+    },
+    {
+      "id": "5o4IuDqjOIRnIFY16lApgk",
+      "isrc": "RUB422100178",
+      "explicit_id": null,
+      "mirror_indices": [
+        6,
+        7
+      ],
+      "file": "tracks/77389381",
+      "offset_ms": 0,
+      "duration_ms": 170606,
+      "needs_offset_review": true,
+      "title": "Баблгам (prod. by PunksGotVibes)",
+      "artists": [
+        "PINQ",
+        "LOVV66"
+      ]
+    },
+    {
       "id": "5p2uCis4ErCQcVJbSXYnw9",
       "isrc": "FR6V82363189",
       "explicit_id": null,
@@ -11653,6 +14589,23 @@
       ]
     },
     {
+      "id": "5pIo1bE9nrMBuQq763oXaS",
+      "isrc": "RUA012100479",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/83832124",
+      "offset_ms": 0,
+      "duration_ms": 129512,
+      "needs_offset_review": true,
+      "title": "Трап Трап",
+      "artists": [
+        "LOVV66"
+      ]
+    },
+    {
       "id": "5pXOUmqFhRnIZXia4Xa01G",
       "isrc": "FR10S1920494",
       "explicit_id": null,
@@ -11667,6 +14620,40 @@
       "title": "Дефибриллятор мозга",
       "artists": [
         "Джизус"
+      ]
+    },
+    {
+      "id": "5qQw5hdgq3dBSIctE0ChBP",
+      "isrc": "RUA1D2113408",
+      "explicit_id": null,
+      "mirror_indices": [
+        24,
+        25
+      ],
+      "file": "tracks/80585505",
+      "offset_ms": 0,
+      "duration_ms": 99918,
+      "needs_offset_review": true,
+      "title": "Активация",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
+      "id": "5qRsOGBUldbeTOhi02jCtv",
+      "isrc": "FR96X2130521",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/83775793",
+      "offset_ms": 0,
+      "duration_ms": 160013,
+      "needs_offset_review": true,
+      "title": "хочу тебя",
+      "artists": [
+        "playingtheangel"
       ]
     },
     {
@@ -11983,6 +14970,23 @@
       ]
     },
     {
+      "id": "5yBpFan0XUEhTaXtN4tWCB",
+      "isrc": "RUA1D2113425",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80585541",
+      "offset_ms": 0,
+      "duration_ms": 98847,
+      "needs_offset_review": true,
+      "title": "Андрей",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "5yX7tRXP1zspkoBQunPEK6",
       "isrc": "RUA1D1919612",
       "explicit_id": null,
@@ -12103,6 +15107,23 @@
       ]
     },
     {
+      "id": "62NjXFkJjYBywClCOlGPqg",
+      "isrc": "DEP551922808",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/80849470",
+      "offset_ms": 0,
+      "duration_ms": 98664,
+      "needs_offset_review": true,
+      "title": "Жвачка",
+      "artists": [
+        "17 SEVENTEEN"
+      ]
+    },
+    {
       "id": "62RfnYj0tMA9dA0d9EERT5",
       "isrc": "RUA592001064",
       "explicit_id": null,
@@ -12140,6 +15161,23 @@
       ]
     },
     {
+      "id": "63DBgyCZEtGQiw6TSwCdgk",
+      "isrc": "FRX282132395",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/86503267",
+      "offset_ms": 0,
+      "duration_ms": 128757,
+      "needs_offset_review": true,
+      "title": "Анимешница",
+      "artists": [
+        "нексюша"
+      ]
+    },
+    {
       "id": "63SydMJRdlyWmAbZXf7LOR",
       "isrc": "RUAJF2660855",
       "explicit_id": null,
@@ -12155,6 +15193,23 @@
       "artists": [
         "Crash",
         "УННВ"
+      ]
+    },
+    {
+      "id": "64BFHcMvHps0TtHFNyC7HA",
+      "isrc": "QM7282183426",
+      "explicit_id": null,
+      "mirror_indices": [
+        28,
+        29
+      ],
+      "file": "tracks/85025192",
+      "offset_ms": 0,
+      "duration_ms": 203732,
+      "needs_offset_review": true,
+      "title": "Пушка",
+      "artists": [
+        "10AGE"
       ]
     },
     {
@@ -12298,6 +15353,23 @@
       ]
     },
     {
+      "id": "68zlAfjSW95BixbIyou3CS",
+      "isrc": "QMDA62101792",
+      "explicit_id": null,
+      "mirror_indices": [
+        16,
+        17
+      ],
+      "file": "tracks/90842069",
+      "offset_ms": 0,
+      "duration_ms": 198000,
+      "needs_offset_review": true,
+      "title": "Dirty girls",
+      "artists": [
+        "Lida"
+      ]
+    },
+    {
       "id": "692Ibb7dUPcdFaR5bC9jTC",
       "isrc": "RUA591900239",
       "explicit_id": null,
@@ -12312,6 +15384,24 @@
       "title": "Катафалк (Prod. by Highself)",
       "artists": [
         "Boulevard Depo"
+      ]
+    },
+    {
+      "id": "69BN8YIGp3Whg8fbTG8cm9",
+      "isrc": "QM4TW2133266",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/76711329",
+      "offset_ms": 0,
+      "duration_ms": 171000,
+      "needs_offset_review": true,
+      "title": "Я хочу быть Д",
+      "artists": [
+        "ЛСП",
+        "Lida"
       ]
     },
     {
@@ -12488,6 +15578,23 @@
       ]
     },
     {
+      "id": "6GG8I9NZIkTQxtwfTvPdQ7",
+      "isrc": "TCACE1539093",
+      "explicit_id": null,
+      "mirror_indices": [
+        8,
+        9
+      ],
+      "file": "tracks/81874005",
+      "offset_ms": 0,
+      "duration_ms": 228368,
+      "needs_offset_review": true,
+      "title": "Ничего или всё",
+      "artists": [
+        "Yanix"
+      ]
+    },
+    {
       "id": "6GJMiDbzV4xQwxc0NsiTCm",
       "isrc": "RUA1D1903006",
       "explicit_id": null,
@@ -12572,6 +15679,23 @@
       "artists": [
         "Ноггано",
         "QP"
+      ]
+    },
+    {
+      "id": "6K31RrXcsZpy2c7l4YDGli",
+      "isrc": "FR59R2146932",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/80408120",
+      "offset_ms": 0,
+      "duration_ms": 212741,
+      "needs_offset_review": true,
+      "title": "Русская боль",
+      "artists": [
+        "Sellout"
       ]
     },
     {
@@ -13060,6 +16184,23 @@
       "artists": [
         "playingtheangel",
         "РЭЙДИ"
+      ]
+    },
+    {
+      "id": "6aQUlB2V53IbQADmMUdzf4",
+      "isrc": "QMFME2158637",
+      "explicit_id": null,
+      "mirror_indices": [
+        26,
+        27
+      ],
+      "file": "tracks/88057589",
+      "offset_ms": 0,
+      "duration_ms": 121617,
+      "needs_offset_review": true,
+      "title": "Вот она",
+      "artists": [
+        "zavet"
       ]
     },
     {
@@ -13566,6 +16707,23 @@
       ]
     },
     {
+      "id": "6owT1tyCrYpNbrzhzlMRjO",
+      "isrc": "QM6MZ2194219",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/81292490",
+      "offset_ms": 0,
+      "duration_ms": 161646,
+      "needs_offset_review": true,
+      "title": "пинк",
+      "artists": [
+        "Lida"
+      ]
+    },
+    {
       "id": "6qMiTDbp7gOw1vGdKcSwJo",
       "isrc": "FR2X41871394",
       "explicit_id": null,
@@ -13580,6 +16738,23 @@
       "title": "Present",
       "artists": [
         "Константа"
+      ]
+    },
+    {
+      "id": "6qbIECewSOpuBhWaU98Sp8",
+      "isrc": "RUA582101204",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/83836678",
+      "offset_ms": 0,
+      "duration_ms": 123141,
+      "needs_offset_review": true,
+      "title": "HUBLOT",
+      "artists": [
+        "MORGENSHTERN"
       ]
     },
     {
@@ -13632,6 +16807,24 @@
       "artists": [
         "Скриптонит",
         "104"
+      ]
+    },
+    {
+      "id": "6sEYquq31b5mrPqYqOHLvX",
+      "isrc": "SMRUS0069426",
+      "explicit_id": null,
+      "mirror_indices": [
+        20,
+        21
+      ],
+      "file": "tracks/91779145",
+      "offset_ms": 0,
+      "duration_ms": 178000,
+      "needs_offset_review": true,
+      "title": "Горе от ума",
+      "artists": [
+        "Jamik",
+        "ВесЪ"
       ]
     },
     {
@@ -13776,6 +16969,24 @@
       ]
     },
     {
+      "id": "6wqegdGSfxfPWEswQyXT7w",
+      "isrc": "RUA012100343",
+      "explicit_id": null,
+      "mirror_indices": [
+        32,
+        33
+      ],
+      "file": "tracks/81936403",
+      "offset_ms": 0,
+      "duration_ms": 223714,
+      "needs_offset_review": true,
+      "title": "Воссап (feat. Платина)",
+      "artists": [
+        "OG Buda",
+        "Платина"
+      ]
+    },
+    {
       "id": "6xHvTrFLV1nDh7KdhTcB6Z",
       "isrc": "RUB521212993",
       "explicit_id": null,
@@ -13842,6 +17053,25 @@
       "title": "Если чё",
       "artists": [
         "4К"
+      ]
+    },
+    {
+      "id": "6zBavjGjvTIZxmgdrVw8eB",
+      "isrc": "RUB422101748",
+      "explicit_id": null,
+      "mirror_indices": [
+        6,
+        7
+      ],
+      "file": "tracks/85971534",
+      "offset_ms": 0,
+      "duration_ms": 149577,
+      "needs_offset_review": true,
+      "title": "Hot Wheels (prod. by chronic)",
+      "artists": [
+        "SEEMEE",
+        "163ONMYNECK",
+        "Scally Milano"
       ]
     },
     {
@@ -13985,6 +17215,41 @@
       ]
     },
     {
+      "id": "721LbRHBKXBxLEuRGd1lPL",
+      "isrc": "QMDA62172046",
+      "explicit_id": null,
+      "mirror_indices": [
+        30,
+        31
+      ],
+      "file": "tracks/93453294",
+      "offset_ms": 0,
+      "duration_ms": 154581,
+      "needs_offset_review": true,
+      "title": "Выдр King",
+      "artists": [
+        "Воровская лапа",
+        "Валентин Дядька"
+      ]
+    },
+    {
+      "id": "72METX9eQCj99cp6B2CZlX",
+      "isrc": "QMDA62124693",
+      "explicit_id": null,
+      "mirror_indices": [
+        2,
+        3
+      ],
+      "file": "tracks/91546571",
+      "offset_ms": 0,
+      "duration_ms": 236826,
+      "needs_offset_review": true,
+      "title": "Жить как депутат",
+      "artists": [
+        "Криминальный бит"
+      ]
+    },
+    {
       "id": "72ppqoyUOeQGpCQ8r4Esno",
       "isrc": "QMPU51200101",
       "explicit_id": null,
@@ -14105,6 +17370,24 @@
       ]
     },
     {
+      "id": "75aAgmAokiMYYIfS1n1VCd",
+      "isrc": "SMRUS0070095",
+      "explicit_id": null,
+      "mirror_indices": [
+        8,
+        9
+      ],
+      "file": "tracks/95670484",
+      "offset_ms": 0,
+      "duration_ms": 189289,
+      "needs_offset_review": true,
+      "title": "Прядь (Prod. by Killtrip)",
+      "artists": [
+        "DIOR",
+        "CAPTOWN"
+      ]
+    },
+    {
       "id": "76Wb9oJZr6YVihJs0zGzzJ",
       "isrc": "TCADF1702379",
       "explicit_id": null,
@@ -14121,6 +17404,23 @@
         "GONE.Fludd",
         "M00NCHILD",
         "Superior.Cat.Proteus"
+      ]
+    },
+    {
+      "id": "76skAdZzuABkeJiJxDBYUJ",
+      "isrc": "RUUM72100780",
+      "explicit_id": null,
+      "mirror_indices": [
+        40,
+        41
+      ],
+      "file": "tracks/91519011",
+      "offset_ms": 0,
+      "duration_ms": 116018,
+      "needs_offset_review": true,
+      "title": "Капли",
+      "artists": [
+        "17 SEVENTEEN"
       ]
     },
     {
@@ -14173,6 +17473,40 @@
       "title": "ONE LOVE",
       "artists": [
         "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "77aofYbzKCKvAqKaHtx0Cc",
+      "isrc": "RUA1D2113422",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80585538",
+      "offset_ms": 0,
+      "duration_ms": 214439,
+      "needs_offset_review": true,
+      "title": "Мы сами в ахуе",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
+      "id": "78gDp7tT1QIUwVJwNYXxOR",
+      "isrc": "FR2X42123582",
+      "explicit_id": null,
+      "mirror_indices": [
+        28,
+        29
+      ],
+      "file": "tracks/79405423",
+      "offset_ms": 0,
+      "duration_ms": 150495,
+      "needs_offset_review": true,
+      "title": "Route 333 OST",
+      "artists": [
+        "PHARAOH"
       ]
     },
     {
@@ -14521,6 +17855,57 @@
       ]
     },
     {
+      "id": "7EJouSvbyUuzK3xsTUDrfl",
+      "isrc": "RUA012101013",
+      "explicit_id": null,
+      "mirror_indices": [
+        26,
+        27
+      ],
+      "file": "tracks/93012496",
+      "offset_ms": 0,
+      "duration_ms": 155769,
+      "needs_offset_review": true,
+      "title": "А у нас на районе",
+      "artists": [
+        "Кишлак"
+      ]
+    },
+    {
+      "id": "7EOdov58hAW4Ld9XeKGiZT",
+      "isrc": "RUA012100033",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/77381036",
+      "offset_ms": 0,
+      "duration_ms": 124000,
+      "needs_offset_review": true,
+      "title": "DREAM GARDEN",
+      "artists": [
+        "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "7EhsIpv1vEaclEeP19gbMu",
+      "isrc": "RUA582101212",
+      "explicit_id": null,
+      "mirror_indices": [
+        42,
+        43
+      ],
+      "file": "tracks/83836719",
+      "offset_ms": 0,
+      "duration_ms": 169067,
+      "needs_offset_review": true,
+      "title": "КОГДА НАС ОТПУСТИТ",
+      "artists": [
+        "MORGENSHTERN"
+      ]
+    },
+    {
       "id": "7Er66Ar0Om6wfNRarb1p64",
       "isrc": "FR59R1612697",
       "explicit_id": null,
@@ -14589,6 +17974,23 @@
       "title": "12 июня 1997",
       "artists": [
         "Джизус"
+      ]
+    },
+    {
+      "id": "7GQY5kKP1uZGWSvZ5tOxsN",
+      "isrc": "RUA012100514",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/84382255",
+      "offset_ms": 0,
+      "duration_ms": 128081,
+      "needs_offset_review": true,
+      "title": "Плохая Сука",
+      "artists": [
+        "GONE.Fludd"
       ]
     },
     {
@@ -14816,6 +18218,23 @@
       ]
     },
     {
+      "id": "7az15dv8MWR9arUYvpbVSv",
+      "isrc": "FR96X2164083",
+      "explicit_id": null,
+      "mirror_indices": [
+        26,
+        27
+      ],
+      "file": "tracks/83950837",
+      "offset_ms": 0,
+      "duration_ms": 166593,
+      "needs_offset_review": true,
+      "title": "Театр теней",
+      "artists": [
+        "Три дня дождя"
+      ]
+    },
+    {
       "id": "7c6MKJj0OtORDt8WJYTUzo",
       "isrc": "QZHZ31909320",
       "explicit_id": null,
@@ -14958,6 +18377,23 @@
       ]
     },
     {
+      "id": "7dlWU1TajlUGPXKa6jVbUR",
+      "isrc": "USHM22125472",
+      "explicit_id": null,
+      "mirror_indices": [
+        22,
+        23
+      ],
+      "file": "tracks/83405029",
+      "offset_ms": 0,
+      "duration_ms": 170250,
+      "needs_offset_review": true,
+      "title": "И снова, Спасибо тебе",
+      "artists": [
+        "The Вепри"
+      ]
+    },
+    {
       "id": "7ee2njHQmXNV99BLxKKxZb",
       "isrc": "FRX201931242",
       "explicit_id": null,
@@ -15006,6 +18442,24 @@
       "title": "Колпак",
       "artists": [
         "MAYOT"
+      ]
+    },
+    {
+      "id": "7f6RO1cnGOZfuIhGviPlgF",
+      "isrc": "RUA582104547",
+      "explicit_id": null,
+      "mirror_indices": [
+        34,
+        35
+      ],
+      "file": "tracks/77143804",
+      "offset_ms": 0,
+      "duration_ms": 90435,
+      "needs_offset_review": true,
+      "title": "Дегенерат (DELUXE)",
+      "artists": [
+        "Джарахов",
+        "MORGENSHTERN"
       ]
     },
     {
@@ -15058,6 +18512,24 @@
       "artists": [
         "May Wave$",
         "Hoody"
+      ]
+    },
+    {
+      "id": "7giM1afPSppWJMFLtXriGC",
+      "isrc": "RUA012100993",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/93556497",
+      "offset_ms": 0,
+      "duration_ms": 151456,
+      "needs_offset_review": true,
+      "title": "Bandana",
+      "artists": [
+        "Big Baby Tape",
+        "kizaru"
       ]
     },
     {
@@ -15165,6 +18637,23 @@
       "artists": [
         "АК-47",
         "DJ Mixoid"
+      ]
+    },
+    {
+      "id": "7lA1lDttCC74nGaA2UOrYJ",
+      "isrc": "QM6N22101891",
+      "explicit_id": null,
+      "mirror_indices": [
+        36,
+        37
+      ],
+      "file": "tracks/81624799",
+      "offset_ms": 0,
+      "duration_ms": 133371,
+      "needs_offset_review": true,
+      "title": "my sweet lullaby",
+      "artists": [
+        "zavet"
       ]
     },
     {
@@ -15290,6 +18779,24 @@
       ]
     },
     {
+      "id": "7q7UfDzT07xR5wKEfxvyhl",
+      "isrc": "QMDA62172044",
+      "explicit_id": null,
+      "mirror_indices": [
+        30,
+        31
+      ],
+      "file": "tracks/93453293",
+      "offset_ms": 0,
+      "duration_ms": 138359,
+      "needs_offset_review": true,
+      "title": "На чиле",
+      "artists": [
+        "Воровская лапа",
+        "Уличный МО"
+      ]
+    },
+    {
       "id": "7qNtoaXRfXEzgqFfVjV5TR",
       "isrc": "QM7281569256",
       "explicit_id": null,
@@ -15409,6 +18916,23 @@
       ]
     },
     {
+      "id": "7tiRnzX0Uv7L0DQ6sNRjZ1",
+      "isrc": "RUA1D2113413",
+      "explicit_id": null,
+      "mirror_indices": [
+        4,
+        5
+      ],
+      "file": "tracks/80585512",
+      "offset_ms": 0,
+      "duration_ms": 226694,
+      "needs_offset_review": true,
+      "title": "Со стороны",
+      "artists": [
+        "УННВ"
+      ]
+    },
+    {
       "id": "7tszwtinWQ0dCS74rl8Kl8",
       "isrc": "RUA591801771",
       "explicit_id": null,
@@ -15474,6 +18998,23 @@
       "duration_ms": 217079,
       "needs_offset_review": true,
       "title": "ПАЦАНЫ II",
+      "artists": [
+        "GONE.Fludd"
+      ]
+    },
+    {
+      "id": "7vJfLRihYsxQAPaGrR22TY",
+      "isrc": "RUA012100130",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/78121936",
+      "offset_ms": 0,
+      "duration_ms": 217404,
+      "needs_offset_review": true,
+      "title": "Пацаны II",
       "artists": [
         "GONE.Fludd"
       ]
@@ -15550,6 +19091,60 @@
       ]
     },
     {
+      "id": "7xBRVOUBCdA3nhaDrtX6eZ",
+      "isrc": "RUA012101050",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/93993701",
+      "offset_ms": 0,
+      "duration_ms": 152451,
+      "needs_offset_review": true,
+      "title": "Разбитое сердце",
+      "artists": [
+        "OVERHILL",
+        "Криспи",
+        "Экси",
+        "PUSSYKILLER"
+      ]
+    },
+    {
+      "id": "7xDv9WfaacwcxM3jlFst3O",
+      "isrc": "QMFME2181539",
+      "explicit_id": null,
+      "mirror_indices": [
+        38,
+        39
+      ],
+      "file": "tracks/88975675",
+      "offset_ms": 0,
+      "duration_ms": 179191,
+      "needs_offset_review": true,
+      "title": "Вредные привычки",
+      "artists": [
+        "Markul"
+      ]
+    },
+    {
+      "id": "7xHVkHUrBuILFBkaIzcQDG",
+      "isrc": "FRX202150126",
+      "explicit_id": null,
+      "mirror_indices": [
+        14,
+        15
+      ],
+      "file": "tracks/84980693",
+      "offset_ms": 0,
+      "duration_ms": 122932,
+      "needs_offset_review": true,
+      "title": "Револьвер",
+      "artists": [
+        "badCurt"
+      ]
+    },
+    {
       "id": "7xKJb4FG1jojTDJxiLBMT5",
       "isrc": "RUA1D1903308",
       "explicit_id": null,
@@ -15581,6 +19176,23 @@
       "title": "Цветами радуги",
       "artists": [
         "pyrokinesis"
+      ]
+    },
+    {
+      "id": "7y77waJTnSKBGDs3vYR7VN",
+      "isrc": "RUA1D2113400",
+      "explicit_id": null,
+      "mirror_indices": [
+        12,
+        13
+      ],
+      "file": "tracks/80585490",
+      "offset_ms": 0,
+      "duration_ms": 122018,
+      "needs_offset_review": true,
+      "title": "Муза",
+      "artists": [
+        "УННВ"
       ]
     },
     {
@@ -52871,317 +56483,6 @@
       ]
     },
     {
-      "id": "ym:76711329",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/76711329",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Я хочу быть Д",
-      "artists": [
-        "ЛСП",
-        "Lida"
-      ]
-    },
-    {
-      "id": "ym:76780018",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/76780018",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "96 слёз",
-      "artists": [
-        "zavet"
-      ]
-    },
-    {
-      "id": "ym:76780022",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/76780022",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "gotika interlude",
-      "artists": [
-        "zavet"
-      ]
-    },
-    {
-      "id": "ym:76788657",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/76788657",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Пули",
-      "artists": [
-        "ЛАУД",
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:77009786",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/77009786",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Терминал",
-      "artists": [
-        "LILDRUGHILL",
-        "ROCKET"
-      ]
-    },
-    {
-      "id": "ym:77009791",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/77009791",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Выходной",
-      "artists": [
-        "LILDRUGHILL"
-      ]
-    },
-    {
-      "id": "ym:77031721",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        28,
-        29
-      ],
-      "file": "tracks/77031721",
-      "offset_ms": 0,
-      "duration_ms": 112083,
-      "needs_offset_review": true,
-      "title": "Дерьмо (prod. by TonySouljah)",
-      "artists": [
-        "SEEMEE"
-      ]
-    },
-    {
-      "id": "ym:77054879",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/77054879",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Бумеранг",
-      "artists": [
-        "Markul"
-      ]
-    },
-    {
-      "id": "ym:77143804",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/77143804",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Дегенерат (DELUXE)",
-      "artists": [
-        "Джарахов",
-        "MORGENSHTERN"
-      ]
-    },
-    {
-      "id": "ym:77152618",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/77152618",
-      "offset_ms": 0,
-      "duration_ms": 202449,
-      "needs_offset_review": true,
-      "title": "Поле чудес",
-      "artists": [
-        "GSPD"
-      ]
-    },
-    {
-      "id": "ym:77226183",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        2,
-        3
-      ],
-      "file": "tracks/77226183",
-      "offset_ms": 0,
-      "duration_ms": 135327,
-      "needs_offset_review": true,
-      "title": "Разная дрянь",
-      "artists": [
-        "CAPTOWN"
-      ]
-    },
-    {
-      "id": "ym:77232310",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        10,
-        11
-      ],
-      "file": "tracks/77232310",
-      "offset_ms": 0,
-      "duration_ms": 149185,
-      "needs_offset_review": true,
-      "title": "вера",
-      "artists": [
-        "валюта скуратов"
-      ]
-    },
-    {
-      "id": "ym:77381036",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/77381036",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "DREAM GARDEN",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:77389381",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        6,
-        7
-      ],
-      "file": "tracks/77389381",
-      "offset_ms": 0,
-      "duration_ms": 170606,
-      "needs_offset_review": true,
-      "title": "Баблгам (prod. by PunksGotVibes)",
-      "artists": [
-        "PINQ",
-        "LOVV66"
-      ]
-    },
-    {
-      "id": "ym:77714318",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/77714318",
-      "offset_ms": 0,
-      "duration_ms": 171847,
-      "needs_offset_review": true,
-      "title": "BANDEMIC",
-      "artists": [
-        "TELLY GRAVE"
-      ]
-    },
-    {
-      "id": "ym:78121929",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/78121929",
-      "offset_ms": 0,
-      "duration_ms": 132609,
-      "needs_offset_review": true,
-      "title": "СОК",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:78121932",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/78121932",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "CHILL",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:78121936",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/78121936",
-      "offset_ms": 0,
-      "duration_ms": 217404,
-      "needs_offset_review": true,
-      "title": "Пацаны II",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
       "id": "ym:78489529",
       "isrc": null,
       "explicit_id": null,
@@ -53233,144 +56534,6 @@
       ]
     },
     {
-      "id": "ym:78608850",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/78608850",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Нету интереса",
-      "artists": [
-        "10AGE"
-      ]
-    },
-    {
-      "id": "ym:78745768",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/78745768",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Foncé",
-      "artists": [
-        "rizza"
-      ]
-    },
-    {
-      "id": "ym:78871330",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/78871330",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Эми",
-      "artists": [
-        "PHARAOH"
-      ]
-    },
-    {
-      "id": "ym:79173108",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/79173108",
-      "offset_ms": 0,
-      "duration_ms": 147148,
-      "needs_offset_review": true,
-      "title": "Виктория сикрет",
-      "artists": [
-        "163ONMYNECK",
-        "OG Buda",
-        "THRILL PILL"
-      ]
-    },
-    {
-      "id": "ym:79405420",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/79405420",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Нет Сердца",
-      "artists": [
-        "PHARAOH"
-      ]
-    },
-    {
-      "id": "ym:79405423",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        28,
-        29
-      ],
-      "file": "tracks/79405423",
-      "offset_ms": 0,
-      "duration_ms": 150495,
-      "needs_offset_review": true,
-      "title": "Route 333 OST",
-      "artists": [
-        "PHARAOH"
-      ]
-    },
-    {
-      "id": "ym:79405433",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        10,
-        11
-      ],
-      "file": "tracks/79405433",
-      "offset_ms": 0,
-      "duration_ms": 167915,
-      "needs_offset_review": true,
-      "title": "1 из Легенд",
-      "artists": [
-        "PHARAOH"
-      ]
-    },
-    {
-      "id": "ym:79405443",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/79405443",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "ДНМП",
-      "artists": [
-        "PHARAOH"
-      ]
-    },
-    {
       "id": "ym:79415117",
       "isrc": null,
       "explicit_id": null,
@@ -53385,802 +56548,6 @@
       "title": "Вселенная",
       "artists": [
         "МУККА"
-      ]
-    },
-    {
-      "id": "ym:79454404",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        24,
-        25
-      ],
-      "file": "tracks/79454404",
-      "offset_ms": 0,
-      "duration_ms": 169535,
-      "needs_offset_review": true,
-      "title": "Крем",
-      "artists": [
-        "3TERNITY",
-        "хочуспать"
-      ]
-    },
-    {
-      "id": "ym:79841359",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/79841359",
-      "offset_ms": 0,
-      "duration_ms": 139624,
-      "needs_offset_review": true,
-      "title": "BOMB",
-      "artists": [
-        "ROCKET"
-      ]
-    },
-    {
-      "id": "ym:79932386",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/79932386",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Почему ты еще не фанат?",
-      "artists": [
-        "Серега Пират"
-      ]
-    },
-    {
-      "id": "ym:79980729",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/79980729",
-      "offset_ms": 0,
-      "duration_ms": 170269,
-      "needs_offset_review": true,
-      "title": "Кислотный сет",
-      "artists": [
-        "playingtheangel",
-        "RORY"
-      ]
-    },
-    {
-      "id": "ym:80159691",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80159691",
-      "offset_ms": 0,
-      "duration_ms": 185600,
-      "needs_offset_review": true,
-      "title": "G-SHOKK [Prod. by gob wants nothing, audiodealers]",
-      "artists": [
-        "SODA LUV",
-        "OG Buda"
-      ]
-    },
-    {
-      "id": "ym:80159692",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/80159692",
-      "offset_ms": 0,
-      "duration_ms": 144042,
-      "needs_offset_review": true,
-      "title": "КОТЬ КОТЬ [Prod. by swaggo, Juvy Cather, 22Cartel, Neet.ro]",
-      "artists": [
-        "SODA LUV",
-        "163ONMYNECK"
-      ]
-    },
-    {
-      "id": "ym:80159693",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/80159693",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "ГЕРМАФРОДИТ [Prod. by gob wants nothing, Wex]",
-      "artists": [
-        "SODA LUV",
-        "Scally Milano"
-      ]
-    },
-    {
-      "id": "ym:80159694",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/80159694",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "ОСУЖДАЮ [Prod. by Heronwater]",
-      "artists": [
-        "SODA LUV",
-        "BUSTER"
-      ]
-    },
-    {
-      "id": "ym:80200514",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80200514",
-      "offset_ms": 0,
-      "duration_ms": 209058,
-      "needs_offset_review": true,
-      "title": "Грув",
-      "artists": [
-        "BANYA/ВГРЯЗЬ",
-        "Фаст Альберто"
-      ]
-    },
-    {
-      "id": "ym:80305534",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/80305534",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Когда еду на бабках",
-      "artists": [
-        "Metox"
-      ]
-    },
-    {
-      "id": "ym:80408120",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/80408120",
-      "offset_ms": 0,
-      "duration_ms": 212741,
-      "needs_offset_review": true,
-      "title": "Русская боль",
-      "artists": [
-        "Sellout"
-      ]
-    },
-    {
-      "id": "ym:80585489",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/80585489",
-      "offset_ms": 0,
-      "duration_ms": 216033,
-      "needs_offset_review": true,
-      "title": "Целлофановая весна",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585490",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/80585490",
-      "offset_ms": 0,
-      "duration_ms": 122018,
-      "needs_offset_review": true,
-      "title": "Муза",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585492",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80585492",
-      "offset_ms": 0,
-      "duration_ms": 202513,
-      "needs_offset_review": true,
-      "title": "Нутро",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585495",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        2,
-        3
-      ],
-      "file": "tracks/80585495",
-      "offset_ms": 0,
-      "duration_ms": 180820,
-      "needs_offset_review": true,
-      "title": "Ожирение",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585501",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        28,
-        29
-      ],
-      "file": "tracks/80585501",
-      "offset_ms": 0,
-      "duration_ms": 179540,
-      "needs_offset_review": true,
-      "title": "Пиздатые педали",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585502",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/80585502",
-      "offset_ms": 0,
-      "duration_ms": 177894,
-      "needs_offset_review": true,
-      "title": "Объедки",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585504",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/80585504",
-      "offset_ms": 0,
-      "duration_ms": 288235,
-      "needs_offset_review": true,
-      "title": "Фрэш",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585505",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        24,
-        25
-      ],
-      "file": "tracks/80585505",
-      "offset_ms": 0,
-      "duration_ms": 99918,
-      "needs_offset_review": true,
-      "title": "Активация",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585507",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        14,
-        15
-      ],
-      "file": "tracks/80585507",
-      "offset_ms": 0,
-      "duration_ms": 209711,
-      "needs_offset_review": true,
-      "title": "Заруби на носу",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585510",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/80585510",
-      "offset_ms": 0,
-      "duration_ms": 277002,
-      "needs_offset_review": true,
-      "title": "Свобода",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585512",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80585512",
-      "offset_ms": 0,
-      "duration_ms": 226694,
-      "needs_offset_review": true,
-      "title": "Со стороны",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585513",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80585513",
-      "offset_ms": 0,
-      "duration_ms": 138684,
-      "needs_offset_review": true,
-      "title": "Трупак",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585517",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/80585517",
-      "offset_ms": 0,
-      "duration_ms": 245499,
-      "needs_offset_review": true,
-      "title": "Секрет или тайна",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585525",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/80585525",
-      "offset_ms": 0,
-      "duration_ms": 258429,
-      "needs_offset_review": true,
-      "title": "Правдивая",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585529",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80585529",
-      "offset_ms": 0,
-      "duration_ms": 176434,
-      "needs_offset_review": true,
-      "title": "В путь",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585532",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80585532",
-      "offset_ms": 0,
-      "duration_ms": 258247,
-      "needs_offset_review": true,
-      "title": "Станция бульвар малина",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585538",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80585538",
-      "offset_ms": 0,
-      "duration_ms": 214439,
-      "needs_offset_review": true,
-      "title": "Мы сами в ахуе",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585539",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80585539",
-      "offset_ms": 0,
-      "duration_ms": 154697,
-      "needs_offset_review": true,
-      "title": "Бахвальство",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585540",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80585540",
-      "offset_ms": 0,
-      "duration_ms": 213640,
-      "needs_offset_review": true,
-      "title": "В палисадник со свечой",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585541",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80585541",
-      "offset_ms": 0,
-      "duration_ms": 98847,
-      "needs_offset_review": true,
-      "title": "Андрей",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585542",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/80585542",
-      "offset_ms": 0,
-      "duration_ms": 141573,
-      "needs_offset_review": true,
-      "title": "Зуд",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585543",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80585543",
-      "offset_ms": 0,
-      "duration_ms": 194100,
-      "needs_offset_review": true,
-      "title": "ХОПИЦЬХАПОК",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585545",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80585545",
-      "offset_ms": 0,
-      "duration_ms": 165347,
-      "needs_offset_review": true,
-      "title": "Разглагольствуем",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585546",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80585546",
-      "offset_ms": 0,
-      "duration_ms": 160988,
-      "needs_offset_review": true,
-      "title": "Выпук",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585547",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80585547",
-      "offset_ms": 0,
-      "duration_ms": 216207,
-      "needs_offset_review": true,
-      "title": "Лирика двух негодяев",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585548",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80585548",
-      "offset_ms": 0,
-      "duration_ms": 156669,
-      "needs_offset_review": true,
-      "title": "Бас и ганджубас",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80585549",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/80585549",
-      "offset_ms": 0,
-      "duration_ms": 39539,
-      "needs_offset_review": true,
-      "title": "ЧСВНП",
-      "artists": [
-        "УННВ"
-      ]
-    },
-    {
-      "id": "ym:80849470",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/80849470",
-      "offset_ms": 0,
-      "duration_ms": 98664,
-      "needs_offset_review": true,
-      "title": "Жвачка",
-      "artists": [
-        "17 SEVENTEEN"
-      ]
-    },
-    {
-      "id": "ym:80998638",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/80998638",
-      "offset_ms": 0,
-      "duration_ms": 242965,
-      "needs_offset_review": true,
-      "title": "XXX",
-      "artists": [
-        "SALUKI",
-        "104",
-        "J. ROUH"
-      ]
-    },
-    {
-      "id": "ym:81292490",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/81292490",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "пинк",
-      "artists": [
-        "Lida"
-      ]
-    },
-    {
-      "id": "ym:81537221",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/81537221",
-      "offset_ms": 0,
-      "duration_ms": 145975,
-      "needs_offset_review": true,
-      "title": "FULL TIME",
-      "artists": [
-        "SALUKI",
-        "104"
-      ]
-    },
-    {
-      "id": "ym:81537223",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/81537223",
-      "offset_ms": 0,
-      "duration_ms": 168699,
-      "needs_offset_review": true,
-      "title": "ДОСКИ",
-      "artists": [
-        "SALUKI",
-        "104",
-        "OSA"
-      ]
-    },
-    {
-      "id": "ym:81549433",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/81549433",
-      "offset_ms": 0,
-      "duration_ms": 186387,
-      "needs_offset_review": true,
-      "title": "КАЗАНТИП",
-      "artists": [
-        "SODA LUV",
-        "SQWOZ BAB"
-      ]
-    },
-    {
-      "id": "ym:81624799",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/81624799",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "my sweet lullaby",
-      "artists": [
-        "zavet"
-      ]
-    },
-    {
-      "id": "ym:81747372",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/81747372",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Рамок нет",
-      "artists": [
-        "Скриптонит",
-        "FEDUK"
       ]
     },
     {
@@ -54235,58 +56602,6 @@
       ]
     },
     {
-      "id": "ym:81750768",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/81750768",
-      "offset_ms": 0,
-      "duration_ms": 153473,
-      "needs_offset_review": true,
-      "title": "Лирика",
-      "artists": [
-        "Xassa"
-      ]
-    },
-    {
-      "id": "ym:81772338",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/81772338",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Добро Пожаловать (Prod. by wex & treepside)",
-      "artists": [
-        "OG Buda",
-        "MAYOT"
-      ]
-    },
-    {
-      "id": "ym:81856960",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        6,
-        7
-      ],
-      "file": "tracks/81856960",
-      "offset_ms": 0,
-      "duration_ms": 321306,
-      "needs_offset_review": true,
-      "title": "Two Princes (Live; Remastered)",
-      "artists": [
-        "Spin Doctors"
-      ]
-    },
-    {
       "id": "ym:81874002",
       "isrc": null,
       "explicit_id": null,
@@ -54321,571 +56636,6 @@
       ]
     },
     {
-      "id": "ym:81874005",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        8,
-        9
-      ],
-      "file": "tracks/81874005",
-      "offset_ms": 0,
-      "duration_ms": 228368,
-      "needs_offset_review": true,
-      "title": "Ничего или всё",
-      "artists": [
-        "Yanix"
-      ]
-    },
-    {
-      "id": "ym:81874006",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        8,
-        9
-      ],
-      "file": "tracks/81874006",
-      "offset_ms": 0,
-      "duration_ms": 243685,
-      "needs_offset_review": true,
-      "title": "Мёртвые президенты",
-      "artists": [
-        "Yanix",
-        "ЛСП"
-      ]
-    },
-    {
-      "id": "ym:81936382",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        30,
-        31
-      ],
-      "file": "tracks/81936382",
-      "offset_ms": 0,
-      "duration_ms": 117029,
-      "needs_offset_review": true,
-      "title": "Интро",
-      "artists": [
-        "OG Buda"
-      ]
-    },
-    {
-      "id": "ym:81936383",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        14,
-        15
-      ],
-      "file": "tracks/81936383",
-      "offset_ms": 0,
-      "duration_ms": 142687,
-      "needs_offset_review": true,
-      "title": "Спиттин (feat. MAYOT)",
-      "artists": [
-        "OG Buda",
-        "MAYOT"
-      ]
-    },
-    {
-      "id": "ym:81936387",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/81936387",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Старшие (feat. Polyana)",
-      "artists": [
-        "OG Buda",
-        "Polyana"
-      ]
-    },
-    {
-      "id": "ym:81936397",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/81936397",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "САМП (feat. Bushido Zho)",
-      "artists": [
-        "OG Buda",
-        "BUSHIDO ZHO"
-      ]
-    },
-    {
-      "id": "ym:81936401",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/81936401",
-      "offset_ms": 0,
-      "duration_ms": 98483,
-      "needs_offset_review": true,
-      "title": "Грусть",
-      "artists": [
-        "OG Buda"
-      ]
-    },
-    {
-      "id": "ym:81936402",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/81936402",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Дабстэп (feat. Scally Milano)",
-      "artists": [
-        "OG Buda",
-        "Scally Milano"
-      ]
-    },
-    {
-      "id": "ym:81936403",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/81936403",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Воссап (feat. Платина)",
-      "artists": [
-        "OG Buda",
-        "Платина"
-      ]
-    },
-    {
-      "id": "ym:81936404",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/81936404",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Сайфер (feat. Егор Крид, SODA LUV & MAYOT)",
-      "artists": [
-        "OG Buda",
-        "SODA LUV",
-        "MAYOT",
-        "ЕГОР КРИД"
-      ]
-    },
-    {
-      "id": "ym:81936407",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/81936407",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Дзагоев",
-      "artists": [
-        "OG Buda"
-      ]
-    },
-    {
-      "id": "ym:81936409",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/81936409",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Попки (feat. MAYOT)",
-      "artists": [
-        "OG Buda",
-        "MAYOT"
-      ]
-    },
-    {
-      "id": "ym:81936412",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/81936412",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Винрар (feat. 163ONMYNECK)",
-      "artists": [
-        "OG Buda",
-        "163ONMYNECK"
-      ]
-    },
-    {
-      "id": "ym:81936417",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/81936417",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Бонус Трэк (Грясссь) (feat. SODA LUV)",
-      "artists": [
-        "OG Buda",
-        "SODA LUV"
-      ]
-    },
-    {
-      "id": "ym:82790080",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/82790080",
-      "offset_ms": 0,
-      "duration_ms": 196558,
-      "needs_offset_review": true,
-      "title": "Трап-дом",
-      "artists": [
-        "THRILL PILL",
-        "SODA LUV"
-      ]
-    },
-    {
-      "id": "ym:82790447",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/82790447",
-      "offset_ms": 0,
-      "duration_ms": 131553,
-      "needs_offset_review": true,
-      "title": "Дела восток",
-      "artists": [
-        "VTORNIK"
-      ]
-    },
-    {
-      "id": "ym:82890465",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/82890465",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Cristal & МОЁТ (Remix)",
-      "artists": [
-        "MORGENSHTERN",
-        "SODA LUV",
-        "blago white",
-        "OG Buda",
-        "MAYOT"
-      ]
-    },
-    {
-      "id": "ym:82915538",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        8,
-        9
-      ],
-      "file": "tracks/82915538",
-      "offset_ms": 0,
-      "duration_ms": 261303,
-      "needs_offset_review": true,
-      "title": "Будильник",
-      "artists": [
-        "Саша Скул",
-        "Олег Харитонов"
-      ]
-    },
-    {
-      "id": "ym:83215345",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/83215345",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Холодное оружие",
-      "artists": [
-        "Sqwore",
-        "rizza"
-      ]
-    },
-    {
-      "id": "ym:83285306",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        10,
-        11
-      ],
-      "file": "tracks/83285306",
-      "offset_ms": 0,
-      "duration_ms": 128692,
-      "needs_offset_review": true,
-      "title": "Noir",
-      "artists": [
-        "Aarne",
-        "The Limba",
-        "Markul"
-      ]
-    },
-    {
-      "id": "ym:83371036",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        42,
-        43
-      ],
-      "file": "tracks/83371036",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "БЕБЕБЕ",
-      "artists": [
-        "MORGENSHTERN"
-      ]
-    },
-    {
-      "id": "ym:83371039",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/83371039",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "РЕТРО РЕЙВ",
-      "artists": [
-        "MORGENSHTERN"
-      ]
-    },
-    {
-      "id": "ym:83405024",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/83405024",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Консьюмеризм",
-      "artists": [
-        "The Вепри"
-      ]
-    },
-    {
-      "id": "ym:83405029",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/83405029",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "И снова, Спасибо тебе",
-      "artists": [
-        "The Вепри"
-      ]
-    },
-    {
-      "id": "ym:83775793",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/83775793",
-      "offset_ms": 0,
-      "duration_ms": 160013,
-      "needs_offset_review": true,
-      "title": "хочу тебя",
-      "artists": [
-        "playingtheangel"
-      ]
-    },
-    {
-      "id": "ym:83782742",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/83782742",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Quinn",
-      "artists": [
-        "rizza"
-      ]
-    },
-    {
-      "id": "ym:83832124",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/83832124",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Трап Трап",
-      "artists": [
-        "LOVV66"
-      ]
-    },
-    {
-      "id": "ym:83836678",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/83836678",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "HUBLOT",
-      "artists": [
-        "MORGENSHTERN"
-      ]
-    },
-    {
-      "id": "ym:83836709",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/83836709",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "МАНИЯ",
-      "artists": [
-        "MORGENSHTERN"
-      ]
-    },
-    {
-      "id": "ym:83836715",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/83836715",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "У МЕНЯ НЕ ВСТАЛ",
-      "artists": [
-        "MORGENSHTERN"
-      ]
-    },
-    {
-      "id": "ym:83836719",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        42,
-        43
-      ],
-      "file": "tracks/83836719",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "КОГДА НАС ОТПУСТИТ",
-      "artists": [
-        "MORGENSHTERN"
-      ]
-    },
-    {
-      "id": "ym:83836721",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        42,
-        43
-      ],
-      "file": "tracks/83836721",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "PULL UP",
-      "artists": [
-        "MORGENSHTERN"
-      ]
-    },
-    {
       "id": "ym:83924496",
       "isrc": null,
       "explicit_id": null,
@@ -54900,23 +56650,6 @@
       "title": "Candy Flip",
       "artists": [
         "Элджей"
-      ]
-    },
-    {
-      "id": "ym:83950837",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        26,
-        27
-      ],
-      "file": "tracks/83950837",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Театр теней",
-      "artists": [
-        "Три дня дождя"
       ]
     },
     {
@@ -54937,93 +56670,6 @@
       ]
     },
     {
-      "id": "ym:84382255",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/84382255",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Плохая Сука",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:84612897",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        24,
-        25
-      ],
-      "file": "tracks/84612897",
-      "offset_ms": 0,
-      "duration_ms": 142890,
-      "needs_offset_review": true,
-      "title": "Тебе нужна любовь",
-      "artists": [
-        "ZEMA"
-      ]
-    },
-    {
-      "id": "ym:84894428",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/84894428",
-      "offset_ms": 0,
-      "duration_ms": 212571,
-      "needs_offset_review": true,
-      "title": "Стейк",
-      "artists": [
-        "Yanix",
-        "OG Buda",
-        "163ONMYNECK"
-      ]
-    },
-    {
-      "id": "ym:84980693",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        14,
-        15
-      ],
-      "file": "tracks/84980693",
-      "offset_ms": 0,
-      "duration_ms": 122932,
-      "needs_offset_review": true,
-      "title": "Револьвер",
-      "artists": [
-        "badCurt"
-      ]
-    },
-    {
-      "id": "ym:84980694",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        2,
-        3
-      ],
-      "file": "tracks/84980694",
-      "offset_ms": 0,
-      "duration_ms": 114547,
-      "needs_offset_review": true,
-      "title": "Липтон Айс",
-      "artists": [
-        "badCurt"
-      ]
-    },
-    {
       "id": "ym:84982384",
       "isrc": null,
       "explicit_id": null,
@@ -55041,148 +56687,6 @@
       ]
     },
     {
-      "id": "ym:85025192",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        28,
-        29
-      ],
-      "file": "tracks/85025192",
-      "offset_ms": 0,
-      "duration_ms": 203732,
-      "needs_offset_review": true,
-      "title": "Пушка",
-      "artists": [
-        "10AGE"
-      ]
-    },
-    {
-      "id": "ym:85095956",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/85095956",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "тачки четыре",
-      "artists": [
-        "плм"
-      ]
-    },
-    {
-      "id": "ym:85327084",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/85327084",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Кид Кади",
-      "artists": [
-        "Scally Milano",
-        "163ONMYNECK",
-        "FEARMUCH"
-      ]
-    },
-    {
-      "id": "ym:85327086",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/85327086",
-      "offset_ms": 0,
-      "duration_ms": 154096,
-      "needs_offset_review": true,
-      "title": "Скам",
-      "artists": [
-        "Scally Milano"
-      ]
-    },
-    {
-      "id": "ym:85327088",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/85327088",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Балаклава",
-      "artists": [
-        "Scally Milano"
-      ]
-    },
-    {
-      "id": "ym:85971524",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/85971524",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "WINDOWS (prod. by DooMee, TonySouljah & VisaGangBeatz)",
-      "artists": [
-        "SEEMEE",
-        "MAYOT"
-      ]
-    },
-    {
-      "id": "ym:85971534",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        6,
-        7
-      ],
-      "file": "tracks/85971534",
-      "offset_ms": 0,
-      "duration_ms": 149577,
-      "needs_offset_review": true,
-      "title": "Hot Wheels (prod. by chronic)",
-      "artists": [
-        "SEEMEE",
-        "163ONMYNECK",
-        "Scally Milano"
-      ]
-    },
-    {
-      "id": "ym:85971535",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/85971535",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Битбокс (prod. by chronic)",
-      "artists": [
-        "SEEMEE",
-        "OG Buda"
-      ]
-    },
-    {
       "id": "ym:86364227",
       "isrc": null,
       "explicit_id": null,
@@ -55197,40 +56701,6 @@
       "title": "Танцули",
       "artists": [
         "Ганвест"
-      ]
-    },
-    {
-      "id": "ym:86503267",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/86503267",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Анимешница",
-      "artists": [
-        "нексюша"
-      ]
-    },
-    {
-      "id": "ym:86503869",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/86503869",
-      "offset_ms": 0,
-      "duration_ms": 134246,
-      "needs_offset_review": true,
-      "title": "В моих мыслях",
-      "artists": [
-        "MAYOT"
       ]
     },
     {
@@ -55270,180 +56740,6 @@
       ]
     },
     {
-      "id": "ym:87117636",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/87117636",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "PUFF",
-      "artists": [
-        "ЕГОР КРИД",
-        "MAYOT"
-      ]
-    },
-    {
-      "id": "ym:87557146",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/87557146",
-      "offset_ms": 0,
-      "duration_ms": 202292,
-      "needs_offset_review": true,
-      "title": "Весна",
-      "artists": [
-        "МУККА",
-        "Три дня дождя"
-      ]
-    },
-    {
-      "id": "ym:87557147",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/87557147",
-      "offset_ms": 0,
-      "duration_ms": 160026,
-      "needs_offset_review": true,
-      "title": "Не выводи меня",
-      "artists": [
-        "МУККА",
-        "Три дня дождя"
-      ]
-    },
-    {
-      "id": "ym:87609595",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        2,
-        3
-      ],
-      "file": "tracks/87609595",
-      "offset_ms": 0,
-      "duration_ms": 136856,
-      "needs_offset_review": true,
-      "title": "ДЖИВАНШИ",
-      "artists": [
-        "STUFF"
-      ]
-    },
-    {
-      "id": "ym:87834364",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        10,
-        11
-      ],
-      "file": "tracks/87834364",
-      "offset_ms": 0,
-      "duration_ms": 188918,
-      "needs_offset_review": true,
-      "title": "Slime Love",
-      "artists": [
-        "uglystephan archive"
-      ]
-    },
-    {
-      "id": "ym:88057589",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        26,
-        27
-      ],
-      "file": "tracks/88057589",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Вот она",
-      "artists": [
-        "zavet"
-      ]
-    },
-    {
-      "id": "ym:88076486",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        30,
-        31
-      ],
-      "file": "tracks/88076486",
-      "offset_ms": 0,
-      "duration_ms": 87040,
-      "needs_offset_review": true,
-      "title": "Loyalty Above Money",
-      "artists": [
-        "FRIENDLY THUG 52 NGG"
-      ]
-    },
-    {
-      "id": "ym:88273925",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/88273925",
-      "offset_ms": 0,
-      "duration_ms": 89838,
-      "needs_offset_review": true,
-      "title": "Таблетка",
-      "artists": [
-        "PLOHOYPAREN"
-      ]
-    },
-    {
-      "id": "ym:88492850",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        10,
-        11
-      ],
-      "file": "tracks/88492850",
-      "offset_ms": 0,
-      "duration_ms": 120869,
-      "needs_offset_review": true,
-      "title": "Kebab Boy",
-      "artists": [
-        "Aarne",
-        "LIL KRYSTALLL"
-      ]
-    },
-    {
-      "id": "ym:88975675",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/88975675",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Вредные привычки",
-      "artists": [
-        "Markul"
-      ]
-    },
-    {
       "id": "ym:89097071",
       "isrc": null,
       "explicit_id": null,
@@ -55461,24 +56757,6 @@
       ]
     },
     {
-      "id": "ym:89100330",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        28,
-        29
-      ],
-      "file": "tracks/89100330",
-      "offset_ms": 0,
-      "duration_ms": 168512,
-      "needs_offset_review": true,
-      "title": "Мне по*уй",
-      "artists": [
-        "LOVV66",
-        "Скриптонит"
-      ]
-    },
-    {
       "id": "ym:89104835",
       "isrc": null,
       "explicit_id": null,
@@ -55493,252 +56771,6 @@
       "title": "Джентельмен-шоу",
       "artists": [
         "ЛСП"
-      ]
-    },
-    {
-      "id": "ym:89116734",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/89116734",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Веном",
-      "artists": [
-        "Платина",
-        "Big Baby Tape"
-      ]
-    },
-    {
-      "id": "ym:89274168",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/89274168",
-      "offset_ms": 0,
-      "duration_ms": 152741,
-      "needs_offset_review": true,
-      "title": "Конфетка",
-      "artists": [
-        "17 SEVENTEEN"
-      ]
-    },
-    {
-      "id": "ym:89284583",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        24,
-        25
-      ],
-      "file": "tracks/89284583",
-      "offset_ms": 0,
-      "duration_ms": 169691,
-      "needs_offset_review": true,
-      "title": "ПОЦЕЛОВАЛ",
-      "artists": [
-        "ЕГОР НАТС"
-      ]
-    },
-    {
-      "id": "ym:89382788",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/89382788",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Она тебя любит",
-      "artists": [
-        "SLAVA MARLOW",
-        "The Limba",
-        "Элджей"
-      ]
-    },
-    {
-      "id": "ym:89575171",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/89575171",
-      "offset_ms": 0,
-      "duration_ms": 158016,
-      "needs_offset_review": true,
-      "title": "HELLA PLAYERS",
-      "artists": [
-        "OBLADAET",
-        "JEEMBO"
-      ]
-    },
-    {
-      "id": "ym:89680487",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/89680487",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Dieforthis",
-      "artists": [
-        "LAZZY2WICE"
-      ]
-    },
-    {
-      "id": "ym:90172225",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/90172225",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Not Alone",
-      "artists": [
-        "pyatno"
-      ]
-    },
-    {
-      "id": "ym:90199334",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/90199334",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "No Pasarán  Pt. 2",
-      "artists": [
-        "Santiz"
-      ]
-    },
-    {
-      "id": "ym:90199336",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        24,
-        25
-      ],
-      "file": "tracks/90199336",
-      "offset_ms": 0,
-      "duration_ms": 209929,
-      "needs_offset_review": true,
-      "title": "TGG",
-      "artists": [
-        "Santiz"
-      ]
-    },
-    {
-      "id": "ym:90237981",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/90237981",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "плачь",
-      "artists": [
-        "rizza",
-        "Sqwore"
-      ]
-    },
-    {
-      "id": "ym:90841991",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/90841991",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Jump! (стадионная)",
-      "artists": [
-        "Lida"
-      ]
-    },
-    {
-      "id": "ym:90842069",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/90842069",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Dirty girls",
-      "artists": [
-        "Lida"
-      ]
-    },
-    {
-      "id": "ym:91220968",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/91220968",
-      "offset_ms": 0,
-      "duration_ms": 180506,
-      "needs_offset_review": true,
-      "title": "Зоопарк",
-      "artists": [
-        "10AGE"
-      ]
-    },
-    {
-      "id": "ym:91224325",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        44,
-        45
-      ],
-      "file": "tracks/91224325",
-      "offset_ms": 0,
-      "duration_ms": 192099,
-      "needs_offset_review": true,
-      "title": "БИЗНЕС",
-      "artists": [
-        "VisaGangBeatz",
-        "MAYOT",
-        "SEEMEE",
-        "163ONMYNECK"
       ]
     },
     {
@@ -55760,331 +56792,6 @@
       ]
     },
     {
-      "id": "ym:91519009",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/91519009",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "CARPE DIEM",
-      "artists": [
-        "STED.D"
-      ]
-    },
-    {
-      "id": "ym:91519011",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/91519011",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Капли",
-      "artists": [
-        "17 SEVENTEEN"
-      ]
-    },
-    {
-      "id": "ym:91546571",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        2,
-        3
-      ],
-      "file": "tracks/91546571",
-      "offset_ms": 0,
-      "duration_ms": 236826,
-      "needs_offset_review": true,
-      "title": "Жить как депутат",
-      "artists": [
-        "Криминальный бит"
-      ]
-    },
-    {
-      "id": "ym:91715693",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/91715693",
-      "offset_ms": 0,
-      "duration_ms": 146567,
-      "needs_offset_review": true,
-      "title": "Я уёбываю в джаз",
-      "artists": [
-        "Кишлак"
-      ]
-    },
-    {
-      "id": "ym:91779143",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/91779143",
-      "offset_ms": 0,
-      "duration_ms": 143267,
-      "needs_offset_review": true,
-      "title": "Самолет",
-      "artists": [
-        "Jamik"
-      ]
-    },
-    {
-      "id": "ym:91779145",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/91779145",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Горе от ума",
-      "artists": [
-        "Jamik",
-        "ВесЪ"
-      ]
-    },
-    {
-      "id": "ym:92075105",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        4,
-        5
-      ],
-      "file": "tracks/92075105",
-      "offset_ms": 0,
-      "duration_ms": 131708,
-      "needs_offset_review": true,
-      "title": "psiblades",
-      "artists": [
-        "shadowraze",
-        "babyswishh1"
-      ]
-    },
-    {
-      "id": "ym:92193257",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/92193257",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "балкон",
-      "artists": [
-        "семьсот семь"
-      ]
-    },
-    {
-      "id": "ym:92592756",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        30,
-        31
-      ],
-      "file": "tracks/92592756",
-      "offset_ms": 0,
-      "duration_ms": 105927,
-      "needs_offset_review": true,
-      "title": "Two Thousand Nineteen",
-      "artists": [
-        "FRIENDLY THUG 52 NGG"
-      ]
-    },
-    {
-      "id": "ym:92607040",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/92607040",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Слеза Бандита",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:92607043",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/92607043",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "TRAXXXMANIA",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:92607045",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/92607045",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Баланс",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:92607047",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/92607047",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Большая Мама",
-      "artists": [
-        "GONE.Fludd"
-      ]
-    },
-    {
-      "id": "ym:93012495",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/93012495",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Сборник хуйни и картинки",
-      "artists": [
-        "Кишлак"
-      ]
-    },
-    {
-      "id": "ym:93012496",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        26,
-        27
-      ],
-      "file": "tracks/93012496",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "А у нас на районе",
-      "artists": [
-        "Кишлак"
-      ]
-    },
-    {
-      "id": "ym:93012505",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        42,
-        43
-      ],
-      "file": "tracks/93012505",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Нонсенс",
-      "artists": [
-        "Кишлак"
-      ]
-    },
-    {
-      "id": "ym:93012513",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/93012513",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Я никогда не",
-      "artists": [
-        "Кишлак"
-      ]
-    },
-    {
-      "id": "ym:93012514",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        42,
-        43
-      ],
-      "file": "tracks/93012514",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Угу",
-      "artists": [
-        "Кишлак"
-      ]
-    },
-    {
-      "id": "ym:93012515",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        28,
-        29
-      ],
-      "file": "tracks/93012515",
-      "offset_ms": 0,
-      "duration_ms": 106527,
-      "needs_offset_review": true,
-      "title": "Толер",
-      "artists": [
-        "Кишлак"
-      ]
-    },
-    {
       "id": "ym:93401053",
       "isrc": null,
       "explicit_id": null,
@@ -56099,382 +56806,6 @@
       "title": "Я ебал в рот",
       "artists": [
         "Паша Техник"
-      ]
-    },
-    {
-      "id": "ym:93453293",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        30,
-        31
-      ],
-      "file": "tracks/93453293",
-      "offset_ms": 0,
-      "duration_ms": 138359,
-      "needs_offset_review": true,
-      "title": "На чиле",
-      "artists": [
-        "Воровская лапа",
-        "Уличный МО"
-      ]
-    },
-    {
-      "id": "ym:93453294",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        30,
-        31
-      ],
-      "file": "tracks/93453294",
-      "offset_ms": 0,
-      "duration_ms": 154581,
-      "needs_offset_review": true,
-      "title": "Выдр King",
-      "artists": [
-        "Воровская лапа",
-        "Валентин Дядька"
-      ]
-    },
-    {
-      "id": "ym:93556487",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/93556487",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "99 Problems",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556488",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/93556488",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "So Icy Nihao",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556489",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/93556489",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Big Tymers",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556490",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        32,
-        33
-      ],
-      "file": "tracks/93556490",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Dirrt",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556491",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/93556491",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Ladidadida",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556493",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/93556493",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Million",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556494",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        16,
-        17
-      ],
-      "file": "tracks/93556494",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "5 Nights Crazy",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556495",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/93556495",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Errbody Sleeping",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556496",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/93556496",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Mama Makusa",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556497",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/93556497",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Bandana",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556498",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/93556498",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Slip & Slide",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556499",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/93556499",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Andrew Story",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556500",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/93556500",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Bon Voyage",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93556501",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        42,
-        43
-      ],
-      "file": "tracks/93556501",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Ride Or Die",
-      "artists": [
-        "Big Baby Tape",
-        "kizaru"
-      ]
-    },
-    {
-      "id": "ym:93570844",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/93570844",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "SALEM FLOW",
-      "artists": [
-        "zavet"
-      ]
-    },
-    {
-      "id": "ym:93570845",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/93570845",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "ЛИЛОВЫЕ ГЛАЗА",
-      "artists": [
-        "zavet"
-      ]
-    },
-    {
-      "id": "ym:93570865",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/93570865",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "FLUFFY BISCUITS WITH VANILLA KISSES",
-      "artists": [
-        "zavet"
-      ]
-    },
-    {
-      "id": "ym:93570866",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/93570866",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "AOT",
-      "artists": [
-        "zavet"
-      ]
-    },
-    {
-      "id": "ym:93993701",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        12,
-        13
-      ],
-      "file": "tracks/93993701",
-      "offset_ms": 0,
-      "duration_ms": 152451,
-      "needs_offset_review": true,
-      "title": "Разбитое сердце",
-      "artists": [
-        "OVERHILL",
-        "Криспи",
-        "Экси",
-        "PUSSYKILLER"
       ]
     },
     {
@@ -56495,128 +56826,6 @@
       ]
     },
     {
-      "id": "ym:94832019",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        22,
-        23
-      ],
-      "file": "tracks/94832019",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "в небо коза ёмоё",
-      "artists": [
-        "pyrokinesis"
-      ]
-    },
-    {
-      "id": "ym:94958183",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/94958183",
-      "offset_ms": 0,
-      "duration_ms": 120937,
-      "needs_offset_review": true,
-      "title": "Беспорядок",
-      "artists": [
-        "uglystephan"
-      ]
-    },
-    {
-      "id": "ym:95011123",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        18,
-        19
-      ],
-      "file": "tracks/95011123",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "FACETIME",
-      "artists": [
-        "INSTASAMKA",
-        "MONEYKEN"
-      ]
-    },
-    {
-      "id": "ym:95040555",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/95040555",
-      "offset_ms": 0,
-      "duration_ms": 115854,
-      "needs_offset_review": true,
-      "title": "RADAR",
-      "artists": [
-        "i61",
-        "ЛАУД"
-      ]
-    },
-    {
-      "id": "ym:95082606",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        36,
-        37
-      ],
-      "file": "tracks/95082606",
-      "offset_ms": 0,
-      "duration_ms": 254003,
-      "needs_offset_review": true,
-      "title": "Бросай табак",
-      "artists": [
-        "Антоха МС"
-      ]
-    },
-    {
-      "id": "ym:95330966",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        24,
-        25
-      ],
-      "file": "tracks/95330966",
-      "offset_ms": 0,
-      "duration_ms": 115853,
-      "needs_offset_review": true,
-      "title": "ЛЕТНИЙ ВЕЧЕР",
-      "artists": [
-        "ТЯЖЁЛАЯ АТЛЕТИКА"
-      ]
-    },
-    {
-      "id": "ym:95412918",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        10,
-        11
-      ],
-      "file": "tracks/95412918",
-      "offset_ms": 0,
-      "duration_ms": 165228,
-      "needs_offset_review": true,
-      "title": "МЫ ЕДЕМ В КЛУБ",
-      "artists": [
-        "SQWOZ BAB",
-        "GOODY"
-      ]
-    },
-    {
       "id": "ym:95493809",
       "isrc": null,
       "explicit_id": null,
@@ -56631,215 +56840,6 @@
       "title": "Циник",
       "artists": [
         "Нигатив"
-      ]
-    },
-    {
-      "id": "ym:95505944",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        34,
-        35
-      ],
-      "file": "tracks/95505944",
-      "offset_ms": 0,
-      "duration_ms": 146054,
-      "needs_offset_review": true,
-      "title": "La Vida Loca",
-      "artists": [
-        "Тони Раут",
-        "Yltramarine"
-      ]
-    },
-    {
-      "id": "ym:95670484",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        8,
-        9
-      ],
-      "file": "tracks/95670484",
-      "offset_ms": 0,
-      "duration_ms": 189289,
-      "needs_offset_review": true,
-      "title": "Прядь (Prod. by Killtrip)",
-      "artists": [
-        "DIOR",
-        "CAPTOWN"
-      ]
-    },
-    {
-      "id": "ym:95699206",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        20,
-        21
-      ],
-      "file": "tracks/95699206",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Ненавижу порядок",
-      "artists": [
-        "Sqwore"
-      ]
-    },
-    {
-      "id": "ym:95699208",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/95699208",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Пластиковые воспоминания",
-      "artists": [
-        "Sqwore"
-      ]
-    },
-    {
-      "id": "ym:95699209",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        40,
-        41
-      ],
-      "file": "tracks/95699209",
-      "offset_ms": 0,
-      "duration_ms": 0,
-      "needs_offset_review": true,
-      "title": "Тут кто-нибудь есть?",
-      "artists": [
-        "Sqwore"
-      ]
-    },
-    {
-      "id": "ym:95699210",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        38,
-        39
-      ],
-      "file": "tracks/95699210",
-      "offset_ms": 0,
-      "duration_ms": 107131,
-      "needs_offset_review": true,
-      "title": "Аквариум",
-      "artists": [
-        "Sqwore"
-      ]
-    },
-    {
-      "id": "ym:96030475",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        6,
-        7
-      ],
-      "file": "tracks/96030475",
-      "offset_ms": 0,
-      "duration_ms": 133251,
-      "needs_offset_review": true,
-      "title": "Призраки (prod. by ayy global x tray flocka)",
-      "artists": [
-        "YUNGWAY",
-        "DooMee"
-      ]
-    },
-    {
-      "id": "ym:96311469",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        6,
-        7
-      ],
-      "file": "tracks/96311469",
-      "offset_ms": 0,
-      "duration_ms": 147618,
-      "needs_offset_review": true,
-      "title": "Лоялти",
-      "artists": [
-        "LOVV66"
-      ]
-    },
-    {
-      "id": "ym:96311478",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        14,
-        15
-      ],
-      "file": "tracks/96311478",
-      "offset_ms": 0,
-      "duration_ms": 138958,
-      "needs_offset_review": true,
-      "title": "50к в сумке у папы",
-      "artists": [
-        "LOVV66"
-      ]
-    },
-    {
-      "id": "ym:96311482",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        14,
-        15
-      ],
-      "file": "tracks/96311482",
-      "offset_ms": 0,
-      "duration_ms": 153840,
-      "needs_offset_review": true,
-      "title": "Ловв и Майот",
-      "artists": [
-        "MAYOT",
-        "LOVV66"
-      ]
-    },
-    {
-      "id": "ym:96311544",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        24,
-        25
-      ],
-      "file": "tracks/96311544",
-      "offset_ms": 0,
-      "duration_ms": 154353,
-      "needs_offset_review": true,
-      "title": "Скинни",
-      "artists": [
-        "LOVV66"
-      ]
-    },
-    {
-      "id": "ym:96453942",
-      "isrc": null,
-      "explicit_id": null,
-      "mirror_indices": [
-        0,
-        1
-      ],
-      "file": "tracks/96453942",
-      "offset_ms": 0,
-      "duration_ms": 124813,
-      "needs_offset_review": true,
-      "title": "яма серотонина",
-      "artists": [
-        "cold carti",
-        "lowlife"
       ]
     },
     {
